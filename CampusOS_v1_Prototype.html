@@ -1,65 +1,150 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CampusOS — Iteration 4 (GOV.UK Clarity + WhatsApp Chats)</title>
+  <link rel="icon" href="data:," />
+  <title>CampusOS — Student Payments, Academics &amp; Campus Hustle</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* GOV.UK Clarity Tokens + WhatsApp Familiar Surfaces */
-    :root {
-      --gov-black: #0b0c0c;
-      --gov-secondary: #505a5f;
-      --gov-border: #b1b4b6;
-      --gov-surface: #f3f2f1;
-      --gov-blue: #1d70b8;
-      --gov-green: #00703c;
-      --gov-green-shadow: #002d18;
+    /* GOV.UK High-Contrast Design Tokens — Light & Dark Modes */
+    :root, [data-theme="light"] {
+      --bg-outer: #e5e5e5;
+      --bg-app: #ffffff;
+      --bg-surface: #f3f2f1;
+      --bg-surface-hover: #e5e4e2;
+      --bg-card: #ffffff;
+      --bg-header: #0b0c0c;
+      --text-header: #ffffff;
+      --text-header-muted: #d2d4d6;
+      --text-primary: #0b0c0c;
+      --text-secondary: #505a5f;
+      --border-strong: #0b0c0c;
+      --border-subtle: #b1b4b6;
+      --border-divider: #e5e5e5;
+      --accent-green: #00703c;
+      --accent-green-hover: #005a30;
+      --accent-green-shadow: #002d18;
+      --accent-blue: #1d70b8;
+      --accent-red: #d4351c;
+      --accent-red-bg: #f8d7da;
+      --accent-green-soft: #d9fdd3;
+      --focus-yellow: #ffdd00;
       --wa-bg: #efeae2;
+      --wa-dot: rgba(11, 12, 12, 0.05);
+      --wa-in: #ffffff;
+      --wa-in-border: #d1d5db;
       --wa-out: #d9fdd3;
-      --wa-green: #008069;
+      --wa-out-border: #a8d8a0;
+      --wa-date-bg: #ffffff;
+      --input-bg: #ffffff;
+      --chip-active-bg: #0b0c0c;
+      --chip-active-text: #ffffff;
+      --toast-bg: #0b0c0c;
+      --toast-text: #ffffff;
+    }
+
+    [data-theme="dark"] {
+      --bg-outer: #090b0d;
+      --bg-app: #121417;
+      --bg-surface: #1c2026;
+      --bg-surface-hover: #252b33;
+      --bg-card: #181c21;
+      --bg-header: #0b0c0c;
+      --text-header: #ffffff;
+      --text-header-muted: #b1b4b6;
+      --text-primary: #f3f2f1;
+      --text-secondary: #b1b4b6;
+      --border-strong: #f3f2f1;
+      --border-subtle: #3d444d;
+      --border-divider: #262b33;
+      --accent-green: #00a65a;
+      --accent-green-hover: #008a4b;
+      --accent-green-shadow: #004d29;
+      --accent-blue: #6fb1ea;
+      --accent-red: #f47738;
+      --accent-red-bg: #3b1c1a;
+      --accent-green-soft: #0f3d28;
+      --focus-yellow: #ffdd00;
+      --wa-bg: #0b141a;
+      --wa-dot: rgba(255, 255, 255, 0.04);
+      --wa-in: #202c33;
+      --wa-in-border: #2f3d46;
+      --wa-out: #005c4b;
+      --wa-out-border: #0a7a65;
+      --wa-date-bg: #1c272e;
+      --input-bg: #121417;
+      --chip-active-bg: #f3f2f1;
+      --chip-active-text: #0b0c0c;
+      --toast-bg: #f3f2f1;
+      --toast-text: #0b0c0c;
     }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #e5e5e5;
-      color: var(--gov-black);
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* GOV.UK tactile primary button */
+    /* Semantic Theme Utility Classes */
+    .app-bg { background-color: var(--bg-app); color: var(--text-primary); }
+    .surface-bg { background-color: var(--bg-surface); color: var(--text-primary); }
+    .card-bg { background-color: var(--bg-card); color: var(--text-primary); }
+    .text-main { color: var(--text-primary); }
+    .text-muted { color: var(--text-secondary); }
+    .text-green { color: var(--accent-green); }
+    .link-blue { color: var(--accent-blue); }
+    .border-strong { border-color: var(--border-strong); }
+    .border-subtle { border-color: var(--border-subtle); }
+    .border-divider { border-color: var(--border-divider); }
+    .hover-surface:hover { background-color: var(--bg-surface); }
+    .hover-surface:active { background-color: var(--bg-surface-hover); }
+
+    /* GOV.UK Tactile Buttons */
     .gov-btn {
-      background-color: var(--gov-green);
+      background-color: var(--accent-green);
       color: #ffffff;
-      border-bottom: 3px solid var(--gov-green-shadow);
+      border-bottom: 3px solid var(--accent-green-shadow);
       font-weight: 700;
       transition: background-color 0.12s ease, transform 0.1s ease;
     }
-    .gov-btn:hover { background-color: #005a30; }
-    .gov-btn:active { transform: translateY(1px); }
+    .gov-btn:hover:not(:disabled) { background-color: var(--accent-green-hover); }
+    .gov-btn:active:not(:disabled) { transform: translateY(1px); }
+    .gov-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .gov-btn-secondary {
-      background-color: var(--gov-surface);
-      color: var(--gov-black);
-      border: 2px solid var(--gov-black);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
       border-bottom-width: 3px;
       font-weight: 700;
       transition: background-color 0.12s ease, transform 0.1s ease;
     }
-    .gov-btn-secondary:hover { background-color: #e5e4e2; }
-    .gov-btn-secondary:active { transform: translateY(1px); }
+    .gov-btn-secondary:hover:not(:disabled) { background-color: var(--bg-surface-hover); }
+    .gov-btn-secondary:active:not(:disabled) { transform: translateY(1px); }
+    .gov-btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* GOV.UK high-contrast input */
-    .gov-input {
-      border: 2px solid var(--gov-black);
-      background: #ffffff;
-      color: var(--gov-black);
+    .gov-btn-danger {
+      background-color: var(--bg-surface);
+      color: var(--accent-red);
+      border: 2px solid var(--accent-red);
+      border-bottom-width: 3px;
+      font-weight: 700;
     }
+
+    /* GOV.UK High-Contrast Inputs */
+    .gov-input {
+      border: 2px solid var(--border-strong);
+      background-color: var(--input-bg);
+      color: var(--text-primary);
+    }
+    .gov-input::placeholder { color: var(--text-secondary); opacity: 0.85; }
     .gov-input:focus {
-      outline: 3px solid #ffdd00;
+      outline: 3px solid var(--focus-yellow);
       outline-offset: 0;
     }
 
@@ -67,7 +152,7 @@
     details.gov-details > summary {
       list-style: none;
       cursor: pointer;
-      color: var(--gov-blue);
+      color: var(--accent-blue);
       text-decoration: underline;
       text-underline-offset: 3px;
       font-weight: 600;
@@ -88,15 +173,30 @@
     .gov-details-body {
       margin-top: 10px;
       padding-left: 14px;
-      border-left: 4px solid var(--gov-border);
-      color: var(--gov-black);
+      border-left: 4px solid var(--border-subtle);
+      color: var(--text-primary);
     }
 
-    /* WhatsApp Chat Wallpaper Pattern (subtle, clean) */
+    /* WhatsApp Chat Surfaces */
     .wa-thread-bg {
       background-color: var(--wa-bg);
-      background-image: radial-gradient(rgba(11, 12, 12, 0.05) 1px, transparent 1px);
+      background-image: radial-gradient(var(--wa-dot) 1px, transparent 1px);
       background-size: 18px 18px;
+    }
+    .wa-bubble-in {
+      background-color: var(--wa-in);
+      border: 1px solid var(--wa-in-border);
+      color: var(--text-primary);
+    }
+    .wa-bubble-out {
+      background-color: var(--wa-out);
+      border: 1px solid var(--wa-out-border);
+      color: var(--text-primary);
+    }
+    .wa-date-pill {
+      background-color: var(--wa-date-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -104,74 +204,80 @@
     @media print { .no-print { display: none !important; } }
 
     @keyframes slideInRight {
-      from { transform: translateX(24px); opacity: 0.4; }
+      from { transform: translateX(18px); opacity: 0.5; }
       to { transform: translateX(0); opacity: 1; }
     }
-    .animate-in { animation: slideInRight 0.2s ease-out forwards; }
+    .animate-in { animation: slideInRight 0.18s ease-out forwards; }
 
     @keyframes popIn {
-      0% { transform: scale(0.75); opacity: 0; }
+      0% { transform: scale(0.92); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .animate-pop { animation: popIn 0.2s ease-out forwards; }
+    .animate-pop { animation: popIn 0.18s ease-out forwards; }
   </style>
 </head>
 <body class="min-h-screen flex justify-center">
 
   <!-- Mobile App Container -->
-  <div id="app-shell" class="relative w-full max-w-[430px] min-h-screen bg-white sm:border-x sm:border-[#b1b4b6] flex flex-col shadow-xl overflow-x-hidden">
+  <div id="app-shell" class="relative w-full max-w-[430px] min-h-screen app-bg sm:border-x border-subtle flex flex-col shadow-xl overflow-x-hidden">
 
-    <!-- Plain-English Notification Banner (Toast) -->
-    <div id="toast-container" class="fixed top-3 left-1/2 -translate-x-1/2 z-[100] hidden w-[92%] max-w-[400px]">
-      <div id="toast-box" class="animate-pop bg-[#0b0c0c] text-white border-l-8 border-[#00703c] px-4 py-3 shadow-lg flex items-center justify-between gap-3">
+    <!-- Plain-English Notification Toast (Positioned above bottom bar so it NEVER blocks header Back button) -->
+    <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[100] hidden w-[92%] max-w-[400px] pointer-events-none">
+      <div id="toast-box" class="animate-pop pointer-events-auto border-l-8 px-4 py-3 shadow-xl flex items-center justify-between gap-3"
+           style="background-color: var(--toast-bg); color: var(--toast-text); border-left-color: var(--accent-green);">
         <p id="toast-message" class="text-sm font-semibold leading-snug"></p>
-        <button id="toast-action" class="hidden shrink-0 px-2.5 py-1 bg-white text-[#0b0c0c] text-xs font-bold underline">View</button>
+        <button id="toast-action" class="hidden shrink-0 px-2.5 py-1 text-xs font-extrabold underline"
+                style="background-color: var(--accent-green); color: #ffffff;">View</button>
       </div>
     </div>
 
-    <!-- GOV.UK Style Top Header (No confusing Role Switcher) -->
-    <header id="global-header" class="sticky top-0 z-30 bg-[#0b0c0c] text-white border-b-4 border-[#00703c] px-4 py-3 flex items-center justify-between">
-      <div>
+    <!-- GOV.UK Style Top Header (Clean Student Info + Real Light/Dark Toggle) -->
+    <header id="global-header" class="sticky top-0 z-30 border-b-4 px-4 py-3 flex items-center justify-between gap-3"
+            style="background-color: var(--bg-header); color: var(--text-header); border-bottom-color: var(--accent-green);">
+      <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg font-extrabold tracking-tight">CampusOS</span>
-          <span class="text-[11px] font-bold uppercase px-1.5 py-0.5 bg-[#1d70b8] text-white">BETA</span>
+          <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-[#1d70b8] text-white">BETA</span>
         </div>
-        <p class="text-xs text-[#d2d4d6]">Tunde Balogun • 300L Engineering</p>
+        <p class="text-xs truncate" style="color: var(--text-header-muted);">Tunde Balogun • 300L Asst. Rep</p>
       </div>
-      <div class="text-right">
-        <span class="text-[11px] font-semibold text-[#ffdd00] block">GOV.UK Clarity Mode</span>
-        <span class="text-[10px] text-[#b1b4b6]">AFIT/2023/0419</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle dark mode"
+          class="px-2.5 py-1.5 text-xs font-extrabold border-2 border-white/80 text-white hover:bg-white hover:text-[#0b0c0c] transition-colors flex items-center gap-1.5">
+          <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+          <span id="theme-toggle-label">Dark</span>
+        </button>
       </div>
     </header>
 
     <!-- Main Scrollable Viewport -->
-    <main id="main-content" class="flex-1 pb-24 overflow-y-auto no-scrollbar">
+    <main id="main-content" class="flex-1 pb-28 overflow-y-auto no-scrollbar">
       <!-- Dynamic Content -->
     </main>
 
-    <!-- Bottom Navigation (3 Unmistakable Tabs) -->
-    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white border-t-2 border-[#0b0c0c] grid grid-cols-3">
-      <button onclick="switchTab('chats')" id="nav-chats" class="py-3 flex flex-col items-center justify-center border-t-4 border-[#00703c] bg-[#f3f2f1] text-[#0b0c0c]">
+    <!-- Bottom Navigation (3 Unmistakable Tabs with Student-Friendly Subtitles) -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 app-bg border-t-2 border-strong grid grid-cols-3">
+      <button onclick="switchTab('chats')" id="nav-chats" class="py-3 flex flex-col items-center justify-center border-t-4">
         <span class="text-sm font-extrabold">Chats &amp; Pay</span>
-        <span id="nav-chats-sub" class="text-[11px] font-semibold text-[#00703c]">1 unpaid</span>
+        <span id="nav-chats-sub" class="text-[11px] font-bold"></span>
       </button>
 
-      <button onclick="switchTab('academics')" id="nav-academics" class="py-3 flex flex-col items-center justify-center border-t-4 border-transparent text-[#505a5f]">
+      <button onclick="switchTab('academics')" id="nav-academics" class="py-3 flex flex-col items-center justify-center border-t-4">
         <span class="text-sm font-extrabold">Academics</span>
-        <span class="text-[11px] font-medium">4 mini-apps</span>
+        <span class="text-[11px] font-medium">CBT, Tutors, FYP</span>
       </button>
 
-      <button onclick="switchTab('hustle')" id="nav-hustle" class="py-3 flex flex-col items-center justify-center border-t-4 border-transparent text-[#505a5f]">
+      <button onclick="switchTab('hustle')" id="nav-hustle" class="py-3 flex flex-col items-center justify-center border-t-4">
         <span class="text-sm font-extrabold">Hustle</span>
-        <span class="text-[11px] font-medium">3 mini-apps</span>
+        <span class="text-[11px] font-medium">Errands, Market</span>
       </button>
     </nav>
 
     <!-- Modal / Bottom Sheet Container -->
-    <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70"></div>
+    <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75"></div>
 
     <!-- Full-Screen Watermarked CBT Overlay -->
-    <div id="cbt-overlay" class="fixed inset-0 z-50 hidden bg-white flex-col max-w-[430px] mx-auto sm:border-x sm:border-[#0b0c0c] no-print select-none" oncontextmenu="return false;"></div>
+    <div id="cbt-overlay" class="fixed inset-0 z-50 hidden app-bg flex-col max-w-[430px] mx-auto sm:border-x border-strong no-print select-none" oncontextmenu="return false;"></div>
   </div>
 
   <!-- Offscreen Canvases for PNG Receipt & CBT Flex Card -->
@@ -180,9 +286,16 @@
 
   <script>
     /*************************************************************************
-     * CAMPUS OS — ITERATION 4 STATE (GOV.UK CLARITY + TRUE WHATSAPP CHATS)
+     * CAMPUS OS — ITERATION 5 STATE
+     * Clean Request vs Receipt model, Light/Dark mode, Unified Checkout
      *************************************************************************/
+    const nowTs = Date.now();
+    const MIN = 60 * 1000;
+    const HR = 60 * MIN;
+    const DAY = 24 * HR;
+
     const state = {
+      theme: localStorage.getItem('campusos-theme') || 'light',
       activeTab: 'chats',          // 'chats' | 'academics' | 'hustle'
       activeChatId: null,          // null (Chat List) | chat.id (Chat Thread)
       chatFilter: 'all',           // 'all' | 'groups' | 'links'
@@ -193,6 +306,7 @@
 
       studentProfile: {
         name: 'Tunde Balogun',
+        role: '300L Asst. Rep',
         matric: 'AFIT/2023/0419',
         phone: '0803-555-0192',
         level: '300L',
@@ -200,6 +314,7 @@
       },
 
       repCampaign: {
+        id: 'camp-300l-dues',
         title: '300L Departmental Dues',
         unitAmount: 1500,
         paidCount: 190,
@@ -207,50 +322,21 @@
         payLink: 'campusos.ng/pay/eng300',
       },
 
-      // Familiar WhatsApp-Style Chats: Level Group, Dept Group, Course Rep, Print Shop, Tutor
+      // Messages are stored chronologically (oldest -> newest) like WhatsApp
       chats: [
         {
           id: 'chat-300l',
           name: '300L Engineering (Level)',
-          subtitle: '240 students • Chidi "Prof" (Course Rep)',
+          subtitle: '240 students • Chidi "Prof" & Tunde (Asst. Rep)',
           type: 'group',
           avatar: '3L',
           avatarBg: '#00703c',
-          unreadCount: 1,
           hasRepTools: true,
+          lastActivityTs: nowTs - 15 * MIN,
           messages: [
             {
-              id: 'm-due-1',
-              direction: 'in',
-              senderName: 'Chidi Okafor ("Prof")',
-              senderMatric: 'Course Rep',
-              itemTitle: '300L Departmental Dues',
-              note: 'Deadline is Friday 4:00 PM. Tap below to pay in 15 seconds.',
-              amount: 1500,
-              fee: 100,
-              time: '11:40 AM',
-              status: 'unpaid', // 'unpaid' | 'paid'
-              method: null,
-              ref: null,
-              reaction: null,
-            },
-            {
-              id: 'm-chuks',
-              direction: 'in',
-              senderName: 'Chukwuma Obi',
-              senderMatric: 'AFIT/2023/0102',
-              itemTitle: '300L Departmental Dues',
-              note: 'Paid via Paystack',
-              amount: 1500,
-              fee: 100,
-              time: '11:12 AM',
-              status: 'paid',
-              method: 'Paystack',
-              ref: 'COS-DUE-9102',
-              reaction: '👍',
-            },
-            {
               id: 'm-zainab',
+              kind: 'receipt',
               direction: 'in',
               senderName: 'Zainab Abdullahi',
               senderMatric: 'AFIT/2023/0145',
@@ -258,38 +344,48 @@
               note: 'Paid via Paystack',
               amount: 800,
               fee: 100,
-              time: 'Yesterday',
-              status: 'paid',
+              feeLabel: 'fee',
+              dateGroup: 'Yesterday',
+              time: '4:18 PM',
               method: 'Paystack',
               ref: 'COS-MTH-8824',
               reaction: '✅',
             },
-          ],
-        },
-        {
-          id: 'chat-dept',
-          name: 'Aerospace Department',
-          subtitle: 'All Levels • Faculty & Lab Payments',
-          type: 'group',
-          avatar: 'AE',
-          avatarBg: '#1d70b8',
-          unreadCount: 0,
-          hasRepTools: false,
-          messages: [
             {
-              id: 'm-labcoat',
-              direction: 'out',
-              senderName: 'Tunde Balogun',
-              senderMatric: 'AFIT/2023/0419',
-              itemTitle: 'Lab Coat & Safety Goggles',
+              id: 'm-chuks',
+              kind: 'receipt',
+              direction: 'in',
+              senderName: 'Chukwuma Obi',
+              senderMatric: 'AFIT/2023/0102',
+              itemTitle: '300L Departmental Dues',
               note: 'Paid via Paystack',
-              amount: 3500,
+              amount: 1500,
               fee: 100,
-              time: 'Dec 15',
-              status: 'paid',
+              feeLabel: 'fee',
+              dateGroup: 'Today',
+              time: '11:12 AM',
               method: 'Paystack',
-              ref: 'COS-LAB-4410',
-              reaction: '✅',
+              ref: 'COS-DUE-9102',
+              reaction: '👍',
+            },
+            {
+              id: 'm-due-1',
+              kind: 'request',
+              campaignId: 'camp-300l-dues',
+              direction: 'in',
+              isMine: false,
+              paidByMe: false,
+              paidReceiptId: null,
+              senderName: 'Chidi Okafor ("Prof")',
+              senderMatric: 'Course Rep',
+              itemTitle: '300L Departmental Dues',
+              note: 'Deadline is Friday 4:00 PM. Tap below to pay in 15 seconds.',
+              amount: 1500,
+              fee: 100,
+              feeLabel: 'fee',
+              dateGroup: 'Today',
+              time: '11:40 AM',
+              reaction: null,
             },
           ],
         },
@@ -300,21 +396,23 @@
           type: 'link',
           avatar: '🖨️',
           avatarBg: '#b58840',
-          unreadCount: 0,
           isPrintShop: true,
+          lastActivityTs: nowTs - 95 * MIN,
           messages: [
             {
               id: 'm-prt-482',
+              kind: 'receipt',
               direction: 'out',
               senderName: 'Tunde Balogun',
               senderMatric: 'AFIT/2023/0419',
-              itemTitle: 'GST 202 Exam Notes (7 pages)',
+              itemTitle: 'GST 202 Exam Notes (7 pgs • B&W)',
               note: 'Ready for pickup • Show Code #482 at counter',
               amount: 350,
               fee: 100,
+              feeLabel: 'queue-skip',
               pickupCode: '#482',
+              dateGroup: 'Today',
               time: '10:15 AM',
-              status: 'paid',
               method: 'Paystack',
               ref: 'COS-PRT-0482',
               reaction: '🔥',
@@ -322,16 +420,76 @@
           ],
         },
         {
+          id: 'chat-sadiq',
+          name: 'Sadiq Bello (MTH 301 Tutor)',
+          subtitle: 'Peer Tutor • 400L • 4.82 CGPA',
+          type: 'link',
+          avatar: 'SB',
+          avatarBg: '#505a5f',
+          lastActivityTs: nowTs - 1 * DAY,
+          messages: [
+            {
+              id: 'm-sadiq-intro',
+              kind: 'request',
+              campaignId: 'tut-1',
+              direction: 'in',
+              isMine: false,
+              paidByMe: false,
+              paidReceiptId: null,
+              senderName: 'Sadiq Bello',
+              senderMatric: 'Verified Peer Tutor',
+              itemTitle: 'Laplace & Fourier 2-Hr Crash Course',
+              note: 'Sat, 4:00 PM at LT 2 • 3 seats remaining.',
+              amount: 1200,
+              fee: 100,
+              feeLabel: 'fee',
+              dateGroup: 'Yesterday',
+              time: '6:05 PM',
+              reaction: null,
+            },
+          ],
+        },
+        {
+          id: 'chat-dept',
+          name: 'Aerospace Department',
+          subtitle: 'All Levels • Faculty & Lab Payments',
+          type: 'group',
+          avatar: 'AE',
+          avatarBg: '#1d70b8',
+          hasRepTools: false,
+          lastActivityTs: nowTs - 4 * DAY,
+          messages: [
+            {
+              id: 'm-labcoat',
+              kind: 'receipt',
+              direction: 'out',
+              senderName: 'Tunde Balogun',
+              senderMatric: 'AFIT/2023/0419',
+              itemTitle: 'Lab Coat & Safety Goggles',
+              note: 'Paid via Paystack',
+              amount: 3500,
+              fee: 100,
+              feeLabel: 'fee',
+              dateGroup: 'Dec 15',
+              time: '2:20 PM',
+              method: 'Paystack',
+              ref: 'COS-LAB-4410',
+              reaction: '✅',
+            },
+          ],
+        },
+        {
           id: 'chat-chidi',
           name: 'Chidi "Prof" Okafor (Course Rep)',
-          subtitle: 'Direct payment link • 300L Aero Rep',
+          subtitle: 'Direct payments • 300L Aero Rep',
           type: 'link',
           avatar: 'CO',
           avatarBg: '#4c2c92',
-          unreadCount: 0,
+          lastActivityTs: nowTs - 7 * DAY,
           messages: [
             {
               id: 'm-chidi-1',
+              kind: 'receipt',
               direction: 'out',
               senderName: 'Tunde Balogun',
               senderMatric: 'AFIT/2023/0419',
@@ -339,37 +497,12 @@
               note: 'Paid via Paystack',
               amount: 800,
               fee: 100,
-              time: 'Dec 12',
-              status: 'paid',
+              feeLabel: 'fee',
+              dateGroup: 'Dec 12',
+              time: '9:45 AM',
               method: 'Paystack',
               ref: 'COS-MTH-1120',
               reaction: '🙏',
-            },
-          ],
-        },
-        {
-          id: 'chat-sadiq',
-          name: 'Sadiq Bello (MTH 301 Tutor)',
-          subtitle: 'Payment link • 400L • 4.82 CGPA',
-          type: 'link',
-          avatar: 'SB',
-          avatarBg: '#505a5f',
-          unreadCount: 0,
-          messages: [
-            {
-              id: 'm-sadiq-intro',
-              direction: 'in',
-              senderName: 'Sadiq Bello',
-              senderMatric: 'Verified Peer Tutor',
-              itemTitle: 'Laplace & Fourier 2-Hr Crash Course',
-              note: 'Sat, 4:00 PM at LT 2 • 3 seats remaining.',
-              amount: 1200,
-              fee: 100,
-              time: 'Yesterday',
-              status: 'unpaid',
-              method: null,
-              ref: null,
-              reaction: null,
             },
           ],
         },
@@ -377,18 +510,18 @@
 
       // Searchable Course Reps
       courseReps: [
-        { id: 'rep-1', name: 'Chidi Okafor', nickname: 'Prof', aliases: ['Chidi 300L', 'Aero Rep'], dept: 'Aerospace Eng 300L', initials: 'CO' },
-        { id: 'rep-2', name: 'Tobi Adeyemi', nickname: 'Biggie', aliases: ['Toby', 'Mech Rep'], dept: 'Mechanical Eng 300L', initials: 'TA' },
-        { id: 'rep-3', name: 'Amina Musa', nickname: 'Bosslady', aliases: ['Mina', 'Chem Rep'], dept: 'Chemistry 200L', initials: 'AM' },
-        { id: 'rep-4', name: 'David Eze', nickname: 'D-Money', aliases: ['Dave', 'GST Plug'], dept: 'Civil Eng 400L', initials: 'DE' },
-        { id: 'rep-5', name: 'Ibrahim Danjuma', nickname: 'IBK', aliases: ['Ibro', 'MTH Rep'], dept: 'Computer Sci 300L', initials: 'ID' },
+        { id: 'rep-1', name: 'Chidi Okafor', nickname: 'Prof', aliases: ['Chidi 300L', 'Aero Rep'], dept: 'Aerospace Eng 300L', initials: 'CO', chatId: 'chat-chidi' },
+        { id: 'rep-2', name: 'Tobi Adeyemi', nickname: 'Biggie', aliases: ['Toby', 'Mech Rep'], dept: 'Mechanical Eng 300L', initials: 'TA', chatId: 'chat-dept' },
+        { id: 'rep-3', name: 'Amina Musa', nickname: 'Bosslady', aliases: ['Mina', 'Chem Rep'], dept: 'Chemistry 200L', initials: 'AM', chatId: 'chat-dept' },
+        { id: 'rep-4', name: 'David Eze', nickname: 'D-Money', aliases: ['Dave', 'GST Plug'], dept: 'Civil Eng 400L', initials: 'DE', chatId: 'chat-dept' },
+        { id: 'rep-5', name: 'Ibrahim Danjuma', nickname: 'IBK', aliases: ['Ibro', 'MTH Rep'], dept: 'Computer Sci 300L', initials: 'ID', chatId: 'chat-dept' },
       ],
       selectedRepId: null,
 
       // #3 Past Questions & CBT
       courses: [
         {
-          id: 'mth301', code: 'MTH 301', title: 'Engineering Mathematics III', meta: '58 Past Questions (2019–2025)', unlocked: true, price: 500,
+          id: 'mth301', code: 'MTH 301', title: 'Engineering Mathematics III', meta: '58 Past Questions (2019–2025) • 4-question preview', unlocked: true, price: 500,
           questions: [
             { q: 'What is the Laplace transform of f(t) = e^(3t) for s > 3?', options: ['1 / (s + 3)', '1 / (s - 3)', '3 / (s - 3)', 's / (s - 3)'], answer: 1, exp: 'L{e^(at)} = 1 / (s - a) for s > a. Here a = 3.' },
             { q: 'If a vector field F is conservative, what is its curl (∇ × F)?', options: ['1', 'Infinity', '0 (Zero vector)', 'Equal to divergence'], answer: 2, exp: 'The curl of any conservative vector field is identically zero.' },
@@ -397,7 +530,7 @@
           ],
         },
         {
-          id: 'aee304', code: 'AEE 304', title: 'Aerodynamics & Propulsion', meta: '45 Past Questions (2020–2025)', unlocked: false, price: 500,
+          id: 'aee304', code: 'AEE 304', title: 'Aerodynamics & Propulsion', meta: '45 Past Questions (2020–2025) • 3-question preview', unlocked: false, price: 500,
           questions: [
             { q: 'Bernoulli’s equation applies strictly to flows that are:', options: ['Compressible & viscous', 'Incompressible, inviscid & steady', 'Supersonic & turbulent', 'Unsteady & rotational'], answer: 1, exp: 'Standard Bernoulli assumes steady, inviscid, incompressible flow.' },
             { q: 'At Mach 1.0, the flow speed is equal to:', options: ['Twice speed of sound', 'Half speed of sound', 'The local speed of sound', 'Zero'], answer: 2, exp: 'Mach number M = V / a. When M = 1, V = a.' },
@@ -405,7 +538,7 @@
           ],
         },
         {
-          id: 'gst202', code: 'GST 202', title: 'Peace & Conflict Resolution', meta: '70 Past Questions (Hot Exam Bank)', unlocked: false, price: 500,
+          id: 'gst202', code: 'GST 202', title: 'Peace & Conflict Resolution', meta: '70 Past Questions (Hot Exam Bank) • 3-question preview', unlocked: false, price: 500,
           questions: [
             { q: 'Which ADR mechanism involves a neutral third party making a binding decision?', options: ['Negotiation', 'Mediation', 'Arbitration', 'Conciliation'], answer: 2, exp: 'An arbitrator hears both sides and issues a legally binding award.' },
             { q: 'ECOMOG was first deployed in 1990 to which country?', options: ['Ghana', 'Liberia', 'Senegal', 'Cameroon'], answer: 1, exp: 'ECOMOG intervened in the First Liberian Civil War in 1990.' },
@@ -414,14 +547,15 @@
         },
       ],
 
-      // #11 Peer Tutoring
+      // #11 Peer Tutoring (Synced with chat-sadiq / chat-chidi via id)
       tutors: [
-        { id: 'tut-1', course: 'MTH 301', title: 'Laplace & Fourier 2-Hr Crash Course', tutor: 'Sadiq Bello (400L • 4.82 CGPA)', time: 'Sat, 4:00 PM • LT 2', price: 1200, seatsLeft: 3, maxSeats: 10, booked: false, chatId: 'chat-sadiq' },
-        { id: 'tut-2', course: 'AEE 304', title: 'Propulsion Past-Q Formula Drill', tutor: 'Chidi "Prof" Okafor (300L)', time: 'Sun, 2:00 PM • Eng Lounge', price: 1000, seatsLeft: 6, maxSeats: 12, booked: false, chatId: 'chat-chidi' },
+        { id: 'tut-1', course: 'MTH 301', title: 'Laplace & Fourier 2-Hr Crash Course', tutor: 'Sadiq Bello (400L • 4.82 CGPA)', time: 'Sat, 4:00 PM • LT 2', price: 1200, fee: 100, seatsLeft: 3, maxSeats: 10, booked: false, chatId: 'chat-sadiq' },
+        { id: 'tut-2', course: 'AEE 304', title: 'Propulsion Past-Q Formula Drill', tutor: 'Chidi "Prof" Okafor (300L)', time: 'Sun, 2:00 PM • Eng Lounge', price: 1000, fee: 100, seatsLeft: 6, maxSeats: 12, booked: false, chatId: 'chat-chidi' },
       ],
 
       // #5 SIWES & Clearance
       siwes: {
+        draftNotes: '',
         lastGenerated: '',
         clearance: [
           { id: 'clr-1', office: 'Departmental HOD & Exam Officer', done: true },
@@ -433,34 +567,94 @@
       },
 
       // #2 FYP Formatter
-      fyp: { template: 'Engineering (IEEE • 1.5 Spacing)', fileName: 'Tunde_Final_Year_Draft_v3.docx', formatted: false },
+      fyp: {
+        template: 'Engineering (IEEE • 1.5 Spacing)',
+        templates: [
+          'Engineering (IEEE • 1.5 Spacing)',
+          'Sciences & Tech (APA 7th • 12pt)',
+          'Management / Social Sci (Harvard)',
+        ],
+        fileName: 'Tunde_Final_Year_Draft_v3.docx',
+        pageCount: 48,
+        formatted: false,
+      },
 
       // #7 Micro-Errands
       errands: [
-        { id: 'err-1', title: 'Buy 2 packs Indomie + 2 boiled eggs from Gate 2', route: 'Gate 2 → Hostel B (Rm 214)', tip: 500, poster: 'Kelechi (300L)', time: '4m ago', claimed: false },
-        { id: 'err-2', title: 'Pick up ironed white shirt from Mama T Laundry', route: 'Back Gate → Hostel A', tip: 400, poster: 'Damilola (200L)', time: '12m ago', claimed: false },
+        { id: 'err-1', title: 'Buy 2 packs Indomie + 2 boiled eggs from Gate 2', route: 'Gate 2 → Hostel B (Rm 214)', tip: 500, poster: 'Kelechi (300L)', phone: '2348091122334', time: '4m ago', claimed: false, isMine: false },
+        { id: 'err-2', title: 'Pick up ironed white shirt from Mama T Laundry', route: 'Back Gate → Hostel A', tip: 400, poster: 'Damilola (200L)', phone: '2348064455667', time: '12m ago', claimed: false, isMine: false },
       ],
 
       // #8 Declutter Market
       declutter: [
-        { id: 'dec-1', title: '6×4 Mouka Foam Mattress', price: 22000, seller: 'Abdul (500L Graduating)', loc: 'Off-Campus (Behind Gate)' },
-        { id: 'dec-2', title: '12.5kg Gas Cylinder + Burner', price: 18500, seller: 'Grace (500L)', loc: 'Hostel C Annex' },
-        { id: 'dec-3', title: 'OX 18" Standing Fan', price: 14000, seller: 'Victor (500L)', loc: 'Lodge 4, GRA Road' },
+        { id: 'dec-1', title: '6×4 Mouka Foam Mattress', price: 22000, seller: 'Abdul (500L Graduating)', loc: 'Off-Campus (Behind Gate)', phone: '2348037788990', isMine: false },
+        { id: 'dec-2', title: '12.5kg Gas Cylinder + Burner', price: 18500, seller: 'Grace (500L)', loc: 'Hostel C Annex', phone: '2348123344556', isMine: false },
+        { id: 'dec-3', title: 'OX 18" Standing Fan', price: 14000, seller: 'Victor (500L)', loc: 'Lodge 4, GRA Road', phone: '2348056677889', isMine: false },
       ],
 
       // #10 Roommate Matcher
       roommates: [
-        { id: 'rm-1', name: 'Musa Ibrahim', level: '300L Mechanical', budget: '₦120,000 / year split', lodge: '2-Bed Self-Con (5 mins to Gate)', tags: ['Neat', 'Night Owl', 'Non-Smoker'], unlocked: false, phone: '0809-221-4401' },
-        { id: 'rm-2', name: 'Daniel Osei', level: '200L Computer Sci', budget: '₦95,000 / year split', lodge: 'Room & Parlour (Solar Light)', tags: ['Quiet', 'Early Riser', 'Cooks'], unlocked: false, phone: '0814-882-1920' },
+        { id: 'rm-1', name: 'Musa Ibrahim', level: '300L Mechanical', budget: '₦120,000 / year split', lodge: '2-Bed Self-Con (5 mins to Gate)', tags: ['Neat', 'Night Owl', 'Non-Smoker'], unlocked: false, phone: '0809-221-4401', waPhone: '2348092214401', isMine: false },
+        { id: 'rm-2', name: 'Daniel Osei', level: '200L Computer Sci', budget: '₦95,000 / year split', lodge: 'Room & Parlour (Solar Light)', tags: ['Quiet', 'Early Riser', 'Cooks'], unlocked: false, phone: '0814-882-1920', waPhone: '2348148821920', isMine: false },
       ],
 
       cbt: { activeCourse: null, currentIndex: 0, answers: {}, secondsLeft: 900, timerInterval: null, finished: false },
+      pendingCheckout: null,
     };
 
     /*************************************************************************
-     * HELPERS
+     * HELPERS & THEME
      *************************************************************************/
-    function formatNaira(n) { return '₦' + Number(n).toLocaleString('en-NG'); }
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNaira(n) { return '₦' + Number(n || 0).toLocaleString('en-NG'); }
+
+    function formatTimer(secs) {
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function waLink(phone, text) {
+      const clean = String(phone || '2348035550192').replace(/[^0-9]/g, '');
+      const normalized = clean.startsWith('0') ? '234' + clean.slice(1) : clean;
+      return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const icon = document.getElementById('theme-toggle-icon');
+      const label = document.getElementById('theme-toggle-label');
+      if (icon && label) {
+        if (state.theme === 'dark') {
+          icon.textContent = '☀️';
+          label.textContent = 'Light';
+        } else {
+          icon.textContent = '🌙';
+          label.textContent = 'Dark';
+        }
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('campusos-theme', state.theme); } catch (_) {}
+      applyTheme();
+      renderApp();
+    }
+
+    function resetScroll() {
+      window.scrollTo(0, 0);
+      const main = document.getElementById('main-content');
+      if (main) main.scrollTop = 0;
+    }
 
     let toastTimer = null;
     function showToast(msg, actionLabel = '', onAction = null) {
@@ -477,10 +671,20 @@
       }
       box.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 4000);
     }
 
     function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg || 'Copied to clipboard.');
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -494,21 +698,29 @@
     }
 
     function doubleTicks() {
-      return `<svg class="w-4 h-4 text-[#1d70b8] inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L7 17l-5-5"/><path d="M22 10l-7.5 7.5L13 16"/></svg>`;
+      return `<svg class="w-4 h-4 inline-block shrink-0" style="color: var(--accent-blue);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L7 17l-5-5"/><path d="M22 10l-7.5 7.5L13 16"/></svg>`;
+    }
+
+    function getUnpaidRequests(chat) {
+      return chat.messages.filter((m) => m.kind === 'request' && !m.isMine && !m.paidByMe);
+    }
+
+    function getTotalUnpaidCount() {
+      return state.chats.reduce((acc, c) => acc + getUnpaidRequests(c).length, 0);
     }
 
     function renderMiniAppHero(backFn, backLabel, title, summary, howItWorksSteps) {
       return `
-        <div class="border-b-2 border-[#0b0c0c] bg-[#f3f2f1] px-4 py-5 space-y-3">
-          <button onclick="${backFn}" class="text-sm font-bold text-[#0b0c0c] underline underline-offset-4 hover:text-[#1d70b8]">
-            ← Back to ${backLabel}
+        <div class="border-b-2 border-strong surface-bg px-4 py-5 space-y-3">
+          <button onclick="${backFn}" class="text-sm font-bold text-main underline underline-offset-4">
+            ← Back to ${escapeHtml(backLabel)}
           </button>
-          <h1 class="text-3xl font-extrabold tracking-tight text-[#0b0c0c] leading-tight">${title}</h1>
-          <p class="text-base text-[#0b0c0c] leading-relaxed">${summary}</p>
+          <h1 class="text-3xl font-extrabold tracking-tight text-main leading-tight">${escapeHtml(title)}</h1>
+          <p class="text-base text-main leading-relaxed">${escapeHtml(summary)}</p>
           <details class="gov-details pt-1">
             <summary class="text-sm">How this works</summary>
             <div class="gov-details-body text-sm space-y-1.5 leading-relaxed">
-              ${howItWorksSteps.map((s, i) => `<p><strong>${i + 1}.</strong> ${s}</p>`).join('')}
+              ${howItWorksSteps.map((s, i) => `<p><strong>${i + 1}.</strong> ${escapeHtml(s)}</p>`).join('')}
             </div>
           </details>
         </div>
@@ -524,49 +736,69 @@
       state.activeAcademicApp = null;
       state.activeHustleApp = null;
       renderApp();
+      resetScroll();
     }
 
     function openChat(chatId) {
       state.activeTab = 'chats';
       state.activeChatId = chatId;
-      const c = state.chats.find((x) => x.id === chatId);
-      if (c) c.unreadCount = 0;
       renderApp();
+      resetScroll();
+      // Auto-scroll WhatsApp thread to newest message at bottom
+      const thread = document.getElementById('wa-messages-scroll');
+      if (thread) thread.scrollTop = thread.scrollHeight;
     }
 
     function closeChat() {
       state.activeChatId = null;
       renderApp();
+      resetScroll();
+    }
+
+    function openAcademicApp(id) {
+      state.activeAcademicApp = id;
+      renderApp();
+      resetScroll();
+    }
+
+    function openHustleApp(id) {
+      state.activeHustleApp = id;
+      renderApp();
+      resetScroll();
     }
 
     function renderApp() {
-      // Update bottom nav visibility (hide bottom nav inside an open WhatsApp chat thread for true full-screen feel)
       const inThread = state.activeTab === 'chats' && state.activeChatId !== null;
       document.getElementById('global-header').classList.toggle('hidden', inThread);
       document.getElementById('bottom-nav').classList.toggle('hidden', inThread);
 
-      // Update bottom nav active state
+      // Update bottom nav active state using CSS variables
       ['chats', 'academics', 'hustle'].forEach((t) => {
         const btn = document.getElementById(`nav-${t}`);
         if (t === state.activeTab) {
-          btn.className = 'py-3 flex flex-col items-center justify-center border-t-4 border-[#00703c] bg-[#f3f2f1] text-[#0b0c0c]';
+          btn.style.borderTopColor = 'var(--accent-green)';
+          btn.style.backgroundColor = 'var(--bg-surface)';
+          btn.style.color = 'var(--text-primary)';
         } else {
-          btn.className = 'py-3 flex flex-col items-center justify-center border-t-4 border-transparent bg-white text-[#505a5f]';
+          btn.style.borderTopColor = 'transparent';
+          btn.style.backgroundColor = 'var(--bg-app)';
+          btn.style.color = 'var(--text-secondary)';
         }
       });
 
-      const unpaidTotal = state.chats.reduce((acc, c) => acc + c.messages.filter((m) => m.status === 'unpaid').length, 0);
+      const unpaidTotal = getTotalUnpaidCount();
       const sub = document.getElementById('nav-chats-sub');
       if (sub) {
         sub.textContent = unpaidTotal > 0 ? `${unpaidTotal} unpaid` : 'All paid';
-        sub.className = unpaidTotal > 0 ? 'text-[11px] font-bold text-[#00703c]' : 'text-[11px] font-medium text-[#505a5f]';
+        sub.style.color = unpaidTotal > 0 ? 'var(--accent-green)' : 'var(--text-secondary)';
       }
 
       const main = document.getElementById('main-content');
-      main.className = inThread ? 'flex-1 flex flex-col h-screen' : 'flex-1 pb-24 overflow-y-auto no-scrollbar';
+      main.className = inThread ? 'flex-1 flex flex-col h-screen' : 'flex-1 pb-28 overflow-y-auto no-scrollbar';
 
       if (state.activeTab === 'chats') {
         main.innerHTML = inThread ? renderChatThread(state.activeChatId) : renderWhatsAppChatList();
+        if (!inThread) renderChatListRows();
       } else if (state.activeTab === 'academics') {
         main.innerHTML = renderAcademicsTab();
       } else {
@@ -578,94 +810,54 @@
      * TAB 1: TRUE WHATSAPP-STYLE CHAT LIST -> CHAT THREAD (JAKOB'S LAW)
      *************************************************************************/
     function renderWhatsAppChatList() {
-      const q = state.chatSearch.toLowerCase().trim();
-      const filtered = state.chats.filter((c) => {
-        if (state.chatFilter === 'groups' && c.type !== 'group') return false;
-        if (state.chatFilter === 'links' && c.type !== 'link') return false;
-        if (q && !(c.name + ' ' + c.subtitle).toLowerCase().includes(q)) return false;
-        return true;
-      });
-
       return `
-        <div class="bg-white">
+        <div class="app-bg">
           <!-- Clear GOV.UK Header Strip for Chats -->
-          <div class="px-4 pt-4 pb-3 border-b border-[#b1b4b6] space-y-3">
-            <div class="flex items-center justify-between">
-              <h1 class="text-2xl font-extrabold text-[#0b0c0c]">Chats &amp; Payments</h1>
-              <button onclick="openCreatePaymentLinkModal()" class="text-xs font-bold text-[#1d70b8] underline underline-offset-4">
+          <div class="px-4 pt-4 pb-3 border-b border-subtle space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h1 class="text-2xl font-extrabold text-main">Chats &amp; Payments</h1>
+              <button onclick="openCreatePaymentLinkModal()" class="text-xs font-extrabold link-blue underline underline-offset-4">
                 + Create payment link
               </button>
             </div>
 
-            <!-- Search bar (WhatsApp familiar) -->
-            <input type="text" value="${state.chatSearch}" oninput="state.chatSearch=this.value;renderApp();"
+            <!-- Search bar (Stays mounted; updates only #chat-list-rows so focus is NEVER lost) -->
+            <label for="chat-search-input" class="sr-only">Search chats</label>
+            <input id="chat-search-input" type="text" value="${escapeHtml(state.chatSearch)}"
+              oninput="state.chatSearch=this.value;renderChatListRows();"
               placeholder="Search level, dept, rep or shop..."
               class="gov-input w-full px-3 py-2 text-sm" />
 
-            <!-- Filter Pills (All / Level & Dept / People & Links) -->
+            <!-- Filter Pills -->
             <div class="flex gap-2">
               ${[
                 ['all', 'All'],
                 ['groups', 'Level & Dept'],
                 ['links', 'Reps & Shops'],
-              ].map(([id, label]) => `
-                <button onclick="state.chatFilter='${id}';renderApp();" class="px-3 py-1.5 text-xs font-bold border-2 ${
-                  state.chatFilter === id
-                    ? 'bg-[#0b0c0c] text-white border-[#0b0c0c]'
-                    : 'bg-[#f3f2f1] text-[#0b0c0c] border-[#b1b4b6]'
-                }">${label}</button>
-              `).join('')}
+              ].map(([id, label]) => {
+                const active = state.chatFilter === id;
+                return `
+                  <button onclick="state.chatFilter='${id}';renderApp();"
+                    class="px-3 py-1.5 text-xs font-bold border-2"
+                    style="background-color: ${active ? 'var(--chip-active-bg)' : 'var(--bg-surface)'}; color: ${active ? 'var(--chip-active-text)' : 'var(--text-primary)'}; border-color: ${active ? 'var(--border-strong)' : 'var(--border-subtle)'};">
+                    ${label}
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
 
-          <!-- WhatsApp-Style Chat Rows -->
-          <div class="divide-y divide-[#e5e5e5]">
-            ${filtered.map((chat) => {
-              const lastMsg = chat.messages[0];
-              const hasUnpaid = chat.messages.some((m) => m.status === 'unpaid');
-              const previewText = lastMsg
-                ? `${lastMsg.senderName.split(' ')[0]}: ${lastMsg.itemTitle} (${formatNaira(lastMsg.amount)})`
-                : chat.subtitle;
-
-              return `
-                <button onclick="openChat('${chat.id}')" class="w-full text-left px-4 py-3.5 hover:bg-[#f3f2f1] active:bg-[#e5e4e2] flex items-center gap-3.5 transition-colors">
-                  <!-- Avatar -->
-                  <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-extrabold text-sm shrink-0" style="background-color: ${chat.avatarBg};">
-                    ${chat.avatar}
-                  </div>
-
-                  <!-- Middle: Chat Name + Last Message -->
-                  <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                      <h2 class="text-base font-bold text-[#0b0c0c] truncate">${chat.name}</h2>
-                      <span class="text-xs font-semibold shrink-0 ${hasUnpaid ? 'text-[#00703c]' : 'text-[#505a5f]'}">
-                        ${lastMsg ? lastMsg.time : ''}
-                      </span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 mt-0.5">
-                      <p class="text-sm text-[#505a5f] truncate flex items-center gap-1">
-                        ${lastMsg && lastMsg.status === 'paid' ? doubleTicks() : ''}
-                        <span class="truncate">${previewText}</span>
-                      </p>
-                      ${hasUnpaid
-                        ? `<span class="shrink-0 px-2 py-0.5 rounded-full bg-[#00703c] text-white text-[11px] font-extrabold">Pay</span>`
-                        : ''
-                      }
-                    </div>
-                  </div>
-                </button>
-              `;
-            }).join('')}
-          </div>
+          <!-- WhatsApp-Style Chat Rows (Updated dynamically without resetting search input) -->
+          <div id="chat-list-rows" class="divide-y border-divider"></div>
 
           <!-- Plain-English Collapsible Explanation at Bottom of Chat List -->
-          <div class="p-4 bg-[#f3f2f1] border-t border-[#b1b4b6] mt-4">
+          <div class="p-4 surface-bg border-t border-subtle mt-4">
             <details class="gov-details">
               <summary class="text-sm">How Chats &amp; Payments work</summary>
               <div class="gov-details-body text-sm space-y-1.5">
                 <p>Tap your <strong>Level</strong> or <strong>Department</strong> chat to pay dues and see receipts.</p>
                 <p>Tap a <strong>Print Shop</strong> or <strong>Tutor</strong> to send print jobs or pay for classes.</p>
-                <p>Course Reps can open the <strong>Course Rep tools</strong> panel pinned inside the 300L Engineering chat.</p>
+                <p>As an <strong>Asst. Rep</strong>, your Course Rep tools live pinned inside the 300L Engineering chat.</p>
               </div>
             </details>
           </div>
@@ -673,137 +865,244 @@
       `;
     }
 
+    function renderChatListRows() {
+      const container = document.getElementById('chat-list-rows');
+      if (!container) return;
+
+      const q = state.chatSearch.toLowerCase().trim();
+      const filtered = [...state.chats]
+        .sort((a, b) => b.lastActivityTs - a.lastActivityTs)
+        .filter((c) => {
+          if (state.chatFilter === 'groups' && c.type !== 'group') return false;
+          if (state.chatFilter === 'links' && c.type !== 'link') return false;
+          if (q && !(c.name + ' ' + c.subtitle).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-sm text-muted">No chats match "${escapeHtml(state.chatSearch)}".</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((chat) => {
+        const lastMsg = chat.messages[chat.messages.length - 1];
+        const unpaidList = getUnpaidRequests(chat);
+        const unpaidCount = unpaidList.length;
+        const lastTotal = lastMsg ? (lastMsg.amount + (lastMsg.fee || 0)) : 0;
+        const previewText = lastMsg
+          ? `${lastMsg.senderName.split(' ')[0]}: ${lastMsg.itemTitle} (${formatNaira(lastTotal)})`
+          : chat.subtitle;
+        const timeLabel = lastMsg
+          ? (lastMsg.dateGroup === 'Today' ? lastMsg.time : lastMsg.dateGroup)
+          : '';
+
+        return `
+          <button onclick="openChat('${chat.id}')" class="w-full text-left px-4 py-3.5 hover-surface flex items-center gap-3.5 transition-colors border-b border-divider">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-extrabold text-sm shrink-0" style="background-color: ${chat.avatarBg};">
+              ${chat.avatar}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-main truncate">${escapeHtml(chat.name)}</h2>
+                <span class="text-xs font-semibold shrink-0" style="color: ${unpaidCount > 0 ? 'var(--accent-green)' : 'var(--text-secondary)'};">
+                  ${escapeHtml(timeLabel)}
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-0.5">
+                <p class="text-sm text-muted truncate flex items-center gap-1">
+                  ${lastMsg && lastMsg.kind === 'receipt' ? doubleTicks() : ''}
+                  <span class="truncate">${escapeHtml(previewText)}</span>
+                </p>
+                ${unpaidCount > 0
+                  ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-white text-[11px] font-extrabold" style="background-color: var(--accent-green);">${unpaidCount} unpaid</span>`
+                  : ''
+                }
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
     function renderChatThread(chatId) {
       const chat = state.chats.find((c) => c.id === chatId);
       if (!chat) return '';
 
-      const unpaidMsg = chat.messages.find((m) => m.status === 'unpaid');
+      const unpaidList = getUnpaidRequests(chat);
+      const firstUnpaid = unpaidList[0] || null;
       const totalCollected = state.repCampaign.paidCount * state.repCampaign.unitAmount;
       const reactions = ['👍', '✅', '🔥', '🙏'];
 
-      // Pinned Course Rep Tools (Only inside Level chat — clean collapsible so it never confuses regular students)
+      // Pinned Course Rep Tools (Only inside Level chat — clean collapsible bar, no global role switcher)
       const pinnedRepBar = chat.hasRepTools ? `
-        <div class="bg-[#f3f2f1] border-b-2 border-[#0b0c0c] px-4 py-2.5 shrink-0">
-          <div class="flex items-center justify-between gap-2">
-            <details class="gov-details w-full">
-              <summary class="text-xs font-bold">Course Rep tools (${state.repCampaign.paidCount}/${state.repCampaign.totalStudents} paid • ${formatNaira(totalCollected)})</summary>
-              <div class="mt-3 pt-3 border-t border-[#b1b4b6] space-y-2.5">
-                <p class="text-xs text-[#505a5f]"><strong>Active campaign:</strong> ${state.repCampaign.title} (${formatNaira(state.repCampaign.unitAmount)})</p>
-                <div class="grid grid-cols-3 gap-2">
-                  <button onclick="openMarkCashModal('${chat.id}')" class="gov-btn py-2 px-2 text-xs text-center">+ Mark Cash</button>
-                  <button onclick="exportPaidCSV('${chat.id}')" class="gov-btn-secondary py-2 px-2 text-xs text-center">Export Excel</button>
-                  <button onclick="copyWhatsAppNudge()" class="gov-btn-secondary py-2 px-2 text-xs text-center">Copy Nudge</button>
-                </div>
+        <div class="surface-bg border-b-2 border-strong px-4 py-2.5 shrink-0">
+          <details class="gov-details w-full">
+            <summary class="text-xs font-bold">Course Rep tools (Asst. Rep • ${state.repCampaign.paidCount}/${state.repCampaign.totalStudents} paid • ${formatNaira(totalCollected)})</summary>
+            <div class="mt-3 pt-3 border-t border-subtle space-y-2.5">
+              <p class="text-xs text-muted"><strong>Active campaign:</strong> ${escapeHtml(state.repCampaign.title)} (${formatNaira(state.repCampaign.unitAmount)})</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="openMarkCashModal('${chat.id}')" class="gov-btn py-2 px-2 text-xs text-center">+ Mark Cash</button>
+                <button onclick="exportPaidCSV('${chat.id}')" class="gov-btn-secondary py-2 px-2 text-xs text-center">Export Excel</button>
+                <button onclick="copyWhatsAppNudge()" class="gov-btn-secondary py-2 px-2 text-xs text-center">Copy Nudge</button>
               </div>
-            </details>
-          </div>
+            </div>
+          </details>
         </div>
       ` : '';
 
-      // Show Person vs Item toggle strip (subtle, clear)
+      // Person vs Item label toggle strip (Brief Law #3)
       const labelToggleStrip = `
-        <div class="bg-white border-b border-[#b1b4b6] px-4 py-1.5 flex items-center justify-between shrink-0 text-xs">
-          <span class="text-[#505a5f] font-medium">Show title as:</span>
+        <div class="app-bg border-b border-subtle px-4 py-1.5 flex items-center justify-between shrink-0 text-xs">
+          <span class="text-muted font-medium">Show title as:</span>
           <div class="flex gap-2">
-            <button onclick="state.bubbleLabelMode='person';renderApp();" class="font-bold ${state.bubbleLabelMode === 'person' ? 'text-[#0b0c0c] underline decoration-2 underline-offset-4' : 'text-[#505a5f]'}">Person name</button>
-            <span class="text-[#b1b4b6]">|</span>
-            <button onclick="state.bubbleLabelMode='item';renderApp();" class="font-bold ${state.bubbleLabelMode === 'item' ? 'text-[#0b0c0c] underline decoration-2 underline-offset-4' : 'text-[#505a5f]'}">Item name</button>
+            <button onclick="state.bubbleLabelMode='person';renderApp();" class="font-bold ${state.bubbleLabelMode === 'person' ? 'text-main underline decoration-2 underline-offset-4' : 'text-muted'}">Person name</button>
+            <span class="text-muted">|</span>
+            <button onclick="state.bubbleLabelMode='item';renderApp();" class="font-bold ${state.bubbleLabelMode === 'item' ? 'text-main underline decoration-2 underline-offset-4' : 'text-muted'}">Item name</button>
           </div>
         </div>
       `;
 
-      // Render bubbles chronologically (oldest at top, newest at bottom like WhatsApp!)
-      const orderedMsgs = [...chat.messages].reverse();
-      const bubblesHtml = orderedMsgs.map((msg) => {
+      // Render bubbles chronologically with REAL date group dividers
+      let lastDateGroup = null;
+      const bubblesHtml = chat.messages.map((msg) => {
+        const divider = msg.dateGroup !== lastDateGroup
+          ? `<div class="text-center my-2"><span class="wa-date-pill inline-block px-3 py-1 rounded text-[11px] font-semibold">${escapeHtml(msg.dateGroup)}</span></div>`
+          : '';
+        lastDateGroup = msg.dateGroup;
+
         const isOut = msg.direction === 'out';
         const isPerson = state.bubbleLabelMode === 'person';
         const primaryLabel = isPerson ? msg.senderName : msg.itemTitle;
         const secondaryLabel = isPerson ? msg.itemTitle : `${msg.senderName} (${msg.senderMatric})`;
+        const fee = msg.fee || 0;
+        const total = msg.amount + fee;
+        const feeText = fee > 0 ? `+ ${formatNaira(fee)} ${msg.feeLabel || 'fee'}` : 'No extra fee';
+
+        // Consistent price header:
+        // - Request shows item price + transparent "+ ₦100 fee" caption
+        // - Receipt shows exact total paid + breakdown caption
+        const amountTop = msg.kind === 'receipt' ? formatNaira(total) : formatNaira(msg.amount);
+        const amountSub = msg.kind === 'receipt'
+          ? (fee > 0 ? `${formatNaira(msg.amount)} + ${formatNaira(fee)} ${msg.feeLabel || 'fee'}` : 'Cash • ₦0 fee')
+          : feeText;
+
+        let actionHtml = '';
+        if (msg.kind === 'request') {
+          if (msg.isMine) {
+            const shareLink = `https://campusos.ng/pay/${msg.id.slice(-6)}`;
+            const shareText = `Pay for ${msg.itemTitle} (${formatNaira(total)} incl. fee): ${shareLink}`;
+            actionHtml = `
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="copyText('${escapeHtml(shareLink)}', 'Payment link copied.')" class="gov-btn-secondary px-2.5 py-1.5 text-xs">Copy link</button>
+                <a href="${waLink('', shareText)}" target="_blank" rel="noopener" class="gov-btn px-2.5 py-1.5 text-xs inline-block">Share on WhatsApp</a>
+              </div>
+            `;
+          } else if (msg.paidByMe) {
+            actionHtml = `
+              <button onclick="openReceiptModal('${chat.id}', '${msg.paidReceiptId}')" class="text-xs font-extrabold text-green underline underline-offset-2">
+                Paid by you ✓ • View receipt
+              </button>
+            `;
+          } else {
+            actionHtml = `
+              <button onclick="openChatRequestCheckout('${chat.id}', '${msg.id}')" class="gov-btn px-4 py-2 text-xs">
+                Pay ${formatNaira(total)} now
+              </button>
+            `;
+          }
+        } else {
+          actionHtml = `
+            <button onclick="openReceiptModal('${chat.id}', '${msg.id}')" class="text-xs font-bold link-blue underline underline-offset-2">
+              View receipt (PNG)
+            </button>
+          `;
+        }
 
         return `
+          ${divider}
           <div class="flex ${isOut ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[88%] w-full sm:w-auto rounded-xl px-3.5 py-3 shadow-sm border ${
-              isOut ? 'bg-[#d9fdd3] border-[#a8d8a0]' : 'bg-white border-[#d1d5db]'
-            }">
-              <!-- Top Line: Person Name (default) + Amount -->
-              <div class="flex items-baseline justify-between gap-4 mb-1">
-                <span class="text-sm font-extrabold text-[#0b0c0c]">${primaryLabel}</span>
-                <span class="text-base font-extrabold text-[#00703c] shrink-0">${formatNaira(msg.amount)}</span>
-              </div>
-
-              <!-- Secondary Line: Item or Sender info -->
-              <p class="text-xs font-bold text-[#0b0c0c]">${secondaryLabel}</p>
-              <p class="text-xs text-[#505a5f] mt-0.5 leading-snug">${msg.note}</p>
-
-              <!-- Action Button inside bubble -->
-              <div class="mt-2.5 flex items-center justify-between gap-2">
-                ${msg.status === 'unpaid'
-                  ? `<button onclick="openCheckoutModal('${chat.id}', '${msg.id}')" class="gov-btn px-4 py-2 text-xs">Pay ${formatNaira(msg.amount + msg.fee)} now</button>`
-                  : `<button onclick="openReceiptModal('${chat.id}', '${msg.id}')" class="text-xs font-bold text-[#1d70b8] underline underline-offset-2">View receipt (PNG)</button>`
-                }
-
-                <div class="flex items-center gap-1 text-[11px] text-[#505a5f]">
-                  <span>${msg.time}</span>
-                  ${msg.status === 'paid' ? doubleTicks() : ''}
+            <div class="max-w-[90%] w-full sm:w-auto rounded-xl px-3.5 py-3 shadow-sm ${isOut ? 'wa-bubble-out' : 'wa-bubble-in'}">
+              <!-- Top Line: Primary Label + Consistent Amount -->
+              <div class="flex items-start justify-between gap-3 mb-1">
+                <span class="text-sm font-extrabold text-main leading-snug">${escapeHtml(primaryLabel)}</span>
+                <div class="text-right shrink-0">
+                  <span class="text-base font-extrabold text-green block leading-none">${amountTop}</span>
+                  <span class="text-[10px] font-semibold text-muted block mt-0.5">${escapeHtml(amountSub)}</span>
                 </div>
               </div>
 
-              <!-- 1-Tap Emoji Reactions (WhatsApp Style) -->
+              <!-- Secondary Line -->
+              <p class="text-xs font-bold text-main">${escapeHtml(secondaryLabel)}</p>
+              <p class="text-xs text-muted mt-0.5 leading-snug">${escapeHtml(msg.note)}</p>
+
+              <!-- Action Button + Time -->
+              <div class="mt-2.5 flex items-center justify-between gap-2 flex-wrap">
+                ${actionHtml}
+                <div class="flex items-center gap-1 text-[11px] text-muted ml-auto">
+                  <span>${escapeHtml(msg.time)}</span>
+                  ${msg.kind === 'receipt' ? doubleTicks() : ''}
+                </div>
+              </div>
+
+              <!-- 1-Tap Emoji Reactions (Brief Law #3) -->
               <div class="mt-2 pt-2 border-t border-black/10 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1">
                   ${reactions.map((emoji) => `
                     <button onclick="reactToChatMessage('${chat.id}', '${msg.id}', '${emoji}')"
-                      class="w-7 h-7 rounded-full text-xs flex items-center justify-center border transition-transform active:scale-90 ${
-                        msg.reaction === emoji
-                          ? 'bg-[#0b0c0c] border-[#0b0c0c] scale-105'
-                          : 'bg-white/80 border-[#b1b4b6] hover:bg-white'
-                      }">${emoji}</button>
+                      aria-label="React with ${emoji}"
+                      class="w-7 h-7 rounded-full text-xs flex items-center justify-center border transition-transform active:scale-90"
+                      style="background-color: ${msg.reaction === emoji ? 'var(--chip-active-bg)' : 'var(--bg-card)'}; border-color: ${msg.reaction === emoji ? 'var(--border-strong)' : 'var(--border-subtle)'}; transform: ${msg.reaction === emoji ? 'scale(1.06)' : 'none'};">
+                      ${emoji}
+                    </button>
                   `).join('')}
                 </div>
-                ${msg.reaction ? `<span class="text-[11px] font-bold text-[#0b0c0c]">Reacted ${msg.reaction}</span>` : ''}
+                ${msg.reaction ? `<span class="text-[11px] font-bold text-main">Reacted ${msg.reaction}</span>` : ''}
               </div>
             </div>
           </div>
         `;
       }).join('');
 
-      // Bottom Contextual Action Bar (Replaces empty typing bar)
+      // Contextual Bottom Action Bar (Never nonsensical)
       let bottomAction = '';
       if (chat.isPrintShop) {
         bottomAction = `<button onclick="openPrintFromBedModal()" class="gov-btn w-full py-3 text-sm">Send new PDF to print</button>`;
-      } else if (unpaidMsg) {
-        bottomAction = `<button onclick="openCheckoutModal('${chat.id}', '${unpaidMsg.id}')" class="gov-btn w-full py-3 text-sm">Pay ${unpaidMsg.itemTitle} (${formatNaira(unpaidMsg.amount + unpaidMsg.fee)})</button>`;
+      } else if (firstUnpaid) {
+        const dueTotal = firstUnpaid.amount + (firstUnpaid.fee || 0);
+        bottomAction = `<button onclick="openChatRequestCheckout('${chat.id}', '${firstUnpaid.id}')" class="gov-btn w-full py-3 text-sm">Pay ${escapeHtml(firstUnpaid.itemTitle)} (${formatNaira(dueTotal)})</button>`;
+      } else if (chat.hasRepTools) {
+        bottomAction = `<button onclick="openCreatePaymentLinkModal('${chat.id}')" class="gov-btn-secondary w-full py-3 text-sm">+ Post payment link in this group</button>`;
       } else {
-        bottomAction = `<button onclick="openCreatePaymentLinkModal('${chat.id}')" class="gov-btn-secondary w-full py-3 text-sm">Request payment in this chat</button>`;
+        bottomAction = `<p class="text-xs font-semibold text-muted text-center py-1.5">All caught up in this chat • Tap any receipt above to save offline PNG</p>`;
       }
 
       return `
         <div class="flex flex-col h-full animate-in">
           <!-- WhatsApp-Style Chat Header -->
-          <div class="bg-[#0b0c0c] text-white px-3 py-3 flex items-center gap-3 shrink-0">
-            <button onclick="closeChat()" class="px-2 py-1 text-lg font-bold hover:text-[#ffdd00]" aria-label="Back">←</button>
+          <div class="px-3 py-3 flex items-center gap-3 shrink-0" style="background-color: var(--bg-header); color: var(--text-header);">
+            <button onclick="closeChat()" class="px-2 py-1 text-lg font-bold hover:text-[#ffdd00]" aria-label="Back to chats">←</button>
             <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold text-xs shrink-0" style="background-color: ${chat.avatarBg};">
               ${chat.avatar}
             </div>
             <div class="min-w-0 flex-1">
-              <h2 class="text-sm font-extrabold truncate">${chat.name}</h2>
-              <p class="text-[11px] text-[#d2d4d6] truncate">${chat.subtitle}</p>
+              <h2 class="text-sm font-extrabold truncate">${escapeHtml(chat.name)}</h2>
+              <p class="text-[11px] truncate" style="color: var(--text-header-muted);">${escapeHtml(chat.subtitle)}</p>
             </div>
+            <button onclick="toggleTheme()" aria-label="Toggle dark mode" class="px-2 py-1 text-xs font-bold border border-white/60 text-white">
+              ${state.theme === 'dark' ? '☀️' : '🌙'}
+            </button>
           </div>
 
           ${pinnedRepBar}
           ${labelToggleStrip}
 
           <!-- Messages Thread -->
-          <div class="flex-1 overflow-y-auto wa-thread-bg p-4 space-y-3">
-            <div class="text-center">
-              <span class="inline-block px-3 py-1 bg-white border border-[#b1b4b6] rounded text-[11px] font-semibold text-[#505a5f]">Today</span>
-            </div>
+          <div id="wa-messages-scroll" class="flex-1 overflow-y-auto wa-thread-bg p-4 space-y-3">
             ${bubblesHtml}
           </div>
 
           <!-- Bottom Action Bar -->
-          <div class="bg-white border-t-2 border-[#0b0c0c] p-3 shrink-0">
+          <div class="app-bg border-t-2 border-strong p-3 shrink-0">
             ${bottomAction}
           </div>
         </div>
@@ -819,7 +1118,7 @@
     }
 
     /*************************************************************************
-     * TAB 2: ACADEMICS (GOV.UK DIRECTORY + HERO & COLLAPSIBLE GUIDES)
+     * TAB 2: ACADEMICS (4 MINI-APPS WITH HERO + COLLAPSIBLE GUIDES)
      *************************************************************************/
     function renderAcademicsTab() {
       if (state.activeAcademicApp === 'pq') return renderPastQuestionsApp();
@@ -829,28 +1128,28 @@
 
       const doneClearance = state.siwes.clearance.filter((c) => c.done).length;
       const apps = [
-        { id: 'pq', title: 'Past Questions & CBT Practice', desc: 'Practice timed exam questions with instant answers and scorecards.', meta: '3 courses available' },
+        { id: 'pq', title: 'Past Questions & CBT Practice', desc: 'Practice timed past questions with instant explanations and WhatsApp scorecards.', meta: `${state.courses.filter(c => c.unlocked).length} of ${state.courses.length} courses unlocked` },
         { id: 'tutors', title: 'Peer Tutoring Group Classes', desc: 'Join affordable 2-hour crash courses taught by top students in your department.', meta: `${state.tutors.length} upcoming classes` },
-        { id: 'siwes', title: 'SIWES Logbook & Clearance', desc: 'Turn short notes into formal daily logbook entries and track clearance offices.', meta: `${doneClearance} of 5 offices cleared` },
+        { id: 'siwes', title: 'SIWES Logbook & Clearance', desc: 'Turn short notes into formal daily logbook entries and track clearance offices.', meta: `${doneClearance} of ${state.siwes.clearance.length} offices cleared` },
         { id: 'fyp', title: 'Final Year Project (FYP) Formatter', desc: 'Format your Word document to university rules and generate 10 defense slides.', meta: 'IEEE, APA & Harvard templates' },
       ];
 
       return `
         <div class="animate-in">
-          <div class="bg-[#f3f2f1] border-b-2 border-[#0b0c0c] px-4 py-5">
-            <h1 class="text-3xl font-extrabold text-[#0b0c0c]">Academics</h1>
-            <p class="text-base text-[#0b0c0c] mt-1">Choose a study or graduation tool below.</p>
+          <div class="surface-bg border-b-2 border-strong px-4 py-5">
+            <h1 class="text-3xl font-extrabold text-main">Academics</h1>
+            <p class="text-base text-main mt-1">Choose a study or graduation tool below.</p>
           </div>
 
-          <div class="divide-y-2 divide-[#e5e5e5] px-4">
+          <div class="divide-y-2 border-divider px-4">
             ${apps.map((app) => `
-              <button onclick="state.activeAcademicApp='${app.id}';renderApp();" class="w-full text-left py-5 flex items-start justify-between gap-4 group">
+              <button onclick="openAcademicApp('${app.id}')" class="w-full text-left py-5 flex items-start justify-between gap-4 group border-b border-divider">
                 <div class="space-y-1">
-                  <h2 class="text-lg font-extrabold text-[#1d70b8] group-hover:underline underline-offset-4">${app.title}</h2>
-                  <p class="text-sm text-[#0b0c0c] leading-relaxed">${app.desc}</p>
-                  <p class="text-xs font-bold text-[#505a5f] pt-1">${app.meta}</p>
+                  <h2 class="text-lg font-extrabold link-blue group-hover:underline underline-offset-4">${escapeHtml(app.title)}</h2>
+                  <p class="text-sm text-main leading-relaxed">${escapeHtml(app.desc)}</p>
+                  <p class="text-xs font-bold text-muted pt-1">${escapeHtml(app.meta)}</p>
                 </div>
-                <span class="text-xl font-bold text-[#0b0c0c] pt-1">→</span>
+                <span class="text-xl font-bold text-main pt-1">→</span>
               </button>
             `).join('')}
           </div>
@@ -862,26 +1161,26 @@
       return `
         <div class="animate-in">
           ${renderMiniAppHero(
-            "state.activeAcademicApp=null;renderApp();",
+            "openAcademicApp(null);",
             'Academics',
             'Past Questions & CBT',
-            'Practice real departmental past questions in timed exam mode with instant explanations.',
+            'Practice real departmental past questions in timed practice mode with instant explanations.',
             [
               'Pick an unlocked course to start practicing immediately.',
               'To unlock a new course (₦500), search for your Course Rep by name or nickname so 20% supports them.',
-              'At the end of any test, download your score as a WhatsApp Status image.'
+              'Complete the 15-second Paystack checkout to unlock, then save your WhatsApp Status Scorecard PNG at the end.'
             ]
           )}
           <div class="p-4 space-y-4">
             ${state.courses.map((c) => `
-              <div class="border-2 border-[#0b0c0c] p-4 bg-white space-y-3">
+              <div class="border-2 border-strong p-4 card-bg space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold uppercase px-2 py-0.5 bg-[#0b0c0c] text-white">${c.code}</span>
-                  <span class="text-xs font-bold ${c.unlocked ? 'text-[#00703c]' : 'text-[#505a5f]'}">${c.unlocked ? 'Unlocked' : 'Locked • ' + formatNaira(c.price)}</span>
+                  <span class="text-xs font-extrabold uppercase px-2 py-0.5" style="background-color: var(--chip-active-bg); color: var(--chip-active-text);">${escapeHtml(c.code)}</span>
+                  <span class="text-xs font-bold ${c.unlocked ? 'text-green' : 'text-muted'}">${c.unlocked ? 'Unlocked' : 'Locked • ' + formatNaira(c.price)}</span>
                 </div>
                 <div>
-                  <h2 class="text-lg font-extrabold text-[#0b0c0c]">${c.title}</h2>
-                  <p class="text-sm text-[#505a5f]">${c.meta}</p>
+                  <h2 class="text-lg font-extrabold text-main">${escapeHtml(c.title)}</h2>
+                  <p class="text-sm text-muted">${escapeHtml(c.meta)}</p>
                 </div>
                 ${c.unlocked
                   ? `<button onclick="startCBT('${c.id}')" class="gov-btn w-full py-3 text-sm">Start CBT practice</button>`
@@ -898,32 +1197,35 @@
       return `
         <div class="animate-in">
           ${renderMiniAppHero(
-            "state.activeAcademicApp=null;renderApp();",
+            "openAcademicApp(null);",
             'Academics',
             'Peer Tutoring Classes',
             'Split the cost of small-group exam tutorials taught by senior students in your faculty.',
             [
               'Browse upcoming 2-hour crash courses for tough courses.',
-              'Tap "Book seat" to reserve your spot.',
-              'Your booking receipt automatically appears inside the tutor’s chat under Chats & Pay.'
+              'Tap "Book seat" to complete the 15-second Paystack checkout.',
+              'Your receipt automatically appears in the tutor’s chat and marks any pending class request as paid.'
             ]
           )}
           <div class="p-4 space-y-4">
             ${state.tutors.map((t) => `
-              <div class="border-2 border-[#0b0c0c] p-4 bg-white space-y-3">
+              <div class="border-2 border-strong p-4 card-bg space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <span class="text-xs font-extrabold uppercase px-2 py-0.5 bg-[#1d70b8] text-white">${t.course}</span>
-                    <h2 class="text-lg font-extrabold text-[#0b0c0c] mt-1.5">${t.title}</h2>
-                    <p class="text-sm text-[#0b0c0c] mt-0.5">Tutor: <strong>${t.tutor}</strong></p>
-                    <p class="text-xs text-[#505a5f] mt-1">${t.time} • ${t.seatsLeft} of ${t.maxSeats} seats left</p>
+                    <span class="text-xs font-extrabold uppercase px-2 py-0.5 bg-[#1d70b8] text-white">${escapeHtml(t.course)}</span>
+                    <h2 class="text-lg font-extrabold text-main mt-1.5">${escapeHtml(t.title)}</h2>
+                    <p class="text-sm text-main mt-0.5">Tutor: <strong>${escapeHtml(t.tutor)}</strong></p>
+                    <p class="text-xs text-muted mt-1">${escapeHtml(t.time)} • ${t.seatsLeft} of ${t.maxSeats} seats left</p>
                   </div>
-                  <span class="text-lg font-extrabold text-[#00703c] shrink-0">${formatNaira(t.price)}</span>
+                  <div class="text-right shrink-0">
+                    <span class="text-lg font-extrabold text-green block leading-none">${formatNaira(t.price)}</span>
+                    <span class="text-[10px] font-semibold text-muted">+ ${formatNaira(t.fee)} fee</span>
+                  </div>
                 </div>
-                <button onclick="bookTutorSeat('${t.id}')" ${t.booked ? 'disabled' : ''}
-                  class="${t.booked ? 'gov-btn-secondary opacity-70' : 'gov-btn'} w-full py-3 text-sm">
-                  ${t.booked ? 'Seat booked — see Chats & Pay' : `Book seat (${formatNaira(t.price)})`}
-                </button>
+                ${t.booked
+                  ? `<button onclick="openChat('${t.chatId}')" class="gov-btn-secondary w-full py-3 text-sm">Seat booked ✓ — Open tutor chat</button>`
+                  : `<button onclick="startTutorCheckout('${t.id}')" class="gov-btn w-full py-3 text-sm">Book seat (${formatNaira(t.price + t.fee)})</button>`
+                }
               </div>
             `).join('')}
           </div>
@@ -931,30 +1233,54 @@
       `;
     }
 
-    function bookTutorSeat(id) {
-      const t = state.tutors.find((x) => x.id === id);
+    function startTutorCheckout(tutorId) {
+      const t = state.tutors.find((x) => x.id === tutorId);
       if (!t || t.booked) return;
-      t.booked = true;
-      t.seatsLeft = Math.max(0, t.seatsLeft - 1);
-      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const targetChat = state.chats.find((c) => c.id === t.chatId) || state.chats[0];
-      targetChat.messages.unshift({
-        id: 'm-tut-' + Date.now(),
-        direction: 'out',
-        senderName: state.studentProfile.name,
-        senderMatric: state.studentProfile.matric,
-        itemTitle: `Tutorial: ${t.course} (${t.title})`,
-        note: `Seat confirmed • ${t.time}`,
+      openUnifiedCheckout({
+        title: `Tutorial: ${t.course} — ${t.title}`,
+        subtitle: `Tutor: ${t.tutor}`,
         amount: t.price,
-        fee: 100,
-        time: nowStr,
-        status: 'paid',
-        method: 'Paystack',
-        ref: 'COS-TUT-' + Math.floor(1000 + Math.random() * 9000),
-        reaction: null,
+        fee: t.fee,
+        feeLabel: 'fee',
+        onSuccess: (nowStr) => {
+          const targetChat = state.chats.find((c) => c.id === t.chatId) || state.chats[0];
+          const receiptId = 'm-tut-' + Date.now();
+          t.booked = true;
+          t.seatsLeft = Math.max(0, t.seatsLeft - 1);
+
+          // Append outgoing green receipt at bottom of tutor's chat
+          targetChat.messages.push({
+            id: receiptId,
+            kind: 'receipt',
+            direction: 'out',
+            senderName: state.studentProfile.name,
+            senderMatric: state.studentProfile.matric,
+            itemTitle: `Tutorial: ${t.course} (${t.title})`,
+            note: `Seat confirmed • ${t.time}`,
+            amount: t.price,
+            fee: t.fee,
+            feeLabel: 'fee',
+            dateGroup: 'Today',
+            time: nowStr,
+            method: 'Paystack',
+            ref: 'COS-TUT-' + Math.floor(1000 + Math.random() * 9000),
+            reaction: null,
+          });
+          targetChat.lastActivityTs = Date.now();
+
+          // Sync matching unpaid request in tutor's chat so there is ZERO desync!
+          const matchingReq = targetChat.messages.find((m) => m.kind === 'request' && m.campaignId === t.id);
+          if (matchingReq) {
+            matchingReq.paidByMe = true;
+            matchingReq.paidReceiptId = receiptId;
+            matchingReq.note = `${t.time} • ${t.seatsLeft} seats remaining.`;
+          }
+
+          renderApp();
+          openReceiptModal(targetChat.id, receiptId);
+          showToast(`Seat booked for ${t.course}. Receipt posted in ${targetChat.name}.`, 'Open chat', () => openChat(targetChat.id));
+        },
       });
-      renderApp();
-      showToast(`Seat booked for ${t.course}. Receipt sent to ${targetChat.name}.`, 'Open chat', () => openChat(targetChat.id));
     }
 
     function renderSiwesApp() {
@@ -962,7 +1288,7 @@
       return `
         <div class="animate-in">
           ${renderMiniAppHero(
-            "state.activeAcademicApp=null;renderApp();",
+            "openAcademicApp(null);",
             'Academics',
             'SIWES Logbook & Clearance',
             'Write formal daily SIWES logbook entries in seconds and keep track of your clearance offices.',
@@ -973,30 +1299,34 @@
             ]
           )}
           <div class="p-4 space-y-6">
-            <div class="border-2 border-[#0b0c0c] p-4 space-y-3">
-              <h2 class="text-lg font-extrabold text-[#0b0c0c]">1. Daily Logbook Writer</h2>
-              <label for="siwes-input" class="block text-sm font-semibold text-[#0b0c0c]">What did you do today? (Plain notes)</label>
-              <textarea id="siwes-input" rows="3" placeholder="Example: checked generator oil, tested voltage with supervisor, recorded values"
-                class="gov-input w-full p-3 text-sm"></textarea>
+            <div class="border-2 border-strong p-4 card-bg space-y-3">
+              <h2 class="text-lg font-extrabold text-main">1. Daily Logbook Writer</h2>
+              <label for="siwes-input" class="block text-sm font-semibold text-main">What did you do today? (Plain notes)</label>
+              <textarea id="siwes-input" rows="3" oninput="state.siwes.draftNotes=this.value"
+                placeholder="Example: checked generator oil, tested voltage with supervisor, recorded values"
+                class="gov-input w-full p-3 text-sm">${escapeHtml(state.siwes.draftNotes)}</textarea>
               <button onclick="generateSiwesEntry()" class="gov-btn w-full py-3 text-sm">Format official entry</button>
               ${state.siwes.lastGenerated ? `
-                <div class="bg-[#f3f2f1] border-l-4 border-[#00703c] p-3.5 text-sm leading-relaxed space-y-2">
-                  <p>${state.siwes.lastGenerated}</p>
-                  <button onclick="copyText(state.siwes.lastGenerated, 'Logbook entry copied.')" class="text-xs font-bold text-[#1d70b8] underline">Copy text</button>
+                <div class="surface-bg border-l-4 p-3.5 text-sm leading-relaxed space-y-2" style="border-left-color: var(--accent-green);">
+                  <p class="text-main">${escapeHtml(state.siwes.lastGenerated)}</p>
+                  <button onclick="copyText(state.siwes.lastGenerated, 'Logbook entry copied.')" class="text-xs font-extrabold link-blue underline">Copy text</button>
                 </div>
               ` : ''}
             </div>
 
-            <div class="border-2 border-[#0b0c0c] p-4 space-y-3">
+            <div class="border-2 border-strong p-4 card-bg space-y-3">
               <div class="flex items-center justify-between">
-                <h2 class="text-lg font-extrabold text-[#0b0c0c]">2. Clearance Checklist</h2>
-                <span class="text-xs font-extrabold text-[#00703c]">${done}/${state.siwes.clearance.length} done</span>
+                <h2 class="text-lg font-extrabold text-main">2. Clearance Checklist</h2>
+                <span class="text-xs font-extrabold text-green">${done}/${state.siwes.clearance.length} done</span>
               </div>
               <div class="space-y-2">
                 ${state.siwes.clearance.map((item) => `
-                  <button onclick="toggleClearance('${item.id}')" class="w-full text-left p-3 border-2 border-[#0b0c0c] flex items-center gap-3 text-sm font-semibold ${item.done ? 'bg-[#f3f2f1]' : 'bg-white'}">
-                    <span class="w-5 h-5 border-2 border-[#0b0c0c] flex items-center justify-center shrink-0 ${item.done ? 'bg-[#0b0c0c] text-white' : 'bg-white'}">${item.done ? '✓' : ''}</span>
-                    <span class="${item.done ? 'line-through text-[#505a5f]' : 'text-[#0b0c0c]'}">${item.office}</span>
+                  <button onclick="toggleClearance('${item.id}')" class="w-full text-left p-3 border-2 border-strong flex items-center gap-3 text-sm font-semibold ${item.done ? 'surface-bg' : 'card-bg'}">
+                    <span class="w-5 h-5 border-2 border-strong flex items-center justify-center shrink-0"
+                          style="background-color: ${item.done ? 'var(--chip-active-bg)' : 'var(--bg-card)'}; color: ${item.done ? 'var(--chip-active-text)' : 'var(--text-primary)'};">
+                      ${item.done ? '✓' : ''}
+                    </span>
+                    <span class="${item.done ? 'line-through text-muted' : 'text-main'}">${escapeHtml(item.office)}</span>
                   </button>
                 `).join('')}
               </div>
@@ -1007,9 +1337,17 @@
     }
 
     function generateSiwesEntry() {
-      const raw = (document.getElementById('siwes-input')?.value || '').trim();
-      const base = raw || 'inspected facility equipment, assisted my supervisor with routine diagnostics, and recorded operational parameters';
-      state.siwes.lastGenerated = `On this day, I actively participated in scheduled technical duties at my attachment unit. Specifically, I ${base.replace(/\.$/, '')}, observing standard industrial safety procedures (PPE) and documenting all readings in line with departmental guidelines.`;
+      const raw = (state.siwes.draftNotes || '').trim();
+      let cleaned = raw
+        .split(/\n+/)
+        .map((line) => line.replace(/^[\s\-•*]+/, '').replace(/^(today\s+)?(i|we)\s+/i, '').trim())
+        .filter(Boolean)
+        .join(', ');
+      if (!cleaned) {
+        cleaned = 'inspected facility equipment, assisted my supervisor with routine diagnostics, and recorded operational parameters';
+      }
+      cleaned = cleaned.charAt(0).toLowerCase() + cleaned.slice(1).replace(/\.$/, '');
+      state.siwes.lastGenerated = `On this day, I actively participated in scheduled technical duties at my attachment unit. Specifically, I ${cleaned}, while observing standard industrial safety procedures (PPE) and documenting all readings in line with departmental guidelines.`;
       renderApp();
       showToast('Formal logbook entry ready.');
     }
@@ -1023,41 +1361,45 @@
       return `
         <div class="animate-in">
           ${renderMiniAppHero(
-            "state.activeAcademicApp=null;renderApp();",
+            "openAcademicApp(null);",
             'Academics',
             'Final Year Project Formatter',
             'Upload your messy Word draft to automatically fix margins, spacing, citations, and build a 10-slide defense deck.',
             [
               'Select your faculty formatting standard (IEEE, APA 7th, or Harvard).',
-              'Attach your .docx project draft.',
-              'Pay ₦2,500 once to download both your clean submission .docx and your 10-slide .pptx defense presentation.'
+              'Attach your .docx project draft (or test with the preloaded sample).',
+              'Complete the ₦2,500 Paystack checkout to unlock your formatted .docx and 10-slide .pptx defense presentation.'
             ]
           )}
           <div class="p-4 space-y-4">
-            <div class="border-2 border-[#0b0c0c] p-4 space-y-4">
+            <div class="border-2 border-strong p-4 card-bg space-y-4">
               <div>
-                <label class="block text-sm font-bold text-[#0b0c0c] mb-1">University formatting template</label>
-                <select onchange="state.fyp.template=this.value" class="gov-input w-full px-3 py-2.5 text-sm font-semibold">
-                  <option>Engineering (IEEE • 1.5 Spacing)</option>
-                  <option>Sciences &amp; Tech (APA 7th • 12pt)</option>
-                  <option>Management / Social Sci (Harvard)</option>
+                <label for="fyp-template" class="block text-sm font-bold text-main mb-1">University formatting template</label>
+                <select id="fyp-template" onchange="state.fyp.template=this.value" class="gov-input w-full px-3 py-2.5 text-sm font-semibold">
+                  ${state.fyp.templates.map((tpl) => `
+                    <option value="${escapeHtml(tpl)}" ${state.fyp.template === tpl ? 'selected' : ''}>${escapeHtml(tpl)}</option>
+                  `).join('')}
                 </select>
               </div>
 
-              <div class="bg-[#f3f2f1] border-2 border-dashed border-[#505a5f] p-3.5">
-                <p class="text-sm font-bold text-[#0b0c0c]">Selected file: ${state.fyp.fileName}</p>
-                <p class="text-xs text-[#505a5f] mt-0.5">48 pages detected • Ready to format</p>
+              <div>
+                <span class="block text-sm font-bold text-main mb-1">Project draft (.docx)</span>
+                <label for="fyp-file-input" class="block surface-bg border-2 border-dashed border-subtle p-3.5 cursor-pointer hover-surface">
+                  <p class="text-sm font-bold text-main">${escapeHtml(state.fyp.fileName)}</p>
+                  <p class="text-xs text-muted mt-0.5">${state.fyp.pageCount} pages detected • Tap to pick another .docx file</p>
+                  <input id="fyp-file-input" type="file" accept=".doc,.docx" class="hidden" onchange="handleFypFilePick(this)" />
+                </label>
               </div>
 
               ${!state.fyp.formatted
-                ? `<button onclick="state.fyp.formatted=true;renderApp();showToast('Project formatted and 10 defense slides ready.');" class="gov-btn w-full py-3.5 text-sm">
+                ? `<button onclick="startFypCheckout()" class="gov-btn w-full py-3.5 text-sm">
                     Format .DOCX &amp; Generate 10 Slides (₦2,500)
                   </button>`
-                : `<div class="bg-[#f3f2f1] border-l-4 border-[#00703c] p-4 space-y-3">
-                    <p class="text-sm font-extrabold text-[#00703c]">Done! Your files are ready to download.</p>
+                : `<div class="surface-bg border-l-4 p-4 space-y-3" style="border-left-color: var(--accent-green);">
+                    <p class="text-sm font-extrabold text-green">Done! Formatted using ${escapeHtml(state.fyp.template)}.</p>
                     <div class="grid grid-cols-2 gap-2.5">
-                      <button onclick="showToast('Downloading Formatted_FYP.docx...')" class="gov-btn py-2.5 text-xs">Download .DOCX</button>
-                      <button onclick="showToast('Downloading Defense_Slides.pptx...')" class="gov-btn-secondary py-2.5 text-xs">Download .PPTX</button>
+                      <button onclick="showToast('Downloading Formatted_${escapeHtml(state.fyp.fileName)}...')" class="gov-btn py-2.5 text-xs">Download .DOCX</button>
+                      <button onclick="showToast('Downloading Defense_Slides_10pg.pptx...')" class="gov-btn-secondary py-2.5 text-xs">Download .PPTX</button>
                     </div>
                   </div>`
               }
@@ -1067,8 +1409,53 @@
       `;
     }
 
+    function handleFypFilePick(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      state.fyp.fileName = f.name;
+      state.fyp.pageCount = Math.max(12, Math.round(f.size / 4096) || 36);
+      state.fyp.formatted = false;
+      renderApp();
+      showToast(`Selected ${f.name}`);
+    }
+
+    function startFypCheckout() {
+      openUnifiedCheckout({
+        title: 'FYP Formatter + 10 Defense Slides',
+        subtitle: `${state.fyp.fileName} • ${state.fyp.template}`,
+        amount: 2500,
+        fee: 0,
+        feeLabel: 'fee',
+        onSuccess: (nowStr) => {
+          state.fyp.formatted = true;
+          const deptChat = state.chats.find((c) => c.id === 'chat-dept') || state.chats[0];
+          const receiptId = 'm-fyp-' + Date.now();
+          deptChat.messages.push({
+            id: receiptId,
+            kind: 'receipt',
+            direction: 'out',
+            senderName: state.studentProfile.name,
+            senderMatric: state.studentProfile.matric,
+            itemTitle: `FYP Formatter (${state.fyp.template.split(' ')[0]})`,
+            note: `${state.fyp.fileName} + 10 Defense Slides`,
+            amount: 2500,
+            fee: 0,
+            feeLabel: 'fee',
+            dateGroup: 'Today',
+            time: nowStr,
+            method: 'Paystack',
+            ref: 'COS-FYP-' + Math.floor(1000 + Math.random() * 9000),
+            reaction: null,
+          });
+          deptChat.lastActivityTs = Date.now();
+          renderApp();
+          showToast('Payment confirmed! Your .DOCX and 10 slides are ready.');
+        },
+      });
+    }
+
     /*************************************************************************
-     * TAB 3: HUSTLE (GOV.UK DIRECTORY + HERO & COLLAPSIBLE GUIDES)
+     * TAB 3: HUSTLE (3 MINI-APPS — TWO-SIDED + REAL WA.ME LINKS)
      *************************************************************************/
     function renderHustleTab() {
       if (state.activeHustleApp === 'errands') return renderErrandsApp();
@@ -1077,26 +1464,26 @@
 
       const apps = [
         { id: 'errands', title: 'Hostel Micro-Errands', desc: 'Pay a fellow student ₦300–₦500 to run quick food, laundry, or gate errands—or claim runs to make cash.', meta: `${state.errands.filter(e => !e.claimed).length} open errands now` },
-        { id: 'declutter', title: 'Move-Out Declutter Market', desc: 'Buy affordable mattresses, gas cylinders, fans, and textbooks directly from graduating students.', meta: `${state.declutter.length} items listed` },
+        { id: 'declutter', title: 'Move-Out Declutter Market', desc: 'Buy or sell mattresses, gas cylinders, fans, and textbooks directly with students on campus.', meta: `${state.declutter.length} items listed` },
         { id: 'roommates', title: 'Roommate & Lodge Matcher', desc: 'Find verified students looking to split off-campus rent based on budget and lifestyle.', meta: `${state.roommates.length} students looking` },
       ];
 
       return `
         <div class="animate-in">
-          <div class="bg-[#f3f2f1] border-b-2 border-[#0b0c0c] px-4 py-5">
-            <h1 class="text-3xl font-extrabold text-[#0b0c0c]">Hostel &amp; Hustle</h1>
-            <p class="text-base text-[#0b0c0c] mt-1">Save money on campus or earn quick cash between lectures.</p>
+          <div class="surface-bg border-b-2 border-strong px-4 py-5">
+            <h1 class="text-3xl font-extrabold text-main">Hostel &amp; Hustle</h1>
+            <p class="text-base text-main mt-1">Save money on campus or earn quick cash between lectures.</p>
           </div>
 
-          <div class="divide-y-2 divide-[#e5e5e5] px-4">
+          <div class="divide-y-2 border-divider px-4">
             ${apps.map((app) => `
-              <button onclick="state.activeHustleApp='${app.id}';renderApp();" class="w-full text-left py-5 flex items-start justify-between gap-4 group">
+              <button onclick="openHustleApp('${app.id}')" class="w-full text-left py-5 flex items-start justify-between gap-4 group border-b border-divider">
                 <div class="space-y-1">
-                  <h2 class="text-lg font-extrabold text-[#1d70b8] group-hover:underline underline-offset-4">${app.title}</h2>
-                  <p class="text-sm text-[#0b0c0c] leading-relaxed">${app.desc}</p>
-                  <p class="text-xs font-bold text-[#505a5f] pt-1">${app.meta}</p>
+                  <h2 class="text-lg font-extrabold link-blue group-hover:underline underline-offset-4">${escapeHtml(app.title)}</h2>
+                  <p class="text-sm text-main leading-relaxed">${escapeHtml(app.desc)}</p>
+                  <p class="text-xs font-bold text-muted pt-1">${escapeHtml(app.meta)}</p>
                 </div>
-                <span class="text-xl font-bold text-[#0b0c0c] pt-1">→</span>
+                <span class="text-xl font-bold text-main pt-1">→</span>
               </button>
             `).join('')}
           </div>
@@ -1108,34 +1495,53 @@
       return `
         <div class="animate-in">
           ${renderMiniAppHero(
-            "state.activeHustleApp=null;renderApp();",
+            "openHustleApp(null);",
             'Hustle',
             'Hostel Micro-Errands',
             'Post a quick campus errand with a tip, or claim an open errand to earn cash immediately.',
             [
               'Tap "Post a new errand" if you need someone to buy food, water, or pick up laundry.',
               'Tap "Claim errand" if you are already walking that route and want the tip.',
-              'Once claimed, you connect directly on WhatsApp to complete delivery.'
+              'Once claimed, tap the WhatsApp button to message the student directly.'
             ]
           )}
           <div class="p-4 space-y-4">
             <button onclick="openPostErrandModal()" class="gov-btn w-full py-3 text-sm">+ Post a new errand</button>
-            ${state.errands.map((e) => `
-              <div class="border-2 border-[#0b0c0c] p-4 bg-white space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <p class="text-xs font-bold text-[#505a5f]">${e.poster} • ${e.time}</p>
-                    <h2 class="text-base font-extrabold text-[#0b0c0c] mt-0.5">${e.title}</h2>
-                    <p class="text-xs text-[#0b0c0c] mt-1">Route: <strong>${e.route}</strong></p>
+            ${state.errands.map((e) => {
+              let ctaHtml = '';
+              if (e.isMine) {
+                ctaHtml = `
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <span class="text-xs font-bold text-muted">Posted by you • Waiting for a runner</span>
+                    <button onclick="cancelMyErrand('${e.id}')" class="gov-btn-danger px-3 py-1.5 text-xs">Cancel</button>
                   </div>
-                  <span class="text-base font-extrabold text-[#00703c] shrink-0">${formatNaira(e.tip)} tip</span>
+                `;
+              } else if (e.claimed) {
+                const msg = `Hi ${e.poster.split(' ')[0]}, I claimed your CampusOS errand: "${e.title}" (${e.route}).`;
+                ctaHtml = `
+                  <div class="flex gap-2">
+                    <a href="${waLink(e.phone, msg)}" target="_blank" rel="noopener" class="gov-btn flex-1 py-2.5 text-xs text-center">Open WhatsApp chat</a>
+                    <button onclick="unclaimErrand('${e.id}')" class="gov-btn-secondary px-3 py-2.5 text-xs">Unclaim</button>
+                  </div>
+                `;
+              } else {
+                ctaHtml = `<button onclick="claimErrand('${e.id}')" class="gov-btn w-full py-2.5 text-xs">Claim errand &amp; message on WhatsApp</button>`;
+              }
+
+              return `
+                <div class="border-2 border-strong p-4 card-bg space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <p class="text-xs font-bold text-muted">${escapeHtml(e.poster)} • ${escapeHtml(e.time)}</p>
+                      <h2 class="text-base font-extrabold text-main mt-0.5">${escapeHtml(e.title)}</h2>
+                      <p class="text-xs text-main mt-1">Route: <strong>${escapeHtml(e.route)}</strong></p>
+                    </div>
+                    <span class="text-base font-extrabold text-green shrink-0">${formatNaira(e.tip)} tip</span>
+                  </div>
+                  ${ctaHtml}
                 </div>
-                <button onclick="claimErrand('${e.id}')" ${e.claimed ? 'disabled' : ''}
-                  class="${e.claimed ? 'gov-btn-secondary opacity-60' : 'gov-btn'} w-full py-2.5 text-xs">
-                  ${e.claimed ? 'Claimed by a student' : 'Claim errand & message on WhatsApp'}
-                </button>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       `;
@@ -1143,121 +1549,185 @@
 
     function claimErrand(id) {
       const e = state.errands.find((x) => x.id === id);
-      if (!e || e.claimed) return;
+      if (!e || e.claimed || e.isMine) return;
       e.claimed = true;
       renderApp();
-      showToast(`Errand claimed! Opening WhatsApp with ${e.poster}.`);
+      showToast(`Errand claimed! Tap "Open WhatsApp chat" to coordinate with ${e.poster}.`);
+    }
+
+    function unclaimErrand(id) {
+      const e = state.errands.find((x) => x.id === id);
+      if (!e) return;
+      e.claimed = false;
+      renderApp();
+      showToast('Errand returned to open board.');
+    }
+
+    function cancelMyErrand(id) {
+      state.errands = state.errands.filter((x) => x.id !== id);
+      renderApp();
+      showToast('Your errand was removed.');
     }
 
     function renderDeclutterApp() {
       return `
         <div class="animate-in">
           ${renderMiniAppHero(
-            "state.activeHustleApp=null;renderApp();",
+            "openHustleApp(null);",
             'Hustle',
             'Move-Out Declutter Market',
-            'Buy fairly used hostel items directly from graduating students at fair campus prices.',
+            'Buy or sell fairly used hostel items directly with students at fair campus prices.',
             [
-              'Browse verified items currently around your campus.',
+              'Browse verified items currently around your campus, or list your own item to sell.',
               'Tap "Message seller on WhatsApp" to inspect the item in person before paying.'
             ]
           )}
           <div class="p-4 space-y-4">
-            ${state.declutter.map((d) => `
-              <div class="border-2 border-[#0b0c0c] p-4 bg-white space-y-2">
-                <div class="flex items-baseline justify-between gap-2">
-                  <h2 class="text-base font-extrabold text-[#0b0c0c]">${d.title}</h2>
-                  <span class="text-base font-extrabold text-[#00703c] shrink-0">${formatNaira(d.price)}</span>
+            <button onclick="openSellItemModal()" class="gov-btn w-full py-3 text-sm">+ List an item to sell</button>
+            ${state.declutter.map((d) => {
+              const msg = `Hi ${d.seller.split(' ')[0]}, I saw your "${d.title}" (${formatNaira(d.price)}) on CampusOS. Is it still available?`;
+              return `
+                <div class="border-2 border-strong p-4 card-bg space-y-2">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="text-base font-extrabold text-main">${escapeHtml(d.title)}</h2>
+                    <span class="text-base font-extrabold text-green shrink-0">${formatNaira(d.price)}</span>
+                  </div>
+                  <p class="text-xs text-muted">Seller: ${escapeHtml(d.seller)} • Location: ${escapeHtml(d.loc)}</p>
+                  ${d.isMine
+                    ? `<div class="flex items-center justify-between pt-1">
+                         <span class="text-xs font-bold text-muted">Listed by you</span>
+                         <button onclick="removeDeclutterItem('${d.id}')" class="gov-btn-danger px-3 py-1.5 text-xs">Remove listing</button>
+                       </div>`
+                    : `<a href="${waLink(d.phone, msg)}" target="_blank" rel="noopener" class="gov-btn-secondary block w-full py-2.5 text-xs text-center mt-1">
+                         Message seller on WhatsApp
+                       </a>`
+                  }
                 </div>
-                <p class="text-xs text-[#505a5f]">Seller: ${d.seller} • Location: ${d.loc}</p>
-                <button onclick="showToast('Opening WhatsApp chat with ${d.seller}...')" class="gov-btn-secondary w-full py-2.5 text-xs mt-1">
-                  Message seller on WhatsApp
-                </button>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       `;
+    }
+
+    function removeDeclutterItem(id) {
+      state.declutter = state.declutter.filter((x) => x.id !== id);
+      renderApp();
+      showToast('Listing removed.');
     }
 
     function renderRoommatesApp() {
       return `
         <div class="animate-in">
           ${renderMiniAppHero(
-            "state.activeHustleApp=null;renderApp();",
+            "openHustleApp(null);",
             'Hustle',
             'Roommate & Lodge Matcher',
             'Split off-campus rent safely with verified students who match your budget and habits.',
             [
-              'Review each student’s budget split, lodge details, and lifestyle tags.',
-              'Pay ₦1,500 once to unlock a match’s direct WhatsApp contact so you can inspect the lodge together.'
+              'Review each student’s budget split, lodge details, and lifestyle tags — or post your own lodge.',
+              'Pay ₦1,500 via Paystack to unlock a match’s verified WhatsApp contact so you can inspect the lodge together.'
             ]
           )}
           <div class="p-4 space-y-4">
-            ${state.roommates.map((r) => `
-              <div class="border-2 border-[#0b0c0c] p-4 bg-white space-y-2.5">
-                <div class="flex items-baseline justify-between gap-2">
-                  <h2 class="text-base font-extrabold text-[#0b0c0c]">${r.name}</h2>
-                  <span class="text-sm font-extrabold text-[#00703c]">${r.budget}</span>
+            <button onclick="openPostRoommateModal()" class="gov-btn-secondary w-full py-3 text-sm">+ Post my lodge / roommate request</button>
+            ${state.roommates.map((r) => {
+              const waText = `Hi ${r.name.split(' ')[0]}, I unlocked your Roommate Matcher profile on CampusOS (${r.lodge}). Can we talk?`;
+              return `
+                <div class="border-2 border-strong p-4 card-bg space-y-2.5">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="text-base font-extrabold text-main">${escapeHtml(r.name)}</h2>
+                    <span class="text-sm font-extrabold text-green shrink-0">${escapeHtml(r.budget)}</span>
+                  </div>
+                  <p class="text-xs text-muted">${escapeHtml(r.level)} • ${escapeHtml(r.lodge)}</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${r.tags.map((t) => `<span class="text-xs font-bold px-2 py-0.5 surface-bg border border-subtle text-main">${escapeHtml(t)}</span>`).join('')}
+                  </div>
+                  ${r.isMine
+                    ? `<div class="flex items-center justify-between pt-1">
+                         <span class="text-xs font-bold text-muted">Your roommate listing</span>
+                         <button onclick="removeRoommateListing('${r.id}')" class="gov-btn-danger px-3 py-1.5 text-xs">Remove</button>
+                       </div>`
+                    : r.unlocked
+                      ? `<div class="flex gap-2">
+                           <a href="${waLink(r.waPhone || r.phone, waText)}" target="_blank" rel="noopener" class="gov-btn flex-1 py-2.5 text-xs text-center">Chat on WhatsApp</a>
+                           <button onclick="copyText('${escapeHtml(r.phone)}', 'WhatsApp number copied: ${escapeHtml(r.phone)}')" class="gov-btn-secondary px-3 py-2.5 text-xs">Copy ${escapeHtml(r.phone)}</button>
+                         </div>`
+                      : `<button onclick="startRoommateCheckout('${r.id}')" class="gov-btn w-full py-2.5 text-xs">Unlock WhatsApp contact (₦1,500)</button>`
+                  }
                 </div>
-                <p class="text-xs text-[#505a5f]">${r.level} • ${r.lodge}</p>
-                <div class="flex flex-wrap gap-1.5">
-                  ${r.tags.map((t) => `<span class="text-xs font-bold px-2 py-0.5 bg-[#f3f2f1] border border-[#b1b4b6]">${t}</span>`).join('')}
-                </div>
-                ${r.unlocked
-                  ? `<button onclick="copyText('${r.phone}', 'WhatsApp number copied: ${r.phone}')" class="gov-btn-secondary w-full py-2.5 text-xs">WhatsApp: ${r.phone} (Tap to copy)</button>`
-                  : `<button onclick="unlockRoommate('${r.id}')" class="gov-btn w-full py-2.5 text-xs">Unlock WhatsApp contact (₦1,500)</button>`
-                }
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       `;
     }
 
-    function unlockRoommate(id) {
+    function removeRoommateListing(id) {
+      state.roommates = state.roommates.filter((x) => x.id !== id);
+      renderApp();
+      showToast('Roommate listing removed.');
+    }
+
+    function startRoommateCheckout(id) {
       const r = state.roommates.find((x) => x.id === id);
-      if (r) { r.unlocked = true; renderApp(); showToast(`Unlocked ${r.name}'s WhatsApp.`); }
+      if (!r || r.unlocked) return;
+      openUnifiedCheckout({
+        title: `Unlock ${r.name}'s WhatsApp`,
+        subtitle: `${r.level} • ${r.lodge}`,
+        amount: 1500,
+        fee: 0,
+        feeLabel: 'fee',
+        onSuccess: () => {
+          r.unlocked = true;
+          renderApp();
+          showToast(`Unlocked ${r.name}'s WhatsApp contact.`);
+        },
+      });
     }
 
     /*************************************************************************
-     * MODALS: CHECKOUT, RECEIPT, MARK CASH, PRINT FROM BED, CREATE LINK, REP PICKER
+     * UNIFIED 15-SECOND PAYSTACK CHECKOUT MODAL (USED BY ALL PAID FLOWS)
      *************************************************************************/
-    function openCheckoutModal(chatId, msgId) {
-      const chat = state.chats.find((c) => c.id === chatId);
-      const msg = chat?.messages.find((m) => m.id === msgId);
-      if (!msg) return;
-      const total = msg.amount + msg.fee;
-
+    function openUnifiedCheckout(config) {
+      state.pendingCheckout = config;
+      const fee = config.fee || 0;
+      const total = config.amount + fee;
       const root = document.getElementById('modal-root');
+
       root.innerHTML = `
-        <div class="w-full max-w-[430px] bg-white border-t-4 border-[#0b0c0c] p-5 max-h-[92vh] overflow-y-auto">
-          <div class="flex items-start justify-between mb-3">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+          <div class="flex items-start justify-between gap-2 mb-3">
             <div>
-              <p class="text-xs font-bold text-[#00703c] uppercase">15-second checkout • No password needed</p>
-              <h2 class="text-xl font-extrabold text-[#0b0c0c] mt-0.5">${msg.itemTitle}</h2>
+              <p class="text-xs font-extrabold text-green uppercase">15-second checkout • No password needed</p>
+              <h2 class="text-xl font-extrabold text-main mt-0.5">${escapeHtml(config.title)}</h2>
+              ${config.subtitle ? `<p class="text-xs text-muted mt-0.5">${escapeHtml(config.subtitle)}</p>` : ''}
             </div>
-            <button onclick="closeModal()" class="text-sm font-bold underline text-[#0b0c0c]">Close</button>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main shrink-0">Close</button>
           </div>
-          <form onsubmit="processMockPaystack(event, '${chatId}', '${msgId}')" class="space-y-3">
+          <form onsubmit="submitUnifiedCheckout(event)" class="space-y-3">
             <div>
-              <label class="block text-xs font-bold mb-1">Full name</label>
-              <input id="co-name" type="text" required value="${state.studentProfile.name}" class="gov-input w-full px-3 py-2.5 text-sm" />
+              <label for="co-name" class="block text-xs font-bold text-main mb-1">Full name</label>
+              <input id="co-name" type="text" required value="${escapeHtml(state.studentProfile.name)}" class="gov-input w-full px-3 py-2.5 text-sm" />
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-xs font-bold mb-1">Matric number</label>
-                <input id="co-matric" type="text" required value="${state.studentProfile.matric}" class="gov-input w-full px-3 py-2.5 text-sm uppercase font-mono" />
+                <label for="co-matric" class="block text-xs font-bold text-main mb-1">Matric number</label>
+                <input id="co-matric" type="text" required value="${escapeHtml(state.studentProfile.matric)}" class="gov-input w-full px-3 py-2.5 text-sm uppercase font-mono" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">Phone number</label>
-                <input id="co-phone" type="tel" required value="${state.studentProfile.phone}" class="gov-input w-full px-3 py-2.5 text-sm" />
+                <label for="co-phone" class="block text-xs font-bold text-main mb-1">Phone number</label>
+                <input id="co-phone" type="tel" required value="${escapeHtml(state.studentProfile.phone)}" class="gov-input w-full px-3 py-2.5 text-sm" />
               </div>
             </div>
-            <div class="bg-[#f3f2f1] border-2 border-[#0b0c0c] p-3 text-sm space-y-1">
-              <div class="flex justify-between"><span>Amount</span><strong>${formatNaira(msg.amount)}</strong></div>
-              <div class="flex justify-between text-xs text-[#505a5f]"><span>Processing fee</span><span>${formatNaira(msg.fee)}</span></div>
-              <div class="flex justify-between border-t border-[#b1b4b6] pt-1.5 text-base font-extrabold"><span>Total</span><span class="text-[#00703c]">${formatNaira(total)}</span></div>
+            <div class="surface-bg border-2 border-strong p-3 text-sm space-y-1">
+              <div class="flex justify-between"><span>Amount</span><strong>${formatNaira(config.amount)}</strong></div>
+              ${fee > 0
+                ? `<div class="flex justify-between text-xs text-muted"><span>Platform ${escapeHtml(config.feeLabel || 'fee')}</span><span>${formatNaira(fee)}</span></div>`
+                : `<div class="flex justify-between text-xs text-muted"><span>Processing fee</span><span>₦0</span></div>`
+              }
+              ${config.repCreditNote ? `<div class="text-xs font-bold text-green pt-0.5">${escapeHtml(config.repCreditNote)}</div>` : ''}
+              <div class="flex justify-between border-t border-subtle pt-1.5 text-base font-extrabold"><span>Total</span><span class="text-green">${formatNaira(total)}</span></div>
             </div>
             <button id="btn-pay-submit" type="submit" class="gov-btn w-full py-3.5 text-sm">Pay ${formatNaira(total)} with Paystack</button>
           </form>
@@ -1266,8 +1736,10 @@
       root.classList.remove('hidden'); root.classList.add('flex');
     }
 
-    function processMockPaystack(e, chatId, msgId) {
+    function submitUnifiedCheckout(e) {
       e.preventDefault();
+      const cfg = state.pendingCheckout;
+      if (!cfg) return;
       const btn = document.getElementById('btn-pay-submit');
       state.studentProfile.name = document.getElementById('co-name').value.trim();
       state.studentProfile.matric = document.getElementById('co-matric').value.trim().toUpperCase();
@@ -1275,58 +1747,119 @@
       btn.disabled = true; btn.textContent = 'Confirming payment...';
 
       setTimeout(() => {
-        const chat = state.chats.find((c) => c.id === chatId);
-        const msg = chat?.messages.find((m) => m.id === msgId);
-        if (msg) {
-          const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          msg.direction = 'out';
-          msg.senderName = state.studentProfile.name;
-          msg.senderMatric = state.studentProfile.matric;
-          msg.status = 'paid';
-          msg.method = 'Paystack';
-          msg.note = 'Paid via Paystack';
-          msg.time = nowStr;
-          msg.ref = 'COS-' + Math.floor(100000 + Math.random() * 900000);
-          if (chat.hasRepTools) state.repCampaign.paidCount += 1;
-          renderApp();
-          openReceiptModal(chatId, msgId);
-          showToast('Payment confirmed and posted to chat.');
-        }
-      }, 650);
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.pendingCheckout = null;
+        closeModal();
+        cfg.onSuccess(nowStr);
+      }, 500);
     }
 
+    function openChatRequestCheckout(chatId, msgId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      const req = chat?.messages.find((m) => m.id === msgId);
+      if (!req || req.paidByMe) return;
+
+      openUnifiedCheckout({
+        title: req.itemTitle,
+        subtitle: `Requested by ${req.senderName}`,
+        amount: req.amount,
+        fee: req.fee || 0,
+        feeLabel: req.feeLabel || 'fee',
+        onSuccess: (nowStr) => {
+          const receiptId = 'm-rec-' + Date.now();
+          // 1. Preserve original request intact (NEVER overwrite Course Rep's announcement!)
+          req.paidByMe = true;
+          req.paidReceiptId = receiptId;
+
+          // 2. Append new outgoing green receipt at bottom of thread
+          chat.messages.push({
+            id: receiptId,
+            kind: 'receipt',
+            direction: 'out',
+            senderName: state.studentProfile.name,
+            senderMatric: state.studentProfile.matric,
+            itemTitle: req.itemTitle,
+            note: 'Paid via Paystack',
+            amount: req.amount,
+            fee: req.fee || 0,
+            feeLabel: req.feeLabel || 'fee',
+            dateGroup: 'Today',
+            time: nowStr,
+            method: 'Paystack',
+            ref: 'COS-' + Math.floor(100000 + Math.random() * 900000),
+            reaction: null,
+          });
+          chat.lastActivityTs = Date.now();
+
+          // 3. Sync Rep campaign counter if applicable
+          if (req.campaignId === state.repCampaign.id) {
+            state.repCampaign.paidCount += 1;
+          }
+
+          // 4. Sync Peer Tutoring state if applicable
+          const linkedTutor = state.tutors.find((t) => t.id === req.campaignId);
+          if (linkedTutor && !linkedTutor.booked) {
+            linkedTutor.booked = true;
+            linkedTutor.seatsLeft = Math.max(0, linkedTutor.seatsLeft - 1);
+            req.note = `${linkedTutor.time} • ${linkedTutor.seatsLeft} seats remaining.`;
+          }
+
+          renderApp();
+          const thread = document.getElementById('wa-messages-scroll');
+          if (thread) thread.scrollTop = thread.scrollHeight;
+          openReceiptModal(chatId, receiptId);
+          showToast('Payment confirmed and receipt posted to chat.');
+        },
+      });
+    }
+
+    /*************************************************************************
+     * OTHER MODALS: RECEIPT, MARK CASH, PRINT FROM BED, CREATE LINK, HUSTLE, REP PICKER
+     *************************************************************************/
     function openReceiptModal(chatId, msgId) {
       const chat = state.chats.find((c) => c.id === chatId);
       const msg = chat?.messages.find((m) => m.id === msgId);
       if (!msg) return;
-      const total = msg.amount + (msg.fee || 0);
+      const fee = msg.fee || 0;
+      const total = msg.amount + fee;
       const root = document.getElementById('modal-root');
+
       root.innerHTML = `
-        <div class="w-full max-w-[430px] bg-white border-t-4 border-[#00703c] p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 p-5 max-h-[92vh] overflow-y-auto" style="border-top-color: var(--accent-green);">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-extrabold uppercase text-[#00703c]">Verified Receipt</span>
-            <button onclick="closeModal()" class="text-sm font-bold underline">Close</button>
+            <span class="text-xs font-extrabold uppercase text-green">Verified Receipt</span>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
           </div>
-          <div class="border-2 border-[#0b0c0c] p-4 bg-[#f3f2f1] space-y-3">
-            <div class="text-center border-b-2 border-[#0b0c0c] pb-3">
-              <p class="text-3xl font-extrabold text-[#0b0c0c]">${formatNaira(total)}</p>
-              <p class="text-sm font-bold text-[#00703c] mt-0.5">${msg.itemTitle}</p>
-              ${msg.pickupCode ? `<p class="mt-2 inline-block px-3 py-1 bg-[#0b0c0c] text-[#ffdd00] text-xs font-extrabold">Pickup Code: ${msg.pickupCode}</p>` : ''}
+          <div class="border-2 border-strong p-4 surface-bg space-y-3">
+            <div class="text-center border-b-2 border-strong pb-3">
+              <p class="text-3xl font-extrabold text-main">${formatNaira(total)}</p>
+              <p class="text-xs text-muted mt-0.5">${fee > 0 ? `${formatNaira(msg.amount)} + ${formatNaira(fee)} ${escapeHtml(msg.feeLabel || 'fee')}` : 'No extra fee'}</p>
+              <p class="text-sm font-bold text-green mt-1">${escapeHtml(msg.itemTitle)}</p>
+              ${msg.pickupCode ? `<p class="mt-2 inline-block px-3 py-1 bg-[#0b0c0c] text-[#ffdd00] text-xs font-extrabold">Pickup Code: ${escapeHtml(msg.pickupCode)}</p>` : ''}
             </div>
             <div class="text-sm space-y-1.5">
-              <div class="flex justify-between"><span class="text-[#505a5f]">Name</span><strong>${msg.senderName}</strong></div>
-              <div class="flex justify-between"><span class="text-[#505a5f]">Matric</span><strong class="font-mono">${msg.senderMatric}</strong></div>
-              <div class="flex justify-between"><span class="text-[#505a5f]">Method</span><strong>${msg.method || 'Paystack'}</strong></div>
-              <div class="flex justify-between"><span class="text-[#505a5f]">Reference</span><strong class="font-mono">${msg.ref || 'COS-VER-9921'}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">Name</span><strong class="text-right">${escapeHtml(msg.senderName)}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">Matric</span><strong class="font-mono">${escapeHtml(msg.senderMatric)}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">Method</span><strong>${escapeHtml(msg.method || 'Paystack')}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">Reference</span><strong class="font-mono">${escapeHtml(msg.ref || 'COS-VER-9921')}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">Date</span><strong>${escapeHtml(msg.dateGroup)} • ${escapeHtml(msg.time)}</strong></div>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2.5 mt-4">
             <button onclick="downloadReceiptPNG('${chatId}', '${msgId}')" class="gov-btn py-3 text-xs">Save PNG offline</button>
-            <button onclick="copyText('Paid ${msg.itemTitle} (${formatNaira(total)}) • ${msg.senderName} • Ref: ${msg.ref || 'COS-VER'}', 'Receipt text copied for WhatsApp.')" class="gov-btn-secondary py-3 text-xs">Copy for WhatsApp</button>
+            <button onclick="copyReceiptForWhatsApp('${chatId}', '${msgId}')" class="gov-btn-secondary py-3 text-xs">Copy for WhatsApp</button>
           </div>
         </div>
       `;
       root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function copyReceiptForWhatsApp(chatId, msgId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      const msg = chat?.messages.find((m) => m.id === msgId);
+      if (!msg) return;
+      const total = msg.amount + (msg.fee || 0);
+      copyText(`Paid ${msg.itemTitle} (${formatNaira(total)}) • ${msg.senderName} (${msg.senderMatric}) • Ref: ${msg.ref || 'COS-VER'}`, 'Receipt text copied for WhatsApp.');
     }
 
     function downloadReceiptPNG(chatId, msgId) {
@@ -1343,16 +1876,17 @@
       ctx.fillStyle = '#00703c'; ctx.fillRect(0, 110, W, 12);
       ctx.fillStyle = '#0b0c0c'; ctx.font = '800 68px Inter, sans-serif';
       ctx.fillText(formatNaira(msg.amount + (msg.fee || 0)), W / 2, 240);
-      ctx.fillStyle = '#00703c'; ctx.font = '700 30px Inter, sans-serif';
+      ctx.fillStyle = '#00703c'; ctx.font = '700 28px Inter, sans-serif';
       ctx.fillText(msg.itemTitle, W / 2, 295);
       const rows = [
         ['Student', msg.senderName],
         ['Matric No.', msg.senderMatric],
         ['Method', msg.method || 'Paystack'],
         ['Reference', msg.ref || 'COS-VER-9921'],
-        ['Time', msg.time],
+        ['Date', `${msg.dateGroup} • ${msg.time}`],
       ];
-      let y = 410;
+      if (msg.pickupCode) rows.unshift(['Pickup Code', msg.pickupCode]);
+      let y = 400;
       rows.forEach(([k, v]) => {
         ctx.textAlign = 'left'; ctx.fillStyle = '#505a5f'; ctx.font = '600 26px Inter, sans-serif'; ctx.fillText(k, 70, y);
         ctx.textAlign = 'right'; ctx.fillStyle = '#0b0c0c'; ctx.font = '700 26px Inter, sans-serif'; ctx.fillText(v, W - 70, y);
@@ -1367,15 +1901,21 @@
     function openMarkCashModal(chatId) {
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] bg-white border-t-4 border-[#0b0c0c] p-5">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5">
           <div class="flex justify-between items-center mb-3">
-            <h2 class="text-xl font-extrabold text-[#0b0c0c]">Record cash payment</h2>
-            <button onclick="closeModal()" class="text-sm font-bold underline">Close</button>
+            <h2 class="text-xl font-extrabold text-main">Record cash payment</h2>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
           </div>
           <form onsubmit="submitMarkCash(event, '${chatId}')" class="space-y-3">
-            <input id="cash-name" type="text" required placeholder="Student full name (e.g. Emeka Nwosu)" class="gov-input w-full px-3 py-2.5 text-sm" />
-            <input id="cash-matric" type="text" required placeholder="Matric number (e.g. AFIT/2023/0512)" class="gov-input w-full px-3 py-2.5 text-sm uppercase font-mono" />
-            <button type="submit" class="gov-btn w-full py-3 text-sm">Add ₦1,500 cash payment</button>
+            <div>
+              <label for="cash-name" class="block text-xs font-bold text-main mb-1">Student full name</label>
+              <input id="cash-name" type="text" required placeholder="e.g. Emeka Nwosu" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="cash-matric" class="block text-xs font-bold text-main mb-1">Matric number</label>
+              <input id="cash-matric" type="text" required placeholder="e.g. AFIT/2023/0512" class="gov-input w-full px-3 py-2.5 text-sm font-mono" />
+            </div>
+            <button type="submit" class="gov-btn w-full py-3 text-sm">Record ${formatNaira(state.repCampaign.unitAmount)} cash payment</button>
           </form>
         </div>
       `;
@@ -1389,71 +1929,86 @@
       const matric = document.getElementById('cash-matric').value.trim().toUpperCase();
       const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       state.repCampaign.paidCount += 1;
-      chat.messages.unshift({
+      chat.messages.push({
         id: 'm-cash-' + Date.now(),
+        kind: 'receipt',
         direction: 'in',
         senderName: name,
         senderMatric: matric,
         itemTitle: state.repCampaign.title,
-        note: 'Paid cash (Recorded by Course Rep)',
-        amount: 1500,
+        note: `Paid cash (Recorded by ${state.studentProfile.name})`,
+        amount: state.repCampaign.unitAmount,
         fee: 0,
+        feeLabel: 'fee',
+        dateGroup: 'Today',
         time: nowStr,
-        status: 'paid',
         method: 'Cash (Rep)',
         ref: 'COS-CSH-' + Math.floor(1000 + Math.random() * 9000),
         reaction: '✅',
       });
+      chat.lastActivityTs = Date.now();
       closeModal(); renderApp();
-      showToast(`Recorded ₦1,500 cash for ${name}.`);
+      const thread = document.getElementById('wa-messages-scroll');
+      if (thread) thread.scrollTop = thread.scrollHeight;
+      showToast(`Recorded ${formatNaira(state.repCampaign.unitAmount)} cash for ${name}.`);
     }
 
     function exportPaidCSV(chatId) {
       const chat = state.chats.find((c) => c.id === chatId);
-      const rows = (chat?.messages || []).filter((m) => m.status === 'paid')
-        .map((m) => [`"${m.senderName}"`, `"${m.senderMatric}"`, `"${m.itemTitle}"`, `"${m.method || 'Paystack'}"`, m.amount, `"${m.time}"`]);
-      const csv = ['Name,Matric,Item,Method,Amount,Time', ...rows.map((r) => r.join(','))].join('\n');
+      const rows = (chat?.messages || []).filter((m) => m.kind === 'receipt')
+        .map((m) => [`"${m.senderName}"`, `"${m.senderMatric}"`, `"${m.itemTitle}"`, `"${m.method || 'Paystack'}"`, m.amount + (m.fee || 0), `"${m.dateGroup} ${m.time}"`]);
+      const csv = ['Name,Matric,Item,Method,TotalPaid,Date', ...rows.map((r) => r.join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = `300L_Dues_${state.repCampaign.paidCount}_Paid.csv`; a.click();
       URL.revokeObjectURL(url);
-      showToast('Excel (.csv) list downloaded.');
+      showToast('Excel (.csv) paid list downloaded.');
     }
 
     function copyWhatsAppNudge() {
-      copyText(`300L Departmental Dues: ${state.repCampaign.paidCount}/${state.repCampaign.totalStudents} paid. Pay in 15 secs here: https://${state.repCampaign.payLink}`, 'WhatsApp reminder copied.');
+      const nudge = `300L Departmental Dues: ${state.repCampaign.paidCount}/${state.repCampaign.totalStudents} paid. Pay in 15 secs here: https://${state.repCampaign.payLink}`;
+      copyText(nudge, `Copied: "${nudge.slice(0, 56)}..."`);
     }
 
     function openPrintFromBedModal() {
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] bg-white border-t-4 border-[#0b0c0c] p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
           <div class="flex justify-between items-center mb-3">
-            <h2 class="text-xl font-extrabold text-[#0b0c0c]">Print from Bed</h2>
-            <button onclick="closeModal()" class="text-sm font-bold underline">Close</button>
+            <h2 class="text-xl font-extrabold text-main">Print from Bed</h2>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
           </div>
           <form onsubmit="submitPrintOrder(event)" class="space-y-3">
             <div>
-              <label class="block text-xs font-bold mb-1">PDF document name</label>
-              <input id="pr-file" type="text" required value="AEE_304_Lecture_Notes.pdf" class="gov-input w-full px-3 py-2.5 text-sm" />
+              <label for="pr-file-picker" class="block text-xs font-bold text-main mb-1">PDF document</label>
+              <label for="pr-file-picker" class="block surface-bg border-2 border-dashed border-subtle p-3 cursor-pointer hover-surface">
+                <span id="pr-file-display" class="text-sm font-bold text-main block">AEE_304_Lecture_Notes.pdf</span>
+                <span class="text-xs text-muted">Tap to pick a PDF from your device (sample ready)</span>
+                <input id="pr-file-picker" type="file" accept=".pdf" class="hidden" onchange="handlePrintFilePick(this)" />
+              </label>
+              <input id="pr-file" type="hidden" value="AEE_304_Lecture_Notes.pdf" />
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-xs font-bold mb-1">Pages</label>
+                <label for="pr-pages" class="block text-xs font-bold text-main mb-1">Pages</label>
                 <input id="pr-pages" type="number" min="1" value="10" oninput="updatePrintTotal()" class="gov-input w-full px-3 py-2.5 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">Print type</label>
+                <label for="pr-color" class="block text-xs font-bold text-main mb-1">Print type</label>
                 <select id="pr-color" onchange="updatePrintTotal()" class="gov-input w-full px-2 py-2.5 text-sm">
                   <option value="50">B&amp;W (₦50/pg)</option>
                   <option value="150">Color (₦150/pg)</option>
                 </select>
               </div>
             </div>
-            <div class="bg-[#f3f2f1] border-2 border-[#0b0c0c] p-3 flex justify-between items-center">
-              <span class="text-xs font-bold">Total (incl. ₦100 queue-skip)</span>
-              <span id="pr-total" class="text-lg font-extrabold text-[#00703c]">₦600</span>
+            <div class="surface-bg border-2 border-strong p-3 space-y-1">
+              <div class="flex justify-between text-xs text-muted"><span>Print cost</span><span id="pr-subtotal">₦500</span></div>
+              <div class="flex justify-between text-xs text-muted"><span>Queue-skip fee</span><span>₦100</span></div>
+              <div class="flex justify-between items-center border-t border-subtle pt-1.5">
+                <span class="text-xs font-bold text-main">Total</span>
+                <span id="pr-total" class="text-lg font-extrabold text-green">₦600</span>
+              </div>
             </div>
             <button type="submit" class="gov-btn w-full py-3.5 text-sm">Pay &amp; get pickup code</button>
           </form>
@@ -1462,52 +2017,86 @@
       root.classList.remove('hidden'); root.classList.add('flex');
     }
 
+    function handlePrintFilePick(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      document.getElementById('pr-file').value = f.name;
+      document.getElementById('pr-file-display').textContent = f.name;
+    }
+
     function updatePrintTotal() {
       const p = Math.max(1, parseInt(document.getElementById('pr-pages')?.value || '1', 10));
       const r = parseInt(document.getElementById('pr-color')?.value || '50', 10);
-      document.getElementById('pr-total').textContent = formatNaira(p * r + 100);
+      const sub = p * r;
+      const subEl = document.getElementById('pr-subtotal');
+      if (subEl) subEl.textContent = formatNaira(sub);
+      document.getElementById('pr-total').textContent = formatNaira(sub + 100);
     }
 
     function submitPrintOrder(e) {
       e.preventDefault();
-      const file = document.getElementById('pr-file').value.trim();
+      const file = document.getElementById('pr-file').value.trim() || 'Document.pdf';
       const pages = Math.max(1, parseInt(document.getElementById('pr-pages').value, 10));
       const rate = parseInt(document.getElementById('pr-color').value, 10);
+      const modeLabel = rate === 150 ? 'Color' : 'B&W';
       const code = '#' + Math.floor(500 + Math.random() * 499);
       const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const printChat = state.chats.find((c) => c.id === 'chat-print');
-      printChat.messages.unshift({
-        id: 'm-prt-' + Date.now(),
+      const receiptId = 'm-prt-' + Date.now();
+      printChat.messages.push({
+        id: receiptId,
+        kind: 'receipt',
         direction: 'out',
         senderName: state.studentProfile.name,
         senderMatric: state.studentProfile.matric,
-        itemTitle: `Print: ${file} (${pages} pages)`,
+        itemTitle: `${file} (${pages} pgs • ${modeLabel})`,
         note: `Sent to De-Grace Print Shop • Show Code ${code}`,
         amount: pages * rate,
         fee: 100,
+        feeLabel: 'queue-skip',
         pickupCode: code,
+        dateGroup: 'Today',
         time: nowStr,
-        status: 'paid',
         method: 'Paystack',
         ref: 'COS-PRT-' + code.replace('#', ''),
         reaction: null,
       });
+      printChat.lastActivityTs = Date.now();
       closeModal(); renderApp();
+      const thread = document.getElementById('wa-messages-scroll');
+      if (thread) thread.scrollTop = thread.scrollHeight;
       showToast(`Print job sent! Pickup code: ${code}`);
     }
 
     function openCreatePaymentLinkModal(existingChatId = null) {
+      const groupChats = state.chats.filter((c) => c.type === 'group');
+      const defaultId = existingChatId || (groupChats[0] ? groupChats[0].id : state.chats[0].id);
       const root = document.getElementById('modal-root');
+
       root.innerHTML = `
-        <div class="w-full max-w-[430px] bg-white border-t-4 border-[#0b0c0c] p-5">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5">
           <div class="flex justify-between items-center mb-3">
-            <h2 class="text-xl font-extrabold text-[#0b0c0c]">Create a payment link</h2>
-            <button onclick="closeModal()" class="text-sm font-bold underline">Close</button>
+            <h2 class="text-xl font-extrabold text-main">Create a payment link</h2>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
           </div>
-          <p class="text-xs text-[#505a5f] mb-3">Anyone who taps your link will appear in your Chats &amp; Payments list.</p>
-          <form onsubmit="submitPaymentLink(event, '${existingChatId || ''}')" class="space-y-3">
-            <input id="pl-title" type="text" required placeholder="What is the payment for? (e.g. Lab Manual)" class="gov-input w-full px-3 py-2.5 text-sm" />
-            <input id="pl-amount" type="number" required min="100" value="1000" placeholder="Amount (₦)" class="gov-input w-full px-3 py-2.5 text-sm" />
+          <p class="text-xs text-muted mb-3">Share your link on WhatsApp or post it into a group. Students who pay appear as receipts automatically.</p>
+          <form onsubmit="submitPaymentLink(event)" class="space-y-3">
+            <div>
+              <label for="pl-chat" class="block text-xs font-bold text-main mb-1">Post to chat</label>
+              <select id="pl-chat" class="gov-input w-full px-3 py-2.5 text-sm font-semibold">
+                ${state.chats.filter(c => !c.isPrintShop).map((c) => `
+                  <option value="${c.id}" ${c.id === defaultId ? 'selected' : ''}>${escapeHtml(c.name)}</option>
+                `).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="pl-title" class="block text-xs font-bold text-main mb-1">What is the payment for?</label>
+              <input id="pl-title" type="text" required placeholder="e.g. Lab Manual or Excursion Fee" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="pl-amount" class="block text-xs font-bold text-main mb-1">Amount per student (₦)</label>
+              <input id="pl-amount" type="number" required min="100" value="1000" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
             <button type="submit" class="gov-btn w-full py-3 text-sm">Create link &amp; post to chat</button>
           </form>
         </div>
@@ -1515,44 +2104,61 @@
       root.classList.remove('hidden'); root.classList.add('flex');
     }
 
-    function submitPaymentLink(e, existingChatId) {
+    function submitPaymentLink(e) {
       e.preventDefault();
+      const targetId = document.getElementById('pl-chat').value;
       const title = document.getElementById('pl-title').value.trim();
       const amount = parseInt(document.getElementById('pl-amount').value, 10) || 1000;
       const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const targetChat = state.chats.find((c) => c.id === existingChatId) || state.chats[0];
-      targetChat.messages.unshift({
+      const targetChat = state.chats.find((c) => c.id === targetId) || state.chats[0];
+
+      // Posted as OUTGOING request authored by Tunde (isMine: true) — never bills Tunde himself!
+      targetChat.messages.push({
         id: 'm-link-' + Date.now(),
-        direction: 'in',
+        kind: 'request',
+        campaignId: null,
+        direction: 'out',
+        isMine: true,
+        paidByMe: false,
+        paidReceiptId: null,
         senderName: state.studentProfile.name,
         senderMatric: 'Payment Link',
         itemTitle: title,
-        note: 'Tap below to pay via Paystack',
+        note: 'Share this link with classmates to collect payments via Paystack.',
         amount,
         fee: 100,
+        feeLabel: 'fee',
+        dateGroup: 'Today',
         time: nowStr,
-        status: 'unpaid',
-        method: null,
-        ref: null,
         reaction: null,
       });
+      targetChat.lastActivityTs = Date.now();
       closeModal();
       openChat(targetChat.id);
-      showToast('Payment request posted to chat.');
+      showToast('Payment link created! Share it on WhatsApp.');
     }
 
     function openPostErrandModal() {
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] bg-white border-t-4 border-[#0b0c0c] p-5">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5">
           <div class="flex justify-between items-center mb-3">
-            <h2 class="text-xl font-extrabold text-[#0b0c0c]">Post a hostel errand</h2>
-            <button onclick="closeModal()" class="text-sm font-bold underline">Close</button>
+            <h2 class="text-xl font-extrabold text-main">Post a hostel errand</h2>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
           </div>
           <form onsubmit="submitNewErrand(event)" class="space-y-3">
-            <input id="err-title" type="text" required placeholder="What do you need? (e.g. Cold pure water & Gala)" class="gov-input w-full px-3 py-2.5 text-sm" />
-            <input id="err-route" type="text" required placeholder="Route (e.g. Gate 2 → Hostel B Rm 104)" class="gov-input w-full px-3 py-2.5 text-sm" />
-            <input id="err-tip" type="number" required value="500" min="200" placeholder="Tip (₦)" class="gov-input w-full px-3 py-2.5 text-sm" />
+            <div>
+              <label for="err-title" class="block text-xs font-bold text-main mb-1">What do you need?</label>
+              <input id="err-title" type="text" required placeholder="e.g. Cold pure water &amp; Gala" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="err-route" class="block text-xs font-bold text-main mb-1">Route (Pickup → Drop-off)</label>
+              <input id="err-route" type="text" required placeholder="e.g. Gate 2 → Hostel B Rm 104" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="err-tip" class="block text-xs font-bold text-main mb-1">Runner tip (₦)</label>
+              <input id="err-tip" type="number" required value="500" min="200" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
             <button type="submit" class="gov-btn w-full py-3 text-sm">Post errand</button>
           </form>
         </div>
@@ -1567,12 +2173,105 @@
         title: document.getElementById('err-title').value.trim(),
         route: document.getElementById('err-route').value.trim(),
         tip: parseInt(document.getElementById('err-tip').value, 10) || 400,
-        poster: `${state.studentProfile.name.split(' ')[0]} (300L)`,
+        poster: `${state.studentProfile.name.split(' ')[0]} (${state.studentProfile.level})`,
+        phone: state.studentProfile.phone,
         time: 'Just now',
         claimed: false,
+        isMine: true,
       });
       closeModal(); renderApp();
-      showToast('Errand posted.');
+      showToast('Errand posted to the board.');
+    }
+
+    function openSellItemModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="text-xl font-extrabold text-main">List an item to sell</h2>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
+          </div>
+          <form onsubmit="submitSellItem(event)" class="space-y-3">
+            <div>
+              <label for="dec-title" class="block text-xs font-bold text-main mb-1">Item name</label>
+              <input id="dec-title" type="text" required placeholder="e.g. Electric Kettle or Reading Table" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="dec-price" class="block text-xs font-bold text-main mb-1">Price (₦)</label>
+              <input id="dec-price" type="number" required min="500" value="8000" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="dec-loc" class="block text-xs font-bold text-main mb-1">Pickup location on campus</label>
+              <input id="dec-loc" type="text" required placeholder="e.g. Hostel B, Room 204" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <button type="submit" class="gov-btn w-full py-3 text-sm">Publish listing</button>
+          </form>
+        </div>
+      `;
+      root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function submitSellItem(e) {
+      e.preventDefault();
+      state.declutter.unshift({
+        id: 'dec-' + Date.now(),
+        title: document.getElementById('dec-title').value.trim(),
+        price: parseInt(document.getElementById('dec-price').value, 10) || 5000,
+        seller: `${state.studentProfile.name.split(' ')[0]} (${state.studentProfile.level})`,
+        loc: document.getElementById('dec-loc').value.trim(),
+        phone: state.studentProfile.phone,
+        isMine: true,
+      });
+      closeModal(); renderApp();
+      showToast('Item listed in Declutter Market.');
+    }
+
+    function openPostRoommateModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="text-xl font-extrabold text-main">Post lodge / roommate request</h2>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
+          </div>
+          <form onsubmit="submitRoommateListing(event)" class="space-y-3">
+            <div>
+              <label for="rm-lodge" class="block text-xs font-bold text-main mb-1">Lodge description</label>
+              <input id="rm-lodge" type="text" required placeholder="e.g. Self-Con near Main Gate (24/7 water)" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="rm-budget" class="block text-xs font-bold text-main mb-1">Annual split per person (₦)</label>
+              <input id="rm-budget" type="number" required min="20000" value="110000" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="rm-tags" class="block text-xs font-bold text-main mb-1">Lifestyle tags (comma-separated)</label>
+              <input id="rm-tags" type="text" required value="Neat, Non-Smoker, Quiet" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <button type="submit" class="gov-btn w-full py-3 text-sm">Post roommate profile</button>
+          </form>
+        </div>
+      `;
+      root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function submitRoommateListing(e) {
+      e.preventDefault();
+      const budgetNum = parseInt(document.getElementById('rm-budget').value, 10) || 100000;
+      const tags = document.getElementById('rm-tags').value.split(',').map((t) => t.trim()).filter(Boolean);
+      state.roommates.unshift({
+        id: 'rm-' + Date.now(),
+        name: state.studentProfile.name,
+        level: `${state.studentProfile.level} ${state.studentProfile.dept.split(' ')[0]}`,
+        budget: `${formatNaira(budgetNum)} / year split`,
+        lodge: document.getElementById('rm-lodge').value.trim(),
+        tags: tags.length ? tags : ['Student'],
+        unlocked: true,
+        phone: state.studentProfile.phone,
+        waPhone: state.studentProfile.phone,
+        isMine: true,
+      });
+      closeModal(); renderApp();
+      showToast('Your roommate listing is live.');
     }
 
     function openUnlockCourseModal(courseId) {
@@ -1580,21 +2279,21 @@
       state.selectedRepId = null;
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] bg-white border-t-4 border-[#0b0c0c] p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
           <div class="flex justify-between items-center mb-2">
-            <h2 class="text-xl font-extrabold text-[#0b0c0c]">Unlock ${course.code}</h2>
-            <button onclick="closeModal()" class="text-sm font-bold underline">Close</button>
+            <h2 class="text-xl font-extrabold text-main">Unlock ${escapeHtml(course.code)}</h2>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
           </div>
-          <p class="text-sm text-[#505a5f] mb-4">${course.title} • ${formatNaira(course.price)}</p>
+          <p class="text-sm text-muted mb-4">${escapeHtml(course.title)} • ${formatNaira(course.price)}</p>
 
-          <label class="block text-sm font-bold mb-1">Who is your Course Rep? (Optional)</label>
-          <p class="text-xs text-[#505a5f] mb-2">20% of your payment supports them. Search by name or nickname.</p>
+          <label for="rep-search-input" class="block text-sm font-bold text-main mb-1">Who is your Course Rep? (Optional)</label>
+          <p class="text-xs text-muted mb-2">20% of your payment supports them. Search by name or nickname.</p>
           <input id="rep-search-input" type="text" oninput="filterRepDropdown(this.value)" placeholder="Type e.g. Prof, Biggie, Chidi..."
             class="gov-input w-full px-3 py-2.5 text-sm mb-2" />
-          <div id="selected-rep-banner" class="hidden mb-2 p-2.5 bg-[#f3f2f1] border-l-4 border-[#00703c] text-xs flex justify-between items-center"></div>
-          <div id="rep-dropdown-list" class="mb-4 border-2 border-[#0b0c0c] max-h-44 overflow-y-auto divide-y divide-[#e5e5e5]"></div>
+          <div id="selected-rep-banner" class="hidden mb-2 p-2.5 surface-bg border-l-4 text-xs flex justify-between items-center" style="border-left-color: var(--accent-green);"></div>
+          <div id="rep-dropdown-list" class="mb-4 border-2 border-strong max-h-44 overflow-y-auto divide-y border-divider"></div>
 
-          <button onclick="completeCourseUnlock('${course.id}')" class="gov-btn w-full py-3.5 text-sm">Unlock for ${formatNaira(course.price)}</button>
+          <button onclick="proceedCourseCheckout('${course.id}')" class="gov-btn w-full py-3.5 text-sm">Continue to checkout (${formatNaira(course.price)})</button>
         </div>
       `;
       root.classList.remove('hidden'); root.classList.add('flex');
@@ -1603,17 +2302,18 @@
 
     function filterRepDropdown(q) {
       const list = document.getElementById('rep-dropdown-list');
+      if (!list) return;
       const query = (q || '').toLowerCase().trim();
       const matches = state.courseReps.filter((r) => [r.name, r.nickname, r.dept, ...r.aliases].join(' ').toLowerCase().includes(query));
       list.innerHTML = matches.map((rep) => `
-        <button type="button" onclick="selectCourseRep('${rep.id}')" class="w-full text-left px-3 py-2.5 hover:bg-[#f3f2f1] flex items-center gap-3">
-          <div class="w-8 h-8 rounded-full bg-[#0b0c0c] text-white text-xs font-extrabold flex items-center justify-center shrink-0">${rep.initials}</div>
+        <button type="button" onclick="selectCourseRep('${rep.id}')" class="w-full text-left px-3 py-2.5 hover-surface flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0" style="background-color: var(--chip-active-bg); color: var(--chip-active-text);">${rep.initials}</div>
           <div>
-            <p class="text-sm font-bold text-[#0b0c0c]">${rep.name} <span class="text-[#00703c]">"${rep.nickname}"</span></p>
-            <p class="text-xs text-[#505a5f]">${rep.dept}</p>
+            <p class="text-sm font-bold text-main">${escapeHtml(rep.name)} <span class="text-green">"${escapeHtml(rep.nickname)}"</span></p>
+            <p class="text-xs text-muted">${escapeHtml(rep.dept)}</p>
           </div>
         </button>
-      `).join('') || `<div class="p-3 text-xs text-[#505a5f]">No rep found.</div>`;
+      `).join('') || `<div class="p-3 text-xs text-muted">No rep found.</div>`;
     }
 
     function selectCourseRep(id) {
@@ -1623,19 +2323,58 @@
       document.getElementById('rep-dropdown-list').classList.add('hidden');
       const b = document.getElementById('selected-rep-banner');
       b.classList.remove('hidden');
-      b.innerHTML = `<span>Selected: <strong>${rep.name} "${rep.nickname}"</strong></span><button type="button" onclick="document.getElementById('rep-dropdown-list').classList.remove('hidden');this.parentElement.classList.add('hidden');" class="underline font-bold">Change</button>`;
+      b.innerHTML = `<span>Selected: <strong>${escapeHtml(rep.name)} "${escapeHtml(rep.nickname)}"</strong></span><button type="button" onclick="resetCourseRepSelection()" class="underline font-bold link-blue">Change</button>`;
     }
 
-    function completeCourseUnlock(courseId) {
+    function resetCourseRepSelection() {
+      state.selectedRepId = null;
+      const input = document.getElementById('rep-search-input');
+      if (input) { input.value = ''; input.focus(); }
+      document.getElementById('selected-rep-banner')?.classList.add('hidden');
+      document.getElementById('rep-dropdown-list')?.classList.remove('hidden');
+      filterRepDropdown('');
+    }
+
+    function proceedCourseCheckout(courseId) {
       const c = state.courses.find((x) => x.id === courseId);
-      c.unlocked = true;
-      closeModal(); renderApp();
-      showToast(`${c.code} unlocked.`);
-      setTimeout(() => startCBT(courseId), 250);
+      const rep = state.courseReps.find((r) => r.id === state.selectedRepId) || null;
+      openUnifiedCheckout({
+        title: `Unlock ${c.code} Past Questions`,
+        subtitle: c.title,
+        amount: c.price,
+        fee: 0,
+        feeLabel: 'fee',
+        repCreditNote: rep ? `20% (₦${Math.round(c.price * 0.2)}) supports ${rep.name} "${rep.nickname}"` : '',
+        onSuccess: (nowStr) => {
+          c.unlocked = true;
+          const targetChat = state.chats.find((ch) => ch.id === (rep ? rep.chatId : 'chat-dept')) || state.chats[0];
+          targetChat.messages.push({
+            id: 'm-pq-' + Date.now(),
+            kind: 'receipt',
+            direction: 'out',
+            senderName: state.studentProfile.name,
+            senderMatric: state.studentProfile.matric,
+            itemTitle: `${c.code} Past Questions & CBT`,
+            note: rep ? `Unlocked via Paystack • 20% credited to ${rep.name} ("${rep.nickname}")` : 'Unlocked via Paystack',
+            amount: c.price,
+            fee: 0,
+            feeLabel: 'fee',
+            dateGroup: 'Today',
+            time: nowStr,
+            method: 'Paystack',
+            ref: 'COS-CBT-' + Math.floor(1000 + Math.random() * 9000),
+            reaction: null,
+          });
+          targetChat.lastActivityTs = Date.now();
+          renderApp();
+          showToast(`${c.code} unlocked! Starting CBT practice...`);
+          setTimeout(() => startCBT(courseId), 300);
+        },
+      });
     }
 
     /*************************************************************************
-     * WATERMARKED CBT SIMULATOR + FLEX CARD PNG (GOV.UK CLARITY STYLE)
+     * WATERMARKED CBT SIMULATOR + FLEX CARD PNG
      *************************************************************************/
     function startCBT(courseId) {
       const course = state.courses.find((c) => c.id === courseId);
@@ -1648,7 +2387,12 @@
         if (state.cbt.finished) return;
         state.cbt.secondsLeft = Math.max(0, state.cbt.secondsLeft - 1);
         const el = document.getElementById('cbt-timer');
-        if (el) el.textContent = `${String(Math.floor(state.cbt.secondsLeft / 60)).padStart(2, '0')}:${String(state.cbt.secondsLeft % 60).padStart(2, '0')}`;
+        if (el) el.textContent = formatTimer(state.cbt.secondsLeft);
+        if (state.cbt.secondsLeft === 0) {
+          state.cbt.finished = true;
+          clearInterval(state.cbt.timerInterval);
+          renderCBTView();
+        }
       }, 1000);
     }
 
@@ -1656,18 +2400,23 @@
       const ov = document.getElementById('cbt-overlay');
       const course = state.cbt.activeCourse;
       const wm = `${state.studentProfile.matric} • ${state.studentProfile.phone}`;
-      const wmLayer = `<div class="pointer-events-none absolute inset-0 overflow-hidden z-10 flex flex-col justify-around opacity-[0.06]">${Array(6).fill(`<div class="whitespace-nowrap -rotate-24 text-sm font-mono font-bold tracking-widest text-[#0b0c0c] -ml-10">${wm} &nbsp;&nbsp; ${wm}</div>`).join('')}</div>`;
+      // True diagonal watermark using inline transform (Tailwind v3 lacks -rotate-24) + aria-hidden
+      const wmLayer = `
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-10 flex flex-col justify-around opacity-[0.07]">
+          ${Array(6).fill(`<div class="whitespace-nowrap text-xs font-mono font-bold tracking-widest text-main -ml-16" style="transform: rotate(-24deg);">${escapeHtml(wm)} &nbsp;&nbsp;&nbsp; ${escapeHtml(wm)}</div>`).join('')}
+        </div>
+      `;
 
       if (state.cbt.finished) {
         let score = 0;
         course.questions.forEach((q, i) => { if (state.cbt.answers[i] === q.answer) score++; });
         const pct = Math.round((score / course.questions.length) * 100);
         ov.innerHTML = `
-          <div class="flex-1 flex flex-col items-center justify-center p-6 text-center relative bg-white">
+          <div class="flex-1 flex flex-col items-center justify-center p-6 text-center relative app-bg">
             ${wmLayer}
-            <div class="relative z-20 w-full border-2 border-[#0b0c0c] p-6 bg-white space-y-4">
-              <div class="bg-[#00703c] text-white p-5">
-                <p class="text-xs font-bold uppercase">${course.code} CBT Complete</p>
+            <div class="relative z-20 w-full border-2 border-strong p-6 card-bg space-y-4">
+              <div class="text-white p-5" style="background-color: var(--accent-green);">
+                <p class="text-xs font-bold uppercase">${escapeHtml(course.code)} Practice Complete</p>
                 <p class="text-5xl font-extrabold mt-2">${pct}%</p>
                 <p class="text-sm mt-1">You scored ${score} out of ${course.questions.length}</p>
               </div>
@@ -1676,7 +2425,7 @@
               </button>
               <div class="grid grid-cols-2 gap-2.5">
                 <button onclick="startCBT('${course.id}')" class="gov-btn-secondary py-2.5 text-xs">Retake test</button>
-                <button onclick="exitCBT()" class="gov-btn-secondary py-2.5 text-xs">Back to Academics</button>
+                <button onclick="exitCBT()" class="gov-btn-secondary py-2.5 text-xs">Back to Past Questions</button>
               </div>
             </div>
           </div>
@@ -1690,36 +2439,42 @@
       const ans = sel !== undefined;
 
       ov.innerHTML = `
-        <div class="bg-[#0b0c0c] text-white px-4 py-3 flex items-center justify-between z-20">
+        <div class="px-4 py-3 flex items-center justify-between z-20" style="background-color: var(--bg-header); color: var(--text-header);">
           <div>
-            <span class="text-sm font-extrabold">${course.code}</span>
-            <span class="text-xs text-[#d2d4d6] ml-2">Question ${idx + 1} of ${course.questions.length}</span>
+            <span class="text-sm font-extrabold">${escapeHtml(course.code)}</span>
+            <span class="text-xs ml-2" style="color: var(--text-header-muted);">Q${idx + 1} of ${course.questions.length} • Practice</span>
           </div>
           <div class="flex items-center gap-3">
-            <span id="cbt-timer" class="font-mono text-sm font-bold text-[#ffdd00]">15:00</span>
+            <span id="cbt-timer" class="font-mono text-sm font-bold text-[#ffdd00]">${formatTimer(state.cbt.secondsLeft)}</span>
             <button onclick="exitCBT()" class="text-xs font-bold underline">Exit</button>
           </div>
         </div>
-        <div class="flex-1 overflow-y-auto p-5 relative bg-white">
+        <div class="flex-1 overflow-y-auto p-5 relative app-bg">
           ${wmLayer}
           <div class="relative z-20 space-y-4">
-            <h2 class="text-xl font-extrabold text-[#0b0c0c] leading-snug">${qObj.q}</h2>
+            <h2 class="text-xl font-extrabold text-main leading-snug">${escapeHtml(qObj.q)}</h2>
             <div class="space-y-2.5">
               ${qObj.options.map((opt, i) => {
-                let cls = 'bg-white border-[#0b0c0c] text-[#0b0c0c]';
+                let styleStr = 'background-color: var(--bg-card); border-color: var(--border-strong); color: var(--text-primary);';
+                let extraCls = '';
                 if (ans) {
-                  if (i === qObj.answer) cls = 'bg-[#d9fdd3] border-[#00703c] text-[#0b0c0c] font-bold';
-                  else if (i === sel) cls = 'bg-[#f8d7da] border-[#d4351c] text-[#0b0c0c]';
-                  else cls = 'bg-[#f3f2f1] border-[#b1b4b6] text-[#505a5f]';
+                  if (i === qObj.answer) {
+                    styleStr = 'background-color: var(--accent-green-soft); border-color: var(--accent-green); color: var(--text-primary);';
+                    extraCls = 'font-bold';
+                  } else if (i === sel) {
+                    styleStr = 'background-color: var(--accent-red-bg); border-color: var(--accent-red); color: var(--text-primary);';
+                  } else {
+                    styleStr = 'background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-secondary);';
+                  }
                 }
-                return `<button onclick="if(state.cbt.answers[${idx}]===undefined){state.cbt.answers[${idx}]=${i};renderCBTView();}" class="w-full text-left p-3.5 border-2 ${cls} text-sm flex gap-3"><span class="font-extrabold">${String.fromCharCode(65 + i)}.</span><span>${opt}</span></button>`;
+                return `<button onclick="if(state.cbt.answers[${idx}]===undefined){state.cbt.answers[${idx}]=${i};renderCBTView();}" style="${styleStr}" class="w-full text-left p-3.5 border-2 text-sm flex gap-3 ${extraCls}"><span class="font-extrabold">${String.fromCharCode(65 + i)}.</span><span>${escapeHtml(opt)}</span></button>`;
               }).join('')}
             </div>
-            ${ans ? `<div class="bg-[#f3f2f1] border-l-4 border-[#00703c] p-3.5 text-sm"><strong>Explanation:</strong> ${qObj.exp}</div>` : ''}
+            ${ans ? `<div class="surface-bg border-l-4 p-3.5 text-sm text-main" style="border-left-color: var(--accent-green);"><strong>Explanation:</strong> ${escapeHtml(qObj.exp)}</div>` : ''}
           </div>
         </div>
-        <div class="p-4 border-t-2 border-[#0b0c0c] bg-white flex gap-2.5 z-20">
-          <button onclick="if(state.cbt.currentIndex>0){state.cbt.currentIndex--;renderCBTView();}" class="gov-btn-secondary px-4 py-3 text-sm">Previous</button>
+        <div class="p-4 border-t-2 border-strong app-bg flex gap-2.5 z-20">
+          <button onclick="if(state.cbt.currentIndex>0){state.cbt.currentIndex--;renderCBTView();}" ${idx === 0 ? 'disabled' : ''} class="gov-btn-secondary px-4 py-3 text-sm">Previous</button>
           ${idx < course.questions.length - 1
             ? `<button onclick="state.cbt.currentIndex++;renderCBTView();" class="gov-btn flex-1 py-3 text-sm">Next question</button>`
             : `<button onclick="state.cbt.finished=true;clearInterval(state.cbt.timerInterval);renderCBTView();" class="gov-btn flex-1 py-3 text-sm">Finish &amp; see score</button>`
@@ -1738,7 +2493,7 @@
       ctx.fillText('CAMPUSOS CBT SCORECARD', W / 2, 145);
       ctx.font = '900 62px Inter, sans-serif'; ctx.fillText(courseCode, W / 2, 240);
       ctx.font = '900 130px Inter, sans-serif'; ctx.fillText(pct + '%', W / 2, 460);
-      ctx.font = '700 32px Inter, sans-serif'; ctx.fillText(`${score}/${total} Correct • 300L Engineering`, W / 2, 570);
+      ctx.font = '700 32px Inter, sans-serif'; ctx.fillText(`${score}/${total} Correct • ${state.studentProfile.level} Engineering`, W / 2, 570);
       ctx.fillStyle = '#ffdd00'; ctx.font = '800 30px Inter, sans-serif'; ctx.fillText('Beat my score on CampusOS.ng', W / 2, 820);
       const a = document.createElement('a');
       a.download = `CampusOS_Score_${courseCode}_${pct}pct.png`;
@@ -1761,7 +2516,10 @@
       if (e.target.id === 'modal-root') closeModal();
     });
 
-    window.onload = () => renderApp();
+    window.onload = () => {
+      applyTheme();
+      renderApp();
+    };
   </script>
 </body>
 </html>
