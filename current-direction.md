@@ -130,6 +130,26 @@ Only **one** role genuinely needs a separate screen in v1; the other three live 
 
 ## 10. High-Margin Monetization Extensions (See [monetization-and-ideas.md](./monetization-and-ideas.md))
 
-* **Campus Parties, FYB Dinners & Events (Zero New Mini-App in v1):** Run vetted SUG/Dept/Executive event tickets directly through existing **Payment Links + Offline QR Receipts + Offline QR Door Scanner** (₦200–₦300/ticket; kills screenshot-forwarding gate fraud). Park full Event Discovery/Seat Maps in v2+.
+* **Modular Ticket System (`Campus Tickets & Passes` — Standalone Mini-App under Hustle):**
+  * **Vetted Organizers Only (v1 Anti-Scam Rule):** Only approved SUG/FYB/Dept Excos or verified promoters with Paystack Split Subaccounts can publish paid events (FYB Dinners, Campus Parties, Holiday Buses, Dept Merch).
+  * **Create Once, Forward Everywhere:** Any Course Rep or student can tap **`Forward to Class Chat`** to drop a live interactive Ticket Card into `Chats & Pay` (e.g., `300L Engineering`) with `Forwarded by [Rep]`, live synced seats remaining across all chats, optional ₦100–₦150 Rep referral bonus, and plain-English ELI5 text (`"This buys 1–5 separate single-use QR tickets..."`).
+  * **Multi-Ticket Verdict (`1 Checkout → N Separate Single-Use QR Tickets`):** Reject strict 1-to-1 (loses dates/squads/VIP tables) and reject 1 shared QR for N people (gate arrival disaster). Buying Qty 2–5 or a Table of 5 charges once via Paystack and issues `TKT-XXXX-A`, `TKT-XXXX-B`, etc., each with its own single-use QR, `Save Ticket PNG`, and 1-tap `Send to Friend on WhatsApp`.
+  * **Organizer / Bouncer Door Plan:** Same offline-cached QR scanner architecture as Handout QR — first scan admits + marks used; duplicate screenshots flash red (`ALREADY USED at 7:42 PM`). Park seat maps, ticket resale, and promo codes for v2.
 * **1-Hr Student Guide & Out-of-State Lodge Video Inspection:** Run seasonally inside **Errands (#7)** / **Roommates (#10)** using a **₦200 Booking Lock** + same-gender safety filter (no printed contract needed).
 * **Top Zero-Code v1 Revenue Multipliers:** Shared Holiday Bus Pools (+ QR Boarding Pass), SIWES Technical Report Formatting (reusing FYP Formatter), Exam-Week ₦999 Survival Bundles, and WhatsApp Channel vendor shoutouts (keeps the app ad-free).
+
+---
+
+## 11. Friction-Log Rules (`Chats & Pay` Group Clarity + Search Bars)
+
+* **5 Visually Distinct Message Species in `Chats & Pay`:**
+  1. **Payment Request (`kind: 'request'`):** Full-width GOV.UK Action Card (thick blue/green left stripe, `PAYMENT REQUEST • MANDATORY / OPTIONAL`, progress bar `190/240 paid`, `View paid list` for all students, `Pay my share` even for the Rep who created it, and `Not for me (Hide)` on optional requests).
+  2. **Classmate Payment Confirmation (`kind: 'receipt'`, `direction: 'in'`):** Slim, compact muted confirmation strip for social proof ONLY — **strict privacy: NO QR code, NO full ref, NO Download PNG** for other students (prevents handout theft!). Reps see `Verify (Rep)` to mark handouts collected.
+  3. **Your Own Receipt (`kind: 'receipt'`, `direction: 'out'`):** Full green outgoing card with private QR code & `Save PNG offline`.
+  4. **Course Rep Official Announcements (`kind: 'announcement'`):** Only Course Reps & Asst. Reps can post text + optional photo/timetable/flyer media so class chats stay noise-free while allowing urgent venue/deadline updates.
+  5. **Forwarded Modular Ticket Card (`kind: 'ticket_card'`):** Purple-accented live card synced to `Campus Tickets & Passes`.
+* **Per-Campaign Table, Cash & Excel Isolation:** Every Payment Request has its own `campaignId`. `View Paid Table` (searchable in-app for all students), `+ Mark Cash`, `Scan Handout QR`, and `Export Excel (.csv)` strictly filter by the chosen `campaignId` so Dept Dues and Handouts NEVER mix.
+* **Audience Targeting on Payment Requests:** Creators pick `Everyone in group (Mandatory)`, `Optional / Only if needed` (dismissible), or `Selected students only`.
+* **Never Bury an Unpaid Bill:** Sticky top `📌 N unpaid payment request(s) • Jump to bill ↓` strip + floating WhatsApp-style yellow `₦ N ↓` jump button that smoothly scrolls to the next unpaid request and highlights it.
+* **Focus-Preserving Search Bars:** Added to all list-driven screens (`Chats & Pay`, `Weekly Class Notes`, `Past Questions`, `Peer Tutoring`, `Campus Tickets`, `Hostel Errands`, `Declutter Market`, `Roommate Matcher`) updating only inner list containers so mobile keyboards never lose focus; intentionally omitted on single-form flows (`Print from Bed`, `SIWES`, `FYP Formatter`).
+
