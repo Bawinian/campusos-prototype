@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" href="data:," />
+  <title>De-Grace Print Shop — CampusOS Operator Queue</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --bg-page: #f3f2f1;
+      --bg-card: #ffffff;
+      --bg-surface: #f8f8f8;
+      --text-main: #0b0c0c;
+      --text-muted: #505a5f;
+      --border-strong: #0b0c0c;
+      --border-subtle: #b1b4b6;
+      --green: #00703c;
+      --green-dark: #004d29;
+      --green-soft: #e6f4ea;
+      --amber: #b56500;
+      --amber-soft: #fff4e0;
+      --blue: #1d70b8;
+      --blue-soft: #e8f1fa;
+      --red: #d4351c;
+      --red-soft: #fce8e6;
+    }
+    [data-theme="dark"] {
+      --bg-page: #0f1215;
+      --bg-card: #181c21;
+      --bg-surface: #20262d;
+      --text-main: #f3f2f1;
+      --text-muted: #b1b4b6;
+      --border-strong: #f3f2f1;
+      --border-subtle: #3d444d;
+      --green: #00a65a;
+      --green-dark: #005c32;
+      --green-soft: #0f3322;
+      --amber: #f59e0b;
+      --amber-soft: #33240a;
+      --blue: #6fb1ea;
+      --blue-soft: #12263a;
+      --red: #f47738;
+      --red-soft: #3b1c1a;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+    .card-bg { background-color: var(--bg-card); color: var(--text-main); }
+    .surface-bg { background-color: var(--bg-surface); color: var(--text-main); }
+    .text-main { color: var(--text-main); }
+    .text-muted { color: var(--text-muted); }
+    .border-strong { border-color: var(--border-strong); }
+    .border-subtle { border-color: var(--border-subtle); }
+    .gov-btn {
+      background-color: var(--green);
+      color: #ffffff;
+      border-bottom: 3px solid var(--green-dark);
+      font-weight: 800;
+    }
+    .gov-btn:hover:not(:disabled) { filter: brightness(0.92); }
+    .gov-btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+      font-weight: 700;
+    }
+    .gov-btn-danger {
+      background-color: var(--red);
+      color: #ffffff;
+      border-bottom: 3px solid #8a1f0f;
+      font-weight: 800;
+    }
+    .gov-input {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+    }
+    .gov-input:focus { outline: 3px solid #ffdd00; outline-offset: 0; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm border-l-8 px-4 py-3 shadow-2xl font-bold text-sm"
+       style="background-color: #0b0c0c; color: #ffffff; border-left-color: #00a65a;"></div>
+
+  <!-- Top Operator Header -->
+  <header id="op-header" class="sticky top-0 z-30 border-b-4 px-4 py-3 bg-[#0b0c0c] text-white" style="border-bottom-color: #00703c;">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="assets/icons/print.png" alt="" class="w-10 h-10 border-2 border-white object-cover shrink-0" />
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">De-Grace Print Shop (Gate 2)</h1>
+            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-[#1d70b8] text-white">OPERATOR QUEUE</span>
+          </div>
+          <p class="text-xs text-[#d2d4d6]">Bookmark this Chrome tab • Never print jobs in the yellow "Waiting for Payment" lane</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="px-3 py-1.5 bg-white/10 border border-white/25 text-xs font-bold">
+          Today's Paid: <span id="stat-earnings" class="text-[#ffdd00] font-extrabold">₦0</span>
+          (<span id="stat-count">0</span> jobs)
+        </div>
+        <button id="btn-shop-toggle" onclick="toggleShopOpen()" class="px-3 py-2 text-xs font-extrabold border-2 border-white">
+          ● SHOP OPEN
+        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="px-2.5 py-2 text-xs font-bold border border-white/50 text-white" title="Toggle new-order chime">
+          🔔 Chime: On
+        </button>
+        <button onclick="toggleTheme()" class="px-2.5 py-2 text-xs font-bold border border-white/50 text-white" aria-label="Toggle dark mode">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Paused Shop Warning Banner -->
+  <div id="paused-banner" class="hidden px-4 py-2.5 text-center text-xs sm:text-sm font-extrabold text-white" style="background-color: #d4351c;">
+    ⚠️ SHOP PAUSED (Gen Off / Paper Out) — Students cannot send new print pings until you switch back to SHOP OPEN.
+  </div>
+
+  <!-- Control Strip: Search by Pickup Code + Demo Controls + Mobile Lane Tabs -->
+  <div class="border-b-2 border-strong card-bg px-4 py-3">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="relative flex-1 min-w-[240px] max-w-md">
+        <label for="queue-search" class="sr-only">Search pickup code, student name, or PDF</label>
+        <input id="queue-search" type="text" oninput="state.search=this.value;renderBoard();"
+               placeholder="Search Pickup Code (#482), student name, matric or PDF..."
+               class="gov-input w-full px-3 py-2 text-sm pr-14" />
+        <button id="clear-q-btn" onclick="state.search='';document.getElementById('queue-search').value='';renderBoard();"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs font-extrabold underline text-[#1d70b8]">Clear</button>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="simulateIncomingPing()" class="gov-btn-secondary px-3 py-2 text-xs">+ Simulate New Student Ping</button>
+        <a href="index.html" class="gov-btn-secondary px-3 py-2 text-xs">← Student App</a>
+      </div>
+    </div>
+
+    <!-- Mobile/Tablet Lane Switcher (visible < lg) -->
+    <div id="mobile-lane-tabs" class="lg:hidden grid grid-cols-4 gap-1.5 mt-3"></div>
+  </div>
+
+  <!-- 4-Lane Operator Board -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-4">
+    <div id="lanes-grid" class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start"></div>
+
+    <!-- Completed Today Collapsible Log -->
+    <section class="mt-6 border-2 border-strong card-bg p-4">
+      <details>
+        <summary class="text-sm font-extrabold cursor-pointer text-main">
+          Completed &amp; Handed Over Today (<span id="done-count">0</span> jobs)
+        </summary>
+        <div id="done-list" class="mt-3 divide-y border-t border-subtle text-xs"></div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      theme: localStorage.getItem('campusos-theme') || 'light',
+      shopOpen: true,
+      soundOn: true,
+      search: '',
+      mobileLane: 'paid', // default to PAID lane on small screens
+      nextCode: 525,
+      jobs: [
+        {
+          id: 'job-1',
+          lane: 'incoming', // 'incoming' | 'unpaid' | 'paid' | 'ready' | 'done'
+          fileName: 'AEE_304_Lecture_Notes.pdf',
+          pages: 12,
+          copies: 1,
+          color: false,
+          duplex: true,
+          spiral: false,
+          payout: 600,
+          studentName: 'Tunde Balogun',
+          matric: 'AFIT/2023/0419',
+          phone: '2348035550192',
+          timeAgo: 'Just now',
+          pickupCode: null,
+          lockSec: 300,
+        },
+        {
+          id: 'job-2',
+          lane: 'unpaid',
+          fileName: 'MTH_301_Past_Questions.pdf',
+          pages: 18,
+          copies: 1,
+          color: false,
+          duplex: true,
+          spiral: true,
+          payout: 1100,
+          studentName: 'Zainab Abdullahi',
+          matric: 'AFIT/2023/0145',
+          phone: '2348091122334',
+          timeAgo: '2m ago',
+          pickupCode: null,
+          lockSec: 215,
+        },
+        {
+          id: 'job-3',
+          lane: 'paid',
+          fileName: 'CSC_301_Lab_Manual.pdf',
+          pages: 10,
+          copies: 2,
+          color: false,
+          duplex: false,
+          spiral: true,
+          payout: 1200,
+          studentName: 'Chukwuma Obi',
+          matric: 'AFIT/2023/0102',
+          phone: '2348064455667',
+          timeAgo: '4m ago',
+          pickupCode: '#518',
+          paidRef: 'COS-PRT-0518',
+        },
+        {
+          id: 'job-4',
+          lane: 'ready',
+          fileName: 'GST_202_Exam_Notes.pdf',
+          pages: 7,
+          copies: 1,
+          color: false,
+          duplex: false,
+          spiral: false,
+          payout: 350,
+          studentName: 'Tunde Balogun',
+          matric: 'AFIT/2023/0419',
+          phone: '2348035550192',
+          timeAgo: '14m ago',
+          pickupCode: '#482',
+          paidRef: 'COS-PRT-0482',
+        },
+      ],
+      completed: [
+        { pickupCode: '#479', studentName: 'Aisha Bello', matric: 'AFIT/2023/0210', fileName: 'ARC_302_Brief.pdf', payout: 750, handedAt: '9:42 AM' },
+        { pickupCode: '#480', studentName: 'Musa Ibrahim', matric: 'AFIT/2023/0318', fileName: 'MEE_305_Thermo.pdf', payout: 900, handedAt: '10:05 AM' },
+      ],
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function formatNaira(n) { return '₦' + Number(n || 0).toLocaleString('en-NG'); }
+
+    function playChime() {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.26);
+      } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('theme-icon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('campusos-theme', state.theme);
+      applyTheme();
+    }
+
+    function toggleShopOpen() {
+      state.shopOpen = !state.shopOpen;
+      const btn = document.getElementById('btn-shop-toggle');
+      const banner = document.getElementById('paused-banner');
+      if (state.shopOpen) {
+        btn.textContent = '● SHOP OPEN';
+        btn.style.backgroundColor = '#00703c';
+        banner.classList.add('hidden');
+        showToast('Shop is now OPEN — accepting student print pings.');
+      } else {
+        btn.textContent = '⏸ PAUSED (Gen Off)';
+        btn.style.backgroundColor = '#d4351c';
+        banner.classList.remove('hidden');
+        showToast('Shop PAUSED — students will not ping you until reopened.');
+      }
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('btn-sound').textContent = state.soundOn ? '🔔 Chime: On' : '🔕 Chime: Off';
+      if (state.soundOn) playChime();
+    }
+
+    function acceptPing(id) {
+      const j = state.jobs.find((x) => x.id === id);
+      if (!j) return;
+      j.lane = 'unpaid';
+      j.lockSec = 300;
+      renderBoard();
+      showToast(`Accepted ${j.fileName}. Wait for Paystack payment before printing!`);
+    }
+
+    function declinePing(id) {
+      state.jobs = state.jobs.filter((x) => x.id !== id);
+      renderBoard();
+      showToast('Ping declined — passed to other open print shops.');
+    }
+
+    function simulateStudentPaid(id) {
+      const j = state.jobs.find((x) => x.id === id);
+      if (!j) return;
+      j.lane = 'paid';
+      j.pickupCode = '#' + (state.nextCode++);
+      j.paidRef = 'COS-PRT-0' + j.pickupCode.replace('#', '');
+      playChime();
+      renderBoard();
+      showToast(`PAID! ${j.studentName} paid ${formatNaira(j.payout)} — Pickup Code ${j.pickupCode}. Print now!`);
+    }
+
+    function triggerPrintPdf(id) {
+      const j = state.jobs.find((x) => x.id === id);
+      if (!j) return;
+      j.printSent = true;
+      renderBoard();
+      showToast(`Opening print dialog for ${j.fileName} (${j.pages} pgs × ${j.copies})...`);
+      setTimeout(() => window.print(), 200);
+    }
+
+    function markPrintedReady(id) {
+      const j = state.jobs.find((x) => x.id === id);
+      if (!j) return;
+      j.lane = 'ready';
+      renderBoard();
+      showToast(`Marked ${j.pickupCode} READY! Student notified to pick up at counter.`);
+    }
+
+    function handOverJob(id) {
+      const j = state.jobs.find((x) => x.id === id);
+      if (!j) return;
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.completed.unshift({
+        ...j,
+        handedAt: nowStr,
+      });
+      state.jobs = state.jobs.filter((x) => x.id !== id);
+      renderBoard();
+      showToast(`Handed over ${j.pickupCode} to ${j.studentName} ✓ (You can restore it in Completed Today if needed)`);
+    }
+
+    function restoreCompletedJob(idx) {
+      const item = state.completed[idx];
+      if (!item) return;
+      state.completed.splice(idx, 1);
+      state.jobs.unshift({ ...item, id: item.id || ('job-rest-' + Date.now()), lane: 'ready' });
+      renderBoard();
+      showToast(`Restored ${item.pickupCode} back to Ready for Pickup.`);
+    }
+
+    function simulateIncomingPing() {
+      if (!state.shopOpen) {
+        showToast('Shop is PAUSED. Switch to SHOP OPEN first to receive pings.');
+        return;
+      }
+      const samples = [
+        { fileName: 'ENG_302_Fluid_Lab.pdf', pages: 8, copies: 1, color: false, duplex: true, spiral: false, payout: 400, studentName: 'Sadiq Bello', matric: 'AFIT/2022/0881' },
+        { fileName: 'FYP_Chapter_1_to_3.pdf', pages: 24, copies: 1, color: true, duplex: false, spiral: true, payout: 3800, studentName: 'Grace Okafor', matric: 'AFIT/2021/0119' },
+        { fileName: 'GST_204_Summary.pdf', pages: 6, copies: 2, color: false, duplex: false, spiral: false, payout: 600, studentName: 'Emeka Nwosu', matric: 'AFIT/2023/0512' },
+      ];
+      const s = samples[Math.floor(Math.random() * samples.length)];
+      state.jobs.unshift({
+        id: 'job-' + Date.now(),
+        lane: 'incoming',
+        ...s,
+        phone: '2348094412209',
+        timeAgo: 'Just now',
+        pickupCode: null,
+        lockSec: 300,
+      });
+      playChime();
+      renderBoard();
+      showToast(`New ping: ${s.fileName} (${formatNaira(s.payout)}) — Accept fast!`);
+    }
+
+    function fmtCountdown(sec) {
+      const s = Math.max(0, sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function renderBoard() {
+      const clearBtn = document.getElementById('clear-q-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.search.trim());
+
+      const q = state.search.toLowerCase().trim();
+      const filtered = state.jobs.filter((j) => !q || `${j.pickupCode || ''} ${j.studentName} ${j.matric} ${j.fileName}`.toLowerCase().includes(q));
+
+      const lanes = [
+        { key: 'incoming', short: 'Pings', title: '1. Incoming Pings', sub: 'First shop to accept wins', color: 'var(--blue)', soft: 'var(--blue-soft)' },
+        { key: 'unpaid', short: 'Unpaid', title: '2. Waiting for Pay', sub: 'DO NOT PRINT YET!', color: 'var(--amber)', soft: 'var(--amber-soft)' },
+        { key: 'paid', short: 'PAID', title: '3. PAID — Print Now!', sub: 'Money confirmed via Paystack', color: 'var(--green)', soft: 'var(--green-soft)' },
+        { key: 'ready', short: 'Ready', title: '4. Ready for Pickup', sub: 'Verify code & hand over', color: 'var(--border-strong)', soft: 'var(--bg-surface)' },
+      ];
+
+      // Update earnings stats
+      const paidActive = state.jobs.filter((j) => j.lane === 'paid' || j.lane === 'ready');
+      const totalEarned = [...paidActive, ...state.completed].reduce((sum, x) => sum + (x.payout || 0), 0);
+      document.getElementById('stat-earnings').textContent = formatNaira(totalEarned);
+      document.getElementById('stat-count').textContent = paidActive.length + state.completed.length;
+
+      // Mobile lane switcher (crisp short labels)
+      document.getElementById('mobile-lane-tabs').innerHTML = lanes.map((l) => {
+        const cnt = filtered.filter((j) => j.lane === l.key).length;
+        const active = state.mobileLane === l.key;
+        return `
+          <button onclick="state.mobileLane='${l.key}';renderBoard();"
+            class="px-2 py-2 text-[11px] font-extrabold border-2 text-center truncate"
+            style="background-color: ${active ? '#0b0c0c' : 'var(--bg-surface)'}; color: ${active ? '#ffffff' : 'var(--text-main)'}; border-color: var(--border-strong);">
+            ${l.short} (${cnt})
+          </button>
+        `;
+      }).join('');
+
+      // Render 4 Lanes
+      document.getElementById('lanes-grid').innerHTML = lanes.map((l) => {
+        const items = filtered.filter((j) => j.lane === l.key);
+        const hiddenMobile = state.mobileLane !== l.key ? 'hidden lg:block' : 'block';
+        return `
+          <section class="${hiddenMobile} border-2 border-strong card-bg">
+            <div class="p-3 border-b-2 border-strong" style="background-color: ${l.soft}; border-top: 6px solid ${l.color};">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-extrabold text-main">${escapeHtml(l.title)}</h2>
+                <span class="px-2 py-0.5 text-xs font-extrabold text-white rounded-full" style="background-color: ${l.color};">${items.length}</span>
+              </div>
+              <p class="text-[11px] font-bold text-muted mt-0.5">${escapeHtml(l.sub)}</p>
+            </div>
+            <div class="p-3 space-y-3 min-h-[180px]">
+              ${items.length === 0 ? `<p class="text-xs text-muted text-center py-8">No jobs in this lane.</p>` : items.map((j) => renderJobCard(j)).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      // Render Completed Today (with 1-tap Restore in case of accidental handover)
+      document.getElementById('done-count').textContent = state.completed.length;
+      document.getElementById('done-list').innerHTML = state.completed.map((c, idx) => `
+        <div class="py-2 flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <span class="font-mono font-extrabold text-main">${escapeHtml(c.pickupCode)}</span>
+            <span class="font-bold text-main ml-1.5">${escapeHtml(c.studentName)}</span>
+            <span class="text-muted">(${escapeHtml(c.matric)}) • ${escapeHtml(c.fileName)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-extrabold text-[#00703c]">${formatNaira(c.payout)}</span>
+            <span class="text-muted">${escapeHtml(c.handedAt)}</span>
+            <button onclick="restoreCompletedJob(${idx})" class="underline font-bold text-[#1d70b8]">Undo</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderJobCard(j) {
+      const pills = [
+        `<span class="px-1.5 py-0.5 text-[10px] font-extrabold border border-strong card-bg text-main">${j.pages} pg${j.pages > 1 ? 's' : ''} × ${j.copies}</span>`,
+        j.color
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-extrabold text-white bg-[#d4351c]">COLOR</span>`
+          : `<span class="px-1.5 py-0.5 text-[10px] font-extrabold border border-subtle text-muted">B&amp;W</span>`,
+        j.duplex
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-extrabold text-white bg-[#1d70b8]">FRONT &amp; BACK</span>`
+          : `<span class="px-1.5 py-0.5 text-[10px] font-bold border border-subtle text-muted">1-Sided</span>`,
+        j.spiral
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-extrabold text-white bg-[#5b21b6]">SPIRAL BIND</span>`
+          : '',
+      ].filter(Boolean).join('');
+
+      let actionHtml = '';
+      if (j.lane === 'incoming') {
+        actionHtml = `
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button onclick="acceptPing('${j.id}')" class="gov-btn col-span-2 py-2.5 text-xs">Accept Job</button>
+            <button onclick="declinePing('${j.id}')" class="gov-btn-secondary py-2.5 text-xs">Decline</button>
+          </div>
+        `;
+      } else if (j.lane === 'unpaid') {
+        actionHtml = `
+          <div class="p-2 border border-strong text-[11px] font-extrabold text-center" style="background-color: var(--amber-soft); color: var(--amber);">
+            ⏳ DO NOT PRINT YET • Expires in <span data-lock-timer="${j.id}">${fmtCountdown(j.lockSec)}</span>
+          </div>
+          <button onclick="simulateStudentPaid('${j.id}')" class="gov-btn-secondary w-full py-2 text-xs">Simulate Student Paid ✓</button>
+        `;
+      } else if (j.lane === 'paid') {
+        actionHtml = `
+          <div class="space-y-2 pt-1">
+            <button onclick="triggerPrintPdf('${j.id}')" class="gov-btn-secondary w-full py-2.5 text-xs">
+              ${j.printSent ? '🖨️ Sent to Printer (Re-open PDF)' : '🖨️ Open PDF & Print (Ctrl+P)'}
+            </button>
+            <button onclick="markPrintedReady('${j.id}')" class="gov-btn w-full py-2.5 text-xs">Mark Printed &amp; Ready ✓</button>
+          </div>
+        `;
+      } else if (j.lane === 'ready') {
+        const waMsg = `Hi ${j.studentName.split(' ')[0]}, your print job (${j.fileName}, Code ${j.pickupCode}) is READY at De-Grace Print Shop (Gate 2).`;
+        actionHtml = `
+          <div class="space-y-2 pt-1">
+            <button onclick="handOverJob('${j.id}')" class="gov-btn w-full py-2.5 text-xs">Verify ${escapeHtml(j.pickupCode)} &amp; Hand Over ✓</button>
+            <a href="https://wa.me/${j.phone}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="gov-btn-secondary block w-full py-2 text-xs text-center">Ping Student on WhatsApp</a>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="border-2 border-strong p-3 surface-bg space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              ${j.pickupCode ? `<span class="inline-block px-2 py-0.5 bg-[#0b0c0c] text-[#ffdd00] font-mono text-sm font-black mb-1">${escapeHtml(j.pickupCode)}</span>` : ''}
+              ${j.printSent && j.lane === 'paid' ? `<span class="inline-block ml-1 px-1.5 py-0.5 bg-[#00703c] text-white text-[10px] font-extrabold uppercase">PRINTING...</span>` : ''}
+              <p class="text-sm font-extrabold text-main break-all leading-snug">${escapeHtml(j.fileName)}</p>
+            </div>
+            <span class="text-base font-extrabold shrink-0" style="color: var(--green);">${formatNaira(j.payout)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1">${pills}</div>
+          <p class="text-[11px] text-muted">${escapeHtml(j.studentName)} (<span class="font-mono">${escapeHtml(j.matric)}</span>) • ${escapeHtml(j.timeAgo)}</p>
+          ${actionHtml}
+        </div>
+      `;
+    }
+
+    // Targeted countdown tick: updates ONLY timer spans so buttons NEVER flicker or miss clicks!
+    setInterval(() => {
+      let expired = false;
+      state.jobs = state.jobs.filter((j) => {
+        if (j.lane === 'unpaid') {
+          j.lockSec -= 1;
+          const span = document.querySelector(`[data-lock-timer="${j.id}"]`);
+          if (span) span.textContent = fmtCountdown(j.lockSec);
+          if (j.lockSec <= 0) {
+            expired = true;
+            showToast(`Unpaid job ${j.fileName} expired (5 min timeout) and was cleared.`);
+            return false;
+          }
+        }
+        return true;
+      });
+      if (expired) renderBoard();
+    }, 1000);
+
+    applyTheme();
+    document.getElementById('btn-shop-toggle').style.backgroundColor = '#00703c';
+    renderBoard();
+  </script>
+</body>
+</html>
