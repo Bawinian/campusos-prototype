@@ -304,7 +304,7 @@
       chatFilter: 'all',           // 'all' | 'groups' | 'links'
       chatSearch: '',
       searches: { notes: '', pq: '', tutors: '', errands: '', declutter: '', roommates: '', tickets: '' },
-      bubbleLabelMode: 'person',   // 'person' (default) | 'item'
+      bubbleLabelMode: 'item',     // 'item' (Payment — default) | 'person'
       openReactionMsgId: null,
       selectedRepCampaignId: 'camp-300l-dues',
       unpaidJumpIdx: 0,
@@ -1456,14 +1456,14 @@
         </button>
       ` : '';
 
-      // Person vs Payment label toggle strip (Plain English)
+      // Payment vs Person label toggle strip (Plain English — Payment default)
       const labelToggleStrip = `
         <div class="app-bg border-b border-subtle px-4 py-1.5 flex items-center justify-between shrink-0 text-xs">
           <span class="text-muted font-medium">Show first:</span>
           <div class="flex gap-2">
-            <button onclick="state.bubbleLabelMode='person';renderApp();showToast('Showing person name first.');" class="font-bold ${state.bubbleLabelMode === 'person' ? 'text-main underline decoration-2 underline-offset-4' : 'text-muted'}">Person</button>
-            <span class="text-muted">|</span>
             <button onclick="state.bubbleLabelMode='item';renderApp();showToast('Showing payment title first.');" class="font-bold ${state.bubbleLabelMode === 'item' ? 'text-main underline decoration-2 underline-offset-4' : 'text-muted'}">Payment</button>
+            <span class="text-muted">|</span>
+            <button onclick="state.bubbleLabelMode='person';renderApp();showToast('Showing person name first.');" class="font-bold ${state.bubbleLabelMode === 'person' ? 'text-main underline decoration-2 underline-offset-4' : 'text-muted'}">Person</button>
           </div>
         </div>
       `;
