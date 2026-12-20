@@ -1,0 +1,62 @@
+# CampusOS — Current Product & Growth Direction
+
+> **Living Direction Doc:** Pairs with [campusos-handoff-brief.md](./campusos-handoff-brief.md) and the live Iteration 5 prototype (`index.html`). Captures our locked v1 scope, active scope guard, off-app marketing channels, and viral growth loops so every session stays aligned.
+
+---
+
+## 1. Core Thesis (Never Drift From This)
+
+**CampusOS sits in the middle of money that is already moving on Nigerian campuses** (dues, handouts, exam-week printing, past questions, peer tutoring, hostel errands, move-out declutter, and lodge splits).
+
+* **Zero-License Fintech:** Never hold student funds or build an in-app wallet. Use **Paystack Split Payments (Subaccounts)** with transparent platform convenience fees.
+* **Zero-Cost Off-App Messaging:** Use `https://wa.me/234...` deep links instead of building a real-time chat server or paying for SMS.
+* **Permanent Aesthetic:** High-contrast, plain-English **GOV.UK Clarity** design language + **Light / Dark Mode** toggle, paired with **WhatsApp-familiar `Chats & Pay`** (Jakob's Law).
+
+---
+
+## 2. Locked v1 Scope & Active Scope Guard
+
+All **9 mini-apps** across 3 bottom-navigation tabs are locked in v1:
+1. **Chats & Pay:** Course-Rep Dues & Handout Collector, Print-from-Bed Queue
+2. **Academics:** Past Questions & Watermarked CBT, Peer-Tutoring Group Splitter, SIWES Logbook & Clearance, FYP Formatter & Defense Slides
+3. **Hustle:** Hostel Micro-Errands, Move-Out Declutter Market, Roommate & Lodge Matcher
+
+### Strictly Out of v1 (Park in v2+ Unless Explicitly Overridden)
+* In-app campus news feeds, discussion forums, or anonymous messaging subsystems (handled off-app via WhatsApp Channel + NGL instead).
+* Real-time multi-user chat threads, typing indicators, or video tours.
+* Holding rent in escrow, legal e-signatures, or dispute arbitration.
+* Hyper-local ads, boosted listings, spotlight tutorials, CGPA calculators, or native Android APK wrapping.
+
+---
+
+## 3. Off-App Distribution & Retention Engine (Zero Scope Creep)
+
+Instead of bloating the app with social features, run a **CampusOS [University] WhatsApp Channel** as the high-frequency retention wrapper around the app:
+
+* **Campus Utility & Gist:** Exam timetables, venue updates, and fun **NGL anonymous Q&A** sessions (zero code, zero in-app moderation burden). Every utility post ends with a 1-tap deep link back into a v1 mini-app.
+* **Receipt Lottery ("Cashback Fridays"):** Every Friday, pick 2–3 verified CampusOS receipt references (`COS-DUE-XXXX`, `COS-PRT-XXXX`, `COS-CBT-XXXX`) to win ₦2,000–₦5,000 cashback/data—funded from a slice of convenience fees. Gives students a selfish reason to insist on paying via CampusOS over raw bank transfers.
+* **Exam-Week "Flex Card" Data Bounties:** Reward the first 10–20 students who post their 80%+ CBT Scorecard PNG on WhatsApp Status with 1GB data—turning student statuses into campus billboards right before exams.
+* **Print-from-Bed Queue-Skip Loss Leader:** Subsidize the first 5 pages free for the first 50 exam-week students at a partner print shop to lock in repeat print habits.
+* **Department vs. Department "Fastest to 100%" Challenge:** Use Course Rep collection counters (`190/240 paid`) to spark friendly class competition on the WhatsApp Channel.
+* **Rainy-Day Errand Subsidy & 500L Declutter Seeding:** Subsidize runner tips on heavy-rain days and seed graduating students' real items first.
+
+---
+
+## 4. The "Pay Stub & Credit Alert" Viral Flywheel (The OPay Effect)
+
+Money-received graphics and payout slips stop thumbs instantly on Nigerian WhatsApp Status and group chats. Reuse the existing **PNG Canvas Engine** to turn transactions into social proof:
+
+1. **Earner "Credit Alert" PNGs:** 1-tap payout slips for **Peer Tutors** (`₦12,000 RECEIVED • 10 seats booked`) and **Course Reps** (`₦4,800 Bonus Earned from Past Questions`) built for WhatsApp Status sharing.
+2. **Course Rep "Class Settlement Stub" PNG:** 1-tap milestone graphic (`300L Aerospace • 200/240 Paid • ₦300,000 Settled • 0 Fake Alerts`) that Reps share in Faculty/SUG Rep groups to recruit other Reps organically.
+3. **Visual Lottery Payout Proof:** Post real (privacy-masked) credit-alert proof for every Friday Receipt Lottery winner on the WhatsApp Channel to kill scam skepticism.
+4. **Receipt Footer Billboard:** Stamp every student's Offline PNG Receipt with: `Paid in 15s on CampusOS.ng • Ref #COS-XXXX — Entered in Friday ₦5k Cashback`.
+5. **Sunday Night "Campus Money Report":** One weekly channel graphic showing total dues settled, tutor earnings paid out, and cashback won—paired alongside fun NGL content.
+
+---
+
+## 5. Open Working Notes & Upcoming Refinements
+
+* **Roommate & Lodge Matcher (#10) Refinements (Under Discussion):**
+  * Re-evaluating unlock pricing (bringing ₦1,500 down to a student-friendly anti-spam tier like ₦200–₦300 or a ₦500 3-match pass).
+  * Adding plain-English **agreement expectation badges** (refundable quick-notice, refundable trial period, non-refundable) without touching escrow/legal scope.
+  * Adding lightweight compressed photos (owner + room + surroundings) and structured house essentials (power, water, gender, distance to gate) before handing off to WhatsApp.
