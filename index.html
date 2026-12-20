@@ -331,6 +331,7 @@
           subtitle: '240 students • Chidi "Prof" & Tunde (Asst. Rep)',
           type: 'group',
           avatar: '3L',
+          avatarIcon: 'assets/icons/dues.png',
           avatarBg: '#00703c',
           hasRepTools: true,
           lastActivityTs: nowTs - 15 * MIN,
@@ -391,12 +392,48 @@
           ],
         },
         {
+          id: 'chat-errands',
+          name: 'Hostel Errands',
+          subtitle: 'Runner offers & approvals • Verified students only',
+          type: 'link',
+          avatar: 'ER',
+          avatarIcon: 'assets/icons/errands.png',
+          avatarBg: '#c87d14',
+          isErrandChat: true,
+          lastActivityTs: nowTs - 6 * MIN,
+          messages: [
+            {
+              id: 'm-err-offer-1',
+              kind: 'errand_offer',
+              errandId: 'err-demo-mine',
+              offerStatus: 'pending', // 'pending' | 'approved' | 'declined'
+              tipPaid: false,
+              direction: 'in',
+              senderName: 'Emeka Nwosu',
+              senderMatric: 'AFIT/2023/0512',
+              runnerLevel: '300L Mechanical',
+              runnerPhone: '0809-441-2209',
+              runnerWa: '2348094412209',
+              verified: true,
+              itemTitle: 'Errand Offer: Buy cold pure water & 2 Gala from Gate 2',
+              note: 'Route: Gate 2 → Hostel B Rm 214 • Expires in 10 mins if not approved.',
+              amount: 400,
+              fee: 0,
+              feeLabel: 'tip',
+              dateGroup: 'Today',
+              time: '11:49 AM',
+              reaction: null,
+            },
+          ],
+        },
+        {
           id: 'chat-print',
           name: 'De-Grace Print Shop (Gate 2)',
           subtitle: 'Print from Bed • 5 min wait',
           type: 'link',
           avatar: '🖨️',
-          avatarBg: '#b58840',
+          avatarIcon: 'assets/icons/print.png',
+          avatarBg: '#1e3a5f',
           isPrintShop: true,
           lastActivityTs: nowTs - 95 * MIN,
           messages: [
@@ -593,25 +630,30 @@
         { id: 'dec-3', title: 'OX 18" Standing Fan', price: 14000, seller: 'Victor (500L)', loc: 'Lodge 4, GRA Road', postedAgo: '1 day ago', sold: false, phone: '2348056677889', isMine: false },
       ],
 
-      // #10 Roommate Matcher (₦100 instant unlock + 4 photos + survival tags + 3 free A4 agreements)
-      roommateGenderFilter: 'all', // 'all' | 'male' | 'female'
+      // #10 Roommate Matcher (₦100 instant unlock + 4 photos + preapproved #hashtags + post-unlock A4 agreements)
+      roommateHashtagFilter: null, // null | '#MaleOnly' | '#FemaleOnly' | any preapproved hashtag
       pendingRoommatePhotos: [],
+      roommateTagCatalog: {
+        gender: ['#MaleOnly', '#FemaleOnly'],
+        power: ['#Solar247', '#NEPA_BandA', '#GenAvailable', '#BasicNEPA'],
+        water: ['#RunningWater', '#Borehole', '#WellWater'],
+        proximity: ['#NearGate', '#5MinWalk', '#10MinKeke'],
+        lifestyle: ['#Neat', '#Quiet', '#NightOwl', '#EarlyRiser', '#NonSmoker', '#Cooks', '#Studious', '#NoVisitors'],
+      },
       roommates: [
         {
           id: 'rm-1',
           name: 'Musa Ibrahim',
           initials: 'MI',
           avatarBg: '#1d70b8',
-          gender: 'male',
           level: '300L Mechanical',
           verified: true,
           postedAgo: '2 days ago',
           taken: false,
           budget: '₦120,000 / year split',
           lodge: '2-Bed Self-Con • Behind Gate 2',
-          power: 'NEPA Band A + Gen',
-          water: 'Borehole (24/7)',
-          distance: '5 mins walk to Gate 2',
+          requiredTags: ['#MaleOnly', '#NEPA_BandA', '#Borehole', '#5MinWalk'],
+          optionalTags: ['#Neat', '#NightOwl', '#NonSmoker'],
           description: 'Tiled room with wardrobes, prepaid meter, fenced compound with night security. Quiet upstairs flat, no landlord wahala.',
           photos: [
             { label: 'Room Owner (Musa)', bg: '#1d70b8', icon: '👤', caption: '300L Mechanical • Verified' },
@@ -619,7 +661,6 @@
             { label: 'Kitchen & Bath', bg: '#4c2c92', icon: '🚿', caption: 'Private WC + tiled kitchen slab' },
             { label: 'Compound & Street', bg: '#505a5f', icon: '🏠', caption: 'Fenced gate • 5 mins to Gate 2' },
           ],
-          tags: ['Neat', 'Night Owl', 'Non-Smoker'],
           unlocked: false,
           phone: '0809-221-4401',
           waPhone: '2348092214401',
@@ -630,16 +671,14 @@
           name: 'Aisha Bello',
           initials: 'AB',
           avatarBg: '#00703c',
-          gender: 'female',
           level: '300L Architecture',
           verified: true,
           postedAgo: '1 day ago',
           taken: false,
           budget: '₦105,000 / year split',
           lodge: 'Spacious Self-Con • GRA Road',
-          power: 'Solar Inverter + NEPA',
-          water: 'Running Tap',
-          distance: '7 mins to Main Gate',
+          requiredTags: ['#FemaleOnly', '#Solar247', '#RunningWater', '#NearGate'],
+          optionalTags: ['#Quiet', '#Neat', '#Studious'],
           description: 'Clean female-only lodge with constant solar power for night reading and studio work. Very calm compound near keke stop.',
           photos: [
             { label: 'Room Owner (Aisha)', bg: '#00703c', icon: '👤', caption: '300L Architecture • Verified' },
@@ -647,7 +686,6 @@
             { label: 'Kitchenette', bg: '#b58840', icon: '🍳', caption: 'Clean gas corner + shelves' },
             { label: 'Lodge Exterior', bg: '#505a5f', icon: '🏘️', caption: 'Gated female lodge • GRA Road' },
           ],
-          tags: ['Quiet', 'Neat', 'Studious'],
           unlocked: false,
           phone: '0807-412-8891',
           waPhone: '2348074128891',
@@ -658,16 +696,14 @@
           name: 'Daniel Osei',
           initials: 'DO',
           avatarBg: '#4c2c92',
-          gender: 'male',
           level: '200L Computer Sci',
           verified: true,
           postedAgo: '4 days ago',
           taken: false,
           budget: '₦95,000 / year split',
           lodge: 'Room & Parlour • New Layout',
-          power: 'Solar Light + NEPA',
-          water: 'Borehole',
-          distance: '10 mins to Back Gate',
+          requiredTags: ['#MaleOnly', '#Solar247', '#Borehole', '#10MinKeke'],
+          optionalTags: ['#Quiet', '#EarlyRiser', '#Cooks'],
           description: 'Shared parlour with two study tables, steady solar light for laptops, and a big kitchen. Looking for someone tidy and respectful.',
           photos: [
             { label: 'Room Owner (Daniel)', bg: '#4c2c92', icon: '👤', caption: '200L Comp Sci • Verified' },
@@ -675,7 +711,6 @@
             { label: 'Bathroom', bg: '#1d70b8', icon: '🚿', caption: 'Clean shared bath + borehole' },
             { label: 'Surrounding Area', bg: '#505a5f', icon: '🌳', caption: 'Quiet street • 10m to Back Gate' },
           ],
-          tags: ['Quiet', 'Early Riser', 'Cooks'],
           unlocked: false,
           phone: '0814-882-1920',
           waPhone: '2348148821920',
@@ -786,21 +821,40 @@
       return `<svg class="w-4 h-4 inline-block shrink-0" style="color: var(--accent-blue);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L7 17l-5-5"/><path d="M22 10l-7.5 7.5L13 16"/></svg>`;
     }
 
+    // X / Twitter-style scalloped blue verification tick
+    function blueTick() {
+      return `<svg class="w-4 h-4 inline-block align-text-bottom shrink-0" viewBox="0 0 22 22" fill="none" aria-label="Verified Student" role="img"><title>Verified Student</title><path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816z" fill="#1d9bf0"/><path d="M9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246-5.683 6.206z" fill="#ffffff"/></svg>`;
+    }
+
+    function renderChatAvatar(chat, sizeCls = 'w-12 h-12') {
+      if (chat.avatarIcon) {
+        return `<img src="${chat.avatarIcon}" alt="${escapeHtml(chat.name)}" class="${sizeCls} border-2 border-strong object-cover shrink-0" />`;
+      }
+      return `<div class="${sizeCls} rounded-full flex items-center justify-center text-white font-extrabold text-sm shrink-0" style="background-color: ${chat.avatarBg};">${chat.avatar}</div>`;
+    }
+
     function getUnpaidRequests(chat) {
       return chat.messages.filter((m) => m.kind === 'request' && !m.isMine && !m.paidByMe);
     }
 
-    function getTotalUnpaidCount() {
-      return state.chats.reduce((acc, c) => acc + getUnpaidRequests(c).length, 0);
+    function getPendingOffers(chat) {
+      return chat.messages.filter((m) => m.kind === 'errand_offer' && m.offerStatus === 'pending');
     }
 
-    function renderMiniAppHero(backFn, backLabel, title, summary, howItWorksSteps) {
+    function getTotalUnpaidCount() {
+      return state.chats.reduce((acc, c) => acc + getUnpaidRequests(c).length + getPendingOffers(c).length, 0);
+    }
+
+    function renderMiniAppHero(backFn, backLabel, title, summary, howItWorksSteps, iconPath = '') {
       return `
         <div class="border-b-2 border-strong surface-bg px-4 py-5 space-y-3">
           <button onclick="${backFn}" class="text-sm font-bold text-main underline underline-offset-4">
             ← Back to ${escapeHtml(backLabel)}
           </button>
-          <h1 class="text-3xl font-extrabold tracking-tight text-main leading-tight">${escapeHtml(title)}</h1>
+          <div class="flex items-center gap-3.5">
+            ${iconPath ? `<img src="${iconPath}" alt="" aria-hidden="true" class="w-12 h-12 border-2 border-strong object-cover shrink-0" />` : ''}
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-main leading-tight">${escapeHtml(title)}</h1>
+          </div>
           <p class="text-base text-main leading-relaxed">${escapeHtml(summary)}</p>
           <details class="gov-details pt-1">
             <summary class="text-sm">How this works</summary>
@@ -971,8 +1025,9 @@
 
       container.innerHTML = filtered.map((chat) => {
         const lastMsg = chat.messages[chat.messages.length - 1];
-        const unpaidList = getUnpaidRequests(chat);
-        const unpaidCount = unpaidList.length;
+        const unpaidCount = getUnpaidRequests(chat).length;
+        const offerCount = getPendingOffers(chat).length;
+        const hasAction = unpaidCount > 0 || offerCount > 0;
         const lastTotal = lastMsg ? (lastMsg.amount + (lastMsg.fee || 0)) : 0;
         const previewText = lastMsg
           ? `${lastMsg.senderName.split(' ')[0]}: ${lastMsg.itemTitle} (${formatNaira(lastTotal)})`
@@ -980,16 +1035,17 @@
         const timeLabel = lastMsg
           ? (lastMsg.dateGroup === 'Today' ? lastMsg.time : lastMsg.dateGroup)
           : '';
+        const badgeText = offerCount > 0
+          ? `${offerCount} offer`
+          : (unpaidCount > 0 ? `${unpaidCount} unpaid` : '');
 
         return `
           <button onclick="openChat('${chat.id}')" class="w-full text-left px-4 py-3.5 hover-surface flex items-center gap-3.5 transition-colors border-b border-divider">
-            <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-extrabold text-sm shrink-0" style="background-color: ${chat.avatarBg};">
-              ${chat.avatar}
-            </div>
+            ${renderChatAvatar(chat, 'w-12 h-12')}
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <h2 class="text-base font-bold text-main truncate">${escapeHtml(chat.name)}</h2>
-                <span class="text-xs font-semibold shrink-0" style="color: ${unpaidCount > 0 ? 'var(--accent-green)' : 'var(--text-secondary)'};">
+                <span class="text-xs font-semibold shrink-0" style="color: ${hasAction ? 'var(--accent-green)' : 'var(--text-secondary)'};">
                   ${escapeHtml(timeLabel)}
                 </span>
               </div>
@@ -998,8 +1054,8 @@
                   ${lastMsg && lastMsg.kind === 'receipt' ? doubleTicks() : ''}
                   <span class="truncate">${escapeHtml(previewText)}</span>
                 </p>
-                ${unpaidCount > 0
-                  ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-white text-[11px] font-extrabold" style="background-color: var(--accent-green);">${unpaidCount} unpaid</span>`
+                ${badgeText
+                  ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-white text-[11px] font-extrabold" style="background-color: var(--accent-green);">${badgeText}</span>`
                   : ''
                 }
               </div>
@@ -1061,18 +1117,50 @@
         const secondaryLabel = isPerson ? msg.itemTitle : `${msg.senderName} (${msg.senderMatric})`;
         const fee = msg.fee || 0;
         const total = msg.amount + fee;
-        const feeText = fee > 0 ? `+ ${formatNaira(fee)} ${msg.feeLabel || 'fee'}` : 'No extra fee';
+        const feeText = msg.kind === 'errand_offer'
+          ? 'Runner tip'
+          : (fee > 0 ? `+ ${formatNaira(fee)} ${msg.feeLabel || 'fee'}` : 'No extra fee');
 
-        // Consistent price header:
-        // - Request shows item price + transparent "+ ₦100 fee" caption
-        // - Receipt shows exact total paid + breakdown caption
         const amountTop = msg.kind === 'receipt' ? formatNaira(total) : formatNaira(msg.amount);
         const amountSub = msg.kind === 'receipt'
-          ? (fee > 0 ? `${formatNaira(msg.amount)} + ${formatNaira(fee)} ${msg.feeLabel || 'fee'}` : 'Cash • ₦0 fee')
+          ? (fee > 0 ? `${formatNaira(msg.amount)} + ${formatNaira(fee)} ${msg.feeLabel || 'fee'}` : 'Cash / ₦0 fee')
           : feeText;
 
+        let extraRunnerMeta = '';
         let actionHtml = '';
-        if (msg.kind === 'request') {
+
+        if (msg.kind === 'errand_offer') {
+          extraRunnerMeta = `
+            <div class="mt-2 p-2 surface-bg border border-subtle text-[11px] space-y-0.5">
+              <p class="font-bold text-main">Matric: <span class="font-mono">${escapeHtml(msg.senderMatric)}</span> • ${escapeHtml(msg.runnerLevel || 'Student')}</p>
+              <p class="font-bold text-main">Phone: <span class="font-mono">${escapeHtml(msg.runnerPhone || '0809-441-2209')}</span></p>
+            </div>
+          `;
+          if (msg.offerStatus === 'pending') {
+            actionHtml = `
+              <div class="flex items-center gap-2 flex-wrap w-full">
+                <button onclick="approveErrandOffer('${chat.id}', '${msg.id}')" class="gov-btn flex-1 py-2 px-3 text-xs text-center">Approve &amp; WhatsApp</button>
+                <button onclick="declineErrandOffer('${chat.id}', '${msg.id}')" class="gov-btn-danger py-2 px-3 text-xs">Decline</button>
+              </div>
+            `;
+          } else if (msg.offerStatus === 'approved') {
+            const waText = `Hi ${msg.senderName.split(' ')[0]}, I approved your CampusOS errand offer (${msg.itemTitle}).`;
+            actionHtml = `
+              <div class="space-y-1.5 w-full">
+                <p class="text-xs font-extrabold text-green">Approved ✓ — Runner confirmed</p>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <a href="${waLink(msg.runnerWa || msg.runnerPhone, waText)}" target="_blank" rel="noopener" class="gov-btn px-3 py-1.5 text-xs inline-block">Open WhatsApp</a>
+                  ${msg.tipPaid
+                    ? `<span class="text-xs font-bold text-muted">Tip paid ✓</span>`
+                    : `<button onclick="payErrandTipCheckout('${chat.id}', '${msg.id}')" class="gov-btn-secondary px-3 py-1.5 text-xs">Pay ${formatNaira(msg.amount)} tip</button>`
+                  }
+                </div>
+              </div>
+            `;
+          } else {
+            actionHtml = `<span class="text-xs font-bold text-muted">Declined — errand re-opened on board</span>`;
+          }
+        } else if (msg.kind === 'request') {
           if (msg.isMine) {
             const shareLink = `https://campusos.ng/pay/${msg.id.slice(-6)}`;
             const shareText = `Pay for ${msg.itemTitle} (${formatNaira(total)} incl. fee): ${shareLink}`;
@@ -1103,13 +1191,18 @@
           `;
         }
 
+        const showTick = isPerson && (msg.verified || msg.senderMatric === 'Course Rep' || msg.senderMatric === 'Verified Peer Tutor');
+
         return `
           ${divider}
           <div class="flex ${isOut ? 'justify-end' : 'justify-start'}">
             <div class="max-w-[90%] w-full sm:w-auto rounded-xl px-3.5 py-3 shadow-sm ${isOut ? 'wa-bubble-out' : 'wa-bubble-in'}">
               <!-- Top Line: Primary Label + Consistent Amount -->
               <div class="flex items-start justify-between gap-3 mb-1">
-                <span class="text-sm font-extrabold text-main leading-snug">${escapeHtml(primaryLabel)}</span>
+                <span class="text-sm font-extrabold text-main leading-snug inline-flex items-center gap-1 flex-wrap">
+                  <span>${escapeHtml(primaryLabel)}</span>
+                  ${showTick ? blueTick() : ''}
+                </span>
                 <div class="text-right shrink-0">
                   <span class="text-base font-extrabold text-green block leading-none">${amountTop}</span>
                   <span class="text-[10px] font-semibold text-muted block mt-0.5">${escapeHtml(amountSub)}</span>
@@ -1119,6 +1212,7 @@
               <!-- Secondary Line -->
               <p class="text-xs font-bold text-main">${escapeHtml(secondaryLabel)}</p>
               <p class="text-xs text-muted mt-0.5 leading-snug">${escapeHtml(msg.note)}</p>
+              ${extraRunnerMeta}
 
               <!-- Action Button + Time -->
               <div class="mt-2.5 flex items-center justify-between gap-2 flex-wrap">
@@ -1152,6 +1246,8 @@
       let bottomAction = '';
       if (chat.isPrintShop) {
         bottomAction = `<button onclick="openPrintFromBedModal()" class="gov-btn w-full py-3 text-sm">Send new PDF to print</button>`;
+      } else if (chat.isErrandChat) {
+        bottomAction = `<button onclick="state.activeTab='hustle';state.activeChatId=null;state.activeHustleApp='errands';renderApp();resetScroll();" class="gov-btn-secondary w-full py-3 text-sm">Open Hostel Micro-Errands board</button>`;
       } else if (firstUnpaid) {
         const dueTotal = firstUnpaid.amount + (firstUnpaid.fee || 0);
         bottomAction = `<button onclick="openChatRequestCheckout('${chat.id}', '${firstUnpaid.id}')" class="gov-btn w-full py-3 text-sm">Pay ${escapeHtml(firstUnpaid.itemTitle)} (${formatNaira(dueTotal)})</button>`;
@@ -1166,9 +1262,7 @@
           <!-- WhatsApp-Style Chat Header -->
           <div class="px-3 py-3 flex items-center gap-3 shrink-0" style="background-color: var(--bg-header); color: var(--text-header);">
             <button onclick="closeChat()" class="px-2 py-1 text-lg font-bold hover:text-[#ffdd00]" aria-label="Back to chats">←</button>
-            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold text-xs shrink-0" style="background-color: ${chat.avatarBg};">
-              ${chat.avatar}
-            </div>
+            ${renderChatAvatar(chat, 'w-10 h-10')}
             <div class="min-w-0 flex-1">
               <h2 class="text-sm font-extrabold truncate">${escapeHtml(chat.name)}</h2>
               <p class="text-[11px] truncate" style="color: var(--text-header-muted);">${escapeHtml(chat.subtitle)}</p>
@@ -1194,6 +1288,66 @@
       `;
     }
 
+    function approveErrandOffer(chatId, msgId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      const msg = chat?.messages.find((m) => m.id === msgId);
+      if (!msg) return;
+      msg.offerStatus = 'approved';
+      const linked = state.errands.find((e) => e.id === msg.errandId);
+      if (linked) { linked.approvedRunner = msg.senderName; linked.claimed = true; }
+      renderApp();
+      showToast(`Approved ${msg.senderName}! Tap Open WhatsApp to coordinate.`);
+    }
+
+    function declineErrandOffer(chatId, msgId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      const msg = chat?.messages.find((m) => m.id === msgId);
+      if (!msg) return;
+      msg.offerStatus = 'declined';
+      const linked = state.errands.find((e) => e.id === msg.errandId);
+      if (linked) { linked.claimed = false; linked.approvedRunner = null; }
+      renderApp();
+      showToast('Runner declined. Errand is back open on the board.');
+    }
+
+    function payErrandTipCheckout(chatId, msgId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      const msg = chat?.messages.find((m) => m.id === msgId);
+      if (!msg || msg.tipPaid) return;
+      openUnifiedCheckout({
+        title: `Errand Tip for ${msg.senderName}`,
+        subtitle: msg.itemTitle,
+        amount: msg.amount,
+        fee: 0,
+        feeLabel: 'fee',
+        onSuccess: (nowStr) => {
+          msg.tipPaid = true;
+          const receiptId = 'm-err-tip-' + Date.now();
+          chat.messages.push({
+            id: receiptId,
+            kind: 'receipt',
+            direction: 'out',
+            senderName: state.studentProfile.name,
+            senderMatric: state.studentProfile.matric,
+            itemTitle: `Errand Tip → ${msg.senderName}`,
+            note: 'Paid via Paystack on delivery',
+            amount: msg.amount,
+            fee: 0,
+            feeLabel: 'fee',
+            dateGroup: 'Today',
+            time: nowStr,
+            method: 'Paystack',
+            ref: 'COS-ERR-' + Math.floor(1000 + Math.random() * 9000),
+            reaction: '🙏',
+          });
+          chat.lastActivityTs = Date.now();
+          renderApp();
+          openReceiptModal(chatId, receiptId);
+          showToast(`Paid ${formatNaira(msg.amount)} tip to ${msg.senderName}.`);
+        },
+      });
+    }
+
     function reactToChatMessage(chatId, msgId, emoji) {
       const chat = state.chats.find((c) => c.id === chatId);
       const msg = chat?.messages.find((m) => m.id === msgId);
@@ -1213,10 +1367,10 @@
 
       const doneClearance = state.siwes.clearance.filter((c) => c.done).length;
       const apps = [
-        { id: 'pq', title: 'Past Questions & CBT Practice', desc: 'Practice timed past questions with instant explanations and WhatsApp scorecards.', meta: `${state.courses.filter(c => c.unlocked).length} of ${state.courses.length} courses unlocked` },
-        { id: 'tutors', title: 'Peer Tutoring Group Classes', desc: 'Join affordable 2-hour crash courses taught by top students in your department.', meta: `${state.tutors.length} upcoming classes` },
-        { id: 'siwes', title: 'SIWES Logbook & Clearance', desc: 'Turn short notes into formal daily logbook entries and track clearance offices.', meta: `${doneClearance} of ${state.siwes.clearance.length} offices cleared` },
-        { id: 'fyp', title: 'Final Year Project (FYP) Formatter', desc: 'Format your Word document to university rules and generate 10 defense slides.', meta: 'IEEE, APA & Harvard templates' },
+        { id: 'pq', icon: 'assets/icons/pq.png', title: 'Past Questions & CBT Practice', desc: 'Practice timed past questions with instant explanations and WhatsApp scorecards.', meta: `${state.courses.filter(c => c.unlocked).length} of ${state.courses.length} courses unlocked` },
+        { id: 'tutors', icon: 'assets/icons/tutors.png', title: 'Peer Tutoring Group Classes', desc: 'Join affordable 2-hour crash courses taught by top students in your department.', meta: `${state.tutors.length} upcoming classes` },
+        { id: 'siwes', icon: 'assets/icons/siwes.png', title: 'SIWES Logbook & Clearance', desc: 'Turn short notes into formal daily logbook entries and track clearance offices.', meta: `${doneClearance} of ${state.siwes.clearance.length} offices cleared` },
+        { id: 'fyp', icon: 'assets/icons/fyp.png', title: 'Final Year Project (FYP) Formatter', desc: 'Format your Word document to university rules and generate 10 defense slides.', meta: 'IEEE, APA & Harvard templates' },
       ];
 
       return `
@@ -1228,13 +1382,14 @@
 
           <div class="divide-y-2 border-divider px-4">
             ${apps.map((app) => `
-              <button onclick="openAcademicApp('${app.id}')" class="w-full text-left py-5 flex items-start justify-between gap-4 group border-b border-divider">
-                <div class="space-y-1">
-                  <h2 class="text-lg font-extrabold link-blue group-hover:underline underline-offset-4">${escapeHtml(app.title)}</h2>
-                  <p class="text-sm text-main leading-relaxed">${escapeHtml(app.desc)}</p>
-                  <p class="text-xs font-bold text-muted pt-1">${escapeHtml(app.meta)}</p>
+              <button onclick="openAcademicApp('${app.id}')" class="w-full text-left py-4 flex items-start gap-3.5 group border-b border-divider">
+                <img src="${app.icon}" alt="" aria-hidden="true" class="w-14 h-14 border-2 border-strong object-cover shrink-0 mt-0.5" />
+                <div class="flex-1 min-w-0 space-y-1">
+                  <h2 class="text-base font-extrabold link-blue group-hover:underline underline-offset-4 leading-snug">${escapeHtml(app.title)}</h2>
+                  <p class="text-sm text-main leading-snug">${escapeHtml(app.desc)}</p>
+                  <p class="text-xs font-bold text-muted pt-0.5">${escapeHtml(app.meta)}</p>
                 </div>
-                <span class="text-xl font-bold text-main pt-1">→</span>
+                <span class="text-lg font-bold text-main pt-1 shrink-0">→</span>
               </button>
             `).join('')}
           </div>
@@ -1254,7 +1409,8 @@
               'Pick an unlocked course to start practicing immediately.',
               'To unlock a new course (₦500), search for your Course Rep by name or nickname so 20% supports them.',
               'Complete the 15-second Paystack checkout to unlock, then save your WhatsApp Status Scorecard PNG at the end.'
-            ]
+            ],
+            'assets/icons/pq.png'
           )}
           <div class="p-4 space-y-4">
             <div class="flex items-center justify-between text-xs surface-bg border border-subtle px-3 py-2">
@@ -1319,7 +1475,8 @@
               'Browse upcoming 2-hour crash courses for tough courses.',
               'Tap "Book seat" to complete the 15-second Paystack checkout.',
               'Your receipt automatically appears in the tutor’s chat and marks any pending class request as paid.'
-            ]
+            ],
+            'assets/icons/tutors.png'
           )}
           <div class="p-4 space-y-4">
             ${state.tutors.map((t) => `
@@ -1328,7 +1485,7 @@
                   <div>
                     <span class="text-xs font-extrabold uppercase px-2 py-0.5 bg-[#1d70b8] text-white">${escapeHtml(t.course)}</span>
                     <h2 class="text-lg font-extrabold text-main mt-1.5">${escapeHtml(t.title)}</h2>
-                    <p class="text-sm text-main mt-0.5">Tutor: <strong>${escapeHtml(t.tutor)}</strong></p>
+                    <p class="text-sm text-main mt-0.5 inline-flex items-center gap-1 flex-wrap">Tutor: <strong>${escapeHtml(t.tutor)}</strong> ${blueTick()}</p>
                     <p class="text-xs text-muted mt-1">${escapeHtml(t.time)} • ${t.seatsLeft} of ${t.maxSeats} seats left</p>
                   </div>
                   <div class="text-right shrink-0">
@@ -1410,7 +1567,8 @@
               'Type 2 or 3 short bullet points of what you did at work today.',
               'Tap "Format official entry" to turn it into formal industrial training language you can copy into your book.',
               'Use the checklist below to tick off each university clearance office as you get signed.'
-            ]
+            ],
+            'assets/icons/siwes.png'
           )}
           <div class="p-4 space-y-6">
             <div class="border-2 border-strong p-4 card-bg space-y-3">
@@ -1483,7 +1641,8 @@
               'Select your faculty formatting standard (IEEE, APA 7th, or Harvard).',
               'Attach your .docx project draft (or test with the preloaded sample).',
               'Complete the ₦2,500 Paystack checkout to unlock your formatted .docx and 10-slide .pptx defense presentation.'
-            ]
+            ],
+            'assets/icons/fyp.png'
           )}
           <div class="p-4 space-y-4">
             <div class="border-2 border-strong p-4 card-bg space-y-4">
@@ -1577,9 +1736,9 @@
       if (state.activeHustleApp === 'roommates') return renderRoommatesApp();
 
       const apps = [
-        { id: 'errands', title: 'Hostel Micro-Errands', desc: 'Pay a fellow student ₦300–₦500 to run quick food, laundry, or gate errands—or claim runs to make cash.', meta: `${state.errands.filter(e => !e.claimed).length} open errands now` },
-        { id: 'declutter', title: 'Move-Out Declutter Market', desc: 'Buy or sell mattresses, gas cylinders, fans, and textbooks directly with students on campus.', meta: `${state.declutter.length} items listed` },
-        { id: 'roommates', title: 'Roommate & Lodge Matcher', desc: 'Find verified students looking to split off-campus rent based on budget and lifestyle.', meta: `${state.roommates.length} students looking` },
+        { id: 'errands', icon: 'assets/icons/errands.png', title: 'Hostel Micro-Errands', desc: 'Pay a fellow student ₦300–₦500 to run quick food, laundry, or gate errands—or claim runs to make cash.', meta: `${state.errands.filter(e => !e.claimed).length} open errands now` },
+        { id: 'declutter', icon: 'assets/icons/declutter.png', title: 'Move-Out Declutter Market', desc: 'Buy or sell mattresses, gas cylinders, fans, and textbooks directly with students on campus.', meta: `${state.declutter.length} items listed` },
+        { id: 'roommates', icon: 'assets/icons/roommates.png', title: 'Roommate & Lodge Matcher', desc: 'Find verified students looking to split off-campus rent based on budget and #hashtags.', meta: `${state.roommates.length} students looking` },
       ];
 
       return `
@@ -1591,13 +1750,14 @@
 
           <div class="divide-y-2 border-divider px-4">
             ${apps.map((app) => `
-              <button onclick="openHustleApp('${app.id}')" class="w-full text-left py-5 flex items-start justify-between gap-4 group border-b border-divider">
-                <div class="space-y-1">
-                  <h2 class="text-lg font-extrabold link-blue group-hover:underline underline-offset-4">${escapeHtml(app.title)}</h2>
-                  <p class="text-sm text-main leading-relaxed">${escapeHtml(app.desc)}</p>
-                  <p class="text-xs font-bold text-muted pt-1">${escapeHtml(app.meta)}</p>
+              <button onclick="openHustleApp('${app.id}')" class="w-full text-left py-4 flex items-start gap-3.5 group border-b border-divider">
+                <img src="${app.icon}" alt="" aria-hidden="true" class="w-14 h-14 border-2 border-strong object-cover shrink-0 mt-0.5" />
+                <div class="flex-1 min-w-0 space-y-1">
+                  <h2 class="text-base font-extrabold link-blue group-hover:underline underline-offset-4 leading-snug">${escapeHtml(app.title)}</h2>
+                  <p class="text-sm text-main leading-snug">${escapeHtml(app.desc)}</p>
+                  <p class="text-xs font-bold text-muted pt-0.5">${escapeHtml(app.meta)}</p>
                 </div>
-                <span class="text-xl font-bold text-main pt-1">→</span>
+                <span class="text-lg font-bold text-main pt-1 shrink-0">→</span>
               </button>
             `).join('')}
           </div>
@@ -1606,6 +1766,9 @@
     }
 
     function renderErrandsApp() {
+      const errandChat = state.chats.find((c) => c.id === 'chat-errands');
+      const pendingOffers = errandChat ? getPendingOffers(errandChat).length : 0;
+
       return `
         <div class="animate-in">
           ${renderMiniAppHero(
@@ -1615,19 +1778,30 @@
             'Post a quick campus errand with a tip, or claim an open errand to earn cash immediately.',
             [
               'Tap "Post a new errand" if you need someone to buy food, water, or pick up laundry.',
-              'Check whether the buyer sends item money on WhatsApp first or pays on delivery.',
-              'Once claimed, tap the WhatsApp button to message the student directly.'
-            ]
+              'When a verified student accepts your errand, their Name, Matric No., and Phone arrive in Chats & Pay → Hostel Errands for you to Approve or Decline.',
+              'Once approved, coordinate directly on WhatsApp.'
+            ],
+            'assets/icons/errands.png'
           )}
           <div class="p-4 space-y-4">
+            ${pendingOffers > 0 ? `
+              <button onclick="openChat('chat-errands')" class="w-full text-left surface-bg border-2 border-strong p-3 flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-green">● ${pendingOffers} runner offer waiting in Chats &amp; Pay</span>
+                <span class="text-xs font-extrabold link-blue underline shrink-0">Review →</span>
+              </button>
+            ` : ''}
+
             <button onclick="openPostErrandModal()" class="gov-btn w-full py-3 text-sm">+ Post a new errand</button>
             ${state.errands.map((e) => {
               let ctaHtml = '';
               if (e.isMine) {
                 ctaHtml = `
-                  <div class="flex items-center justify-between gap-2 pt-1">
-                    <span class="text-xs font-bold text-muted">Posted by you • Waiting for a runner</span>
-                    <button onclick="cancelMyErrand('${e.id}')" class="gov-btn-danger px-3 py-1.5 text-xs">Cancel</button>
+                  <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+                    <span class="text-xs font-bold text-muted">${e.approvedRunner ? `Approved: ${escapeHtml(e.approvedRunner)}` : 'Posted by you • Waiting for runner'}</span>
+                    <div class="flex gap-2">
+                      ${!e.approvedRunner ? `<button onclick="simulateRunnerOffer('${e.id}')" class="gov-btn-secondary px-2.5 py-1.5 text-xs">Simulate runner offer</button>` : ''}
+                      <button onclick="cancelMyErrand('${e.id}')" class="gov-btn-danger px-2.5 py-1.5 text-xs">Cancel</button>
+                    </div>
                   </div>
                 `;
               } else if (e.claimed) {
@@ -1639,14 +1813,14 @@
                   </div>
                 `;
               } else {
-                ctaHtml = `<button onclick="claimErrand('${e.id}')" class="gov-btn w-full py-2.5 text-xs">Claim errand &amp; message on WhatsApp</button>`;
+                ctaHtml = `<button onclick="claimErrand('${e.id}')" class="gov-btn w-full py-2.5 text-xs">Offer to run this errand</button>`;
               }
 
               return `
                 <div class="border-2 border-strong p-4 card-bg space-y-2.5">
                   <div class="flex items-start justify-between gap-2">
                     <div>
-                      <p class="text-xs font-bold text-muted">${escapeHtml(e.poster)} • ${escapeHtml(e.time)}</p>
+                      <p class="text-xs font-bold text-muted inline-flex items-center gap-1">${escapeHtml(e.poster)} ${blueTick()} • ${escapeHtml(e.time)}</p>
                       <h2 class="text-base font-extrabold text-main mt-0.5">${escapeHtml(e.title)}</h2>
                       <p class="text-xs text-main mt-1">Route: <strong>${escapeHtml(e.route)}</strong></p>
                       <p class="inline-block mt-1.5 text-[11px] font-bold px-2 py-0.5 surface-bg border border-subtle text-main">${escapeHtml(e.payMode || 'Pay runner on delivery')}</p>
@@ -1662,12 +1836,44 @@
       `;
     }
 
+    function simulateRunnerOffer(errandId) {
+      const e = state.errands.find((x) => x.id === errandId);
+      const errandChat = state.chats.find((c) => c.id === 'chat-errands');
+      if (!e || !errandChat) return;
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      errandChat.messages.push({
+        id: 'm-err-offer-' + Date.now(),
+        kind: 'errand_offer',
+        errandId: e.id,
+        offerStatus: 'pending',
+        tipPaid: false,
+        direction: 'in',
+        senderName: 'Bola Adeyinka',
+        senderMatric: 'AFIT/2023/0388',
+        runnerLevel: '300L Electrical',
+        runnerPhone: '0812-667-9041',
+        runnerWa: '2348126679041',
+        verified: true,
+        itemTitle: `Errand Offer: ${e.title}`,
+        note: `Route: ${e.route} • Expires in 10 mins if not approved.`,
+        amount: e.tip,
+        fee: 0,
+        feeLabel: 'tip',
+        dateGroup: 'Today',
+        time: nowStr,
+        reaction: null,
+      });
+      errandChat.lastActivityTs = Date.now();
+      renderApp();
+      showToast('Bola Adeyinka offered to run your errand! Review in Hostel Errands.', 'Review', () => openChat('chat-errands'));
+    }
+
     function claimErrand(id) {
       const e = state.errands.find((x) => x.id === id);
       if (!e || e.claimed || e.isMine) return;
       e.claimed = true;
       renderApp();
-      showToast(`Errand claimed! Tap "Open WhatsApp chat" to coordinate with ${e.poster}.`);
+      showToast(`Offer sent to ${e.poster}! Tap "Open WhatsApp chat" once approved.`);
     }
 
     function unclaimErrand(id) {
@@ -1695,7 +1901,8 @@
             [
               'Browse verified items currently around your campus, or list your own item to sell.',
               'Tap "Message seller on WhatsApp" to inspect the item in person before paying.'
-            ]
+            ],
+            'assets/icons/declutter.png'
           )}
           <div class="p-4 space-y-4">
             <div class="surface-bg border-l-4 p-3 text-xs font-bold text-main" style="border-left-color: var(--accent-green);">
@@ -1710,7 +1917,9 @@
                     <h2 class="text-base font-extrabold text-main">${escapeHtml(d.title)}</h2>
                     <span class="text-base font-extrabold text-green shrink-0">${d.sold ? 'SOLD' : formatNaira(d.price)}</span>
                   </div>
-                  <p class="text-xs text-muted">Seller: ${escapeHtml(d.seller)} • ${escapeHtml(d.loc)} • ${escapeHtml(d.postedAgo || 'Today')}</p>
+                  <p class="text-xs text-muted inline-flex items-center gap-1 flex-wrap">
+                    <span>Seller: ${escapeHtml(d.seller)}</span> ${blueTick()} <span>• ${escapeHtml(d.loc)} • ${escapeHtml(d.postedAgo || 'Today')}</span>
+                  </p>
                   ${d.isMine
                     ? `<div class="flex items-center justify-between gap-2 pt-1">
                          <span class="text-xs font-bold text-muted">${d.sold ? 'Marked as sold' : 'Listed by you'}</span>
@@ -1744,27 +1953,26 @@
       showToast('Listing removed.');
     }
 
-    function renderAgreementTemplatesBox(contextOwner = '') {
-      const ownerArg = escapeHtml(contextOwner);
+    function renderAgreementTemplatesBox(roommateId) {
       return `
         <div class="space-y-2 text-xs text-main">
-          <p class="leading-relaxed">The safest way to split rent is to print and sign one of our 3 reference-numbered CampusOS agreements in person (with 1 witness) before transferring rent:</p>
+          <p class="leading-relaxed">Download &amp; print one of our 3 reference-numbered CampusOS agreements (auto-filled with this listing’s details) and sign in person with 1 witness before paying rent:</p>
           <div class="grid grid-cols-1 gap-2 pt-1">
-            <button onclick="downloadRoommateContractPNG('TRIAL', '${ownerArg}')" class="gov-btn-secondary w-full text-left px-3 py-2 flex items-center justify-between gap-2">
+            <button onclick="downloadRoommateContractPNG('TRIAL', '${roommateId}')" class="gov-btn-secondary w-full text-left px-3 py-2 flex items-center justify-between gap-2">
               <div>
-                <span class="font-extrabold block">1. Refundable Trial Period (7–14 days)</span>
-                <span class="text-[11px] text-muted font-medium">Ref: COS-RM-TRIAL-XXXX • Prorated refund if either backs out</span>
+                <span class="font-extrabold block">1. Refundable Trial Period</span>
+                <span class="text-[11px] text-muted font-medium">Ref: COS-RM-TRIAL-XXXX • Fill-in trial days &amp; prorated refund</span>
               </div>
               <span class="font-extrabold link-blue shrink-0">Download</span>
             </button>
-            <button onclick="downloadRoommateContractPNG('NOTICE', '${ownerArg}')" class="gov-btn-secondary w-full text-left px-3 py-2 flex items-center justify-between gap-2">
+            <button onclick="downloadRoommateContractPNG('NOTICE', '${roommateId}')" class="gov-btn-secondary w-full text-left px-3 py-2 flex items-center justify-between gap-2">
               <div>
                 <span class="font-extrabold block">2. Quick-Notice Refundable</span>
-                <span class="text-[11px] text-muted font-medium">Ref: COS-RM-NOTICE-XXXX • Agreed notice period to leave &amp; refund balance</span>
+                <span class="text-[11px] text-muted font-medium">Ref: COS-RM-NOTICE-XXXX • Fill-in notice days &amp; balance refund</span>
               </div>
               <span class="font-extrabold link-blue shrink-0">Download</span>
             </button>
-            <button onclick="downloadRoommateContractPNG('FIXED', '${ownerArg}')" class="gov-btn-secondary w-full text-left px-3 py-2 flex items-center justify-between gap-2">
+            <button onclick="downloadRoommateContractPNG('FIXED', '${roommateId}')" class="gov-btn-secondary w-full text-left px-3 py-2 flex items-center justify-between gap-2">
               <div>
                 <span class="font-extrabold block">3. Non-Refundable Fixed Split</span>
                 <span class="text-[11px] text-muted font-medium">Ref: COS-RM-FIXED-XXXX • Full session/year rent commitment</span>
@@ -1776,11 +1984,20 @@
       `;
     }
 
+    function toggleRoommateHashtagFilter(tag) {
+      state.roommateHashtagFilter = state.roommateHashtagFilter === tag ? null : tag;
+      renderApp();
+    }
+
     function renderRoommatesApp() {
+      const activeTag = state.roommateHashtagFilter;
       const visible = state.roommates.filter((r) => {
-        if (state.roommateGenderFilter === 'all') return true;
-        return r.gender === state.roommateGenderFilter;
+        if (!activeTag) return true;
+        const allTags = [...(r.requiredTags || []), ...(r.optionalTags || [])];
+        return allTags.includes(activeTag);
       });
+
+      const quickTags = ['#MaleOnly', '#FemaleOnly', '#Solar247', '#NearGate', '#Borehole'];
 
       return `
         <div class="animate-in">
@@ -1788,64 +2005,64 @@
             "openHustleApp(null);",
             'Hustle',
             'Roommate & Lodge Matcher',
-            'Inspect real lodge photos, power/water details, and split rent safely with verified students.',
+            'Inspect real lodge photos, filter by preapproved #hashtags, and split rent safely with verified students.',
             [
-              'Filter by gender, swipe through owner & lodge photos, and check power, water, and distance to gate.',
+              'Tap any #hashtag to filter by gender, power, water, or distance to gate.',
               'Pay ₦100 via Paystack to unlock a verified student’s WhatsApp contact immediately.',
-              'Inspect in person, then download & sign one of our 3 free reference-numbered Roommate Agreements before paying rent.'
-            ]
+              'After unlocking, download one of 3 free reference-numbered Roommate Agreements auto-filled with the listing details.'
+            ],
+            'assets/icons/roommates.png'
           )}
           <div class="p-4 space-y-4">
-            <!-- Collapsible Safety & Free Printable Agreements Banner -->
-            <div class="surface-bg border-2 border-strong p-3.5">
-              <details class="gov-details">
-                <summary class="text-xs font-extrabold">Before you pay rent: Download a free Roommate Agreement (3 types)</summary>
-                <div class="mt-3 pt-3 border-t border-subtle">
-                  ${renderAgreementTemplatesBox('')}
-                </div>
-              </details>
-            </div>
-
-            <!-- Gender Filter Pills + Post Button -->
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex gap-1.5">
-                ${[
-                  ['all', 'All'],
-                  ['male', 'Male only'],
-                  ['female', 'Female only'],
-                ].map(([id, label]) => {
-                  const active = state.roommateGenderFilter === id;
+            <!-- Preapproved #Hashtag Filter Bar + Post Button -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-muted">Filter by #hashtag:</span>
+                <button onclick="openPostRoommateModal()" class="text-xs font-extrabold link-blue underline underline-offset-4">+ Post my lodge</button>
+              </div>
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="state.roommateHashtagFilter=null;renderApp();"
+                  class="px-2.5 py-1.5 text-xs font-bold border-2 shrink-0"
+                  style="background-color: ${!activeTag ? 'var(--chip-active-bg)' : 'var(--bg-surface)'}; color: ${!activeTag ? 'var(--chip-active-text)' : 'var(--text-primary)'}; border-color: ${!activeTag ? 'var(--border-strong)' : 'var(--border-subtle)'};">
+                  All
+                </button>
+                ${quickTags.map((tag) => {
+                  const active = activeTag === tag;
                   return `
-                    <button onclick="state.roommateGenderFilter='${id}';renderApp();"
-                      class="px-3 py-1.5 text-xs font-bold border-2"
+                    <button onclick="toggleRoommateHashtagFilter('${tag}')"
+                      class="px-2.5 py-1.5 text-xs font-bold border-2 shrink-0"
                       style="background-color: ${active ? 'var(--chip-active-bg)' : 'var(--bg-surface)'}; color: ${active ? 'var(--chip-active-text)' : 'var(--text-primary)'}; border-color: ${active ? 'var(--border-strong)' : 'var(--border-subtle)'};">
-                      ${label}
+                      ${tag}
                     </button>
                   `;
                 }).join('')}
               </div>
-              <button onclick="openPostRoommateModal()" class="text-xs font-extrabold link-blue underline underline-offset-4">+ Post my lodge</button>
+              ${activeTag && !quickTags.includes(activeTag) ? `
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-muted">Filtered by:</span>
+                  <button onclick="state.roommateHashtagFilter=null;renderApp();" class="px-2 py-0.5 font-extrabold border-2 border-strong" style="background-color: var(--chip-active-bg); color: var(--chip-active-text);">${escapeHtml(activeTag)} ×</button>
+                </div>
+              ` : ''}
             </div>
 
-            ${visible.length === 0 ? `<div class="p-6 text-center text-sm text-muted border-2 border-subtle">No listings for this filter yet.</div>` : ''}
+            ${visible.length === 0 ? `<div class="p-6 text-center text-sm text-muted border-2 border-subtle">No lodges match ${escapeHtml(activeTag)}.</div>` : ''}
 
             ${visible.map((r) => {
               const waText = `Hi ${r.name.split(' ')[0]}, I unlocked your Roommate Matcher profile on CampusOS (${r.lodge}). Is the space still available to inspect?`;
               const supportSwapText = `Hi CampusOS Support, I unlocked ${r.name}'s room (${r.lodge}) for ₦100 and they said it's already taken. Requesting a free swap.`;
-              const genderLabel = r.gender === 'female' ? 'Female only' : 'Male only';
 
               return `
                 <div class="border-2 border-strong p-4 card-bg space-y-3 ${r.taken ? 'opacity-65' : ''}">
-                  <!-- Owner Header: Photo Avatar + Name + Freshness -->
+                  <!-- Owner Header: Photo Avatar + Name + X Blue Tick + Freshness -->
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                       <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold text-xs shrink-0" style="background-color: ${r.avatarBg || '#1d70b8'};">
                         ${escapeHtml(r.initials || r.name.slice(0, 2).toUpperCase())}
                       </div>
                       <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
+                        <div class="flex items-center gap-1 flex-wrap">
                           <h2 class="text-base font-extrabold text-main leading-tight">${escapeHtml(r.name)}</h2>
-                          ${r.verified ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 text-white" style="background-color: var(--accent-green);">Verified</span>` : ''}
+                          ${r.verified ? blueTick() : ''}
                         </div>
                         <p class="text-xs text-muted">${escapeHtml(r.level)} • Posted ${escapeHtml(r.postedAgo || 'Today')}</p>
                       </div>
@@ -1873,21 +2090,20 @@
                     ).join('')}
                   </div>
 
-                  <!-- Lodge Title + Campus Survival Grid -->
-                  <div class="space-y-2">
+                  <!-- Lodge Title + Description -->
+                  <div class="space-y-1.5">
                     <p class="text-sm font-extrabold text-main">${escapeHtml(r.lodge)}</p>
-                    <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
-                      <span class="px-2 py-1 surface-bg border border-subtle text-main">👥 ${genderLabel}</span>
-                      <span class="px-2 py-1 surface-bg border border-subtle text-main">⚡ ${escapeHtml(r.power || 'NEPA')}</span>
-                      <span class="px-2 py-1 surface-bg border border-subtle text-main">💧 ${escapeHtml(r.water || 'Borehole')}</span>
-                      <span class="px-2 py-1 surface-bg border border-subtle text-main">🚶 ${escapeHtml(r.distance || 'Near Gate')}</span>
-                    </div>
                     ${r.description ? `<p class="text-xs text-main leading-relaxed">${escapeHtml(r.description)}</p>` : ''}
                   </div>
 
-                  <!-- Lifestyle Tags -->
+                  <!-- Preapproved #Hashtags (Required = bold bordered, Optional = muted; tap any to filter) -->
                   <div class="flex flex-wrap gap-1.5">
-                    ${r.tags.map((t) => `<span class="text-[11px] font-bold px-2 py-0.5 surface-bg border border-subtle text-muted">${escapeHtml(t)}</span>`).join('')}
+                    ${(r.requiredTags || []).map((t) => `
+                      <button onclick="toggleRoommateHashtagFilter('${t}')" class="text-[11px] font-extrabold px-2 py-0.5 border border-strong surface-bg text-main hover:underline">${escapeHtml(t)}</button>
+                    `).join('')}
+                    ${(r.optionalTags || []).map((t) => `
+                      <button onclick="toggleRoommateHashtagFilter('${t}')" class="text-[11px] font-semibold px-2 py-0.5 border border-subtle text-muted hover:underline">${escapeHtml(t)}</button>
+                    `).join('')}
                   </div>
 
                   <!-- Action Footer -->
@@ -1909,13 +2125,16 @@
                              </div>
                              <div class="surface-bg border-l-4 p-3 space-y-2" style="border-left-color: var(--accent-green);">
                                <p class="text-xs font-extrabold text-main">Next step: Inspect in person &amp; sign an agreement</p>
-                               ${renderAgreementTemplatesBox(r.name)}
+                               ${renderAgreementTemplatesBox(r.id)}
                              </div>
                              <p class="text-[11px] text-muted">
                                Room already taken? <a href="${waLink('2348035550192', supportSwapText)}" target="_blank" rel="noopener" class="link-blue underline font-bold">Message Support for a free swap</a>.
                              </p>
                            </div>`
-                        : `<button onclick="startRoommateCheckout('${r.id}')" class="gov-btn w-full py-2.5 text-xs">Unlock WhatsApp contact (₦100)</button>`
+                        : `<div class="space-y-1.5">
+                             <button onclick="startRoommateCheckout('${r.id}')" class="gov-btn w-full py-2.5 text-xs">Unlock WhatsApp contact (₦100)</button>
+                             <p class="text-[11px] text-muted text-center">Includes 3 free reference-numbered Roommate Agreements after unlock</p>
+                           </div>`
                   }
                 </div>
               `;
@@ -1948,31 +2167,34 @@
         onSuccess: () => {
           r.unlocked = true;
           renderApp();
-          showToast(`Unlocked ${r.name}'s WhatsApp! Download an agreement before paying rent.`);
+          showToast(`Unlocked ${r.name}'s WhatsApp! Download an agreement below before paying rent.`);
         },
       });
     }
 
-    function downloadRoommateContractPNG(type, ownerName = '') {
+    function downloadRoommateContractPNG(type, roommateId = '') {
+      const listing = state.roommates.find((x) => x.id === roommateId) || null;
       const meta = {
         TRIAL: {
           prefix: 'COS-RM-TRIAL',
           title: 'REFUNDABLE TRIAL PERIOD AGREEMENT',
+          durationLine: 'Agreed Trial Period: ______ days   (From ___/___/20__ to ___/___/20__)',
           clauses: [
-            '1. TRIAL PERIOD: Both parties agree to a 14-day compatibility trial starting from move-in date.',
+            '1. TRIAL PERIOD: Both parties agree to the trial period written above starting from move-in.',
             '2. REFUND RULE: If either party opts out during the trial, the Room Owner refunds the rent split',
-            '   minus a fair daily prorated deduction for days actually stayed, within 72 hours.',
-            '3. AFTER TRIAL: Once the trial ends without written opt-out, the split continues for the session.',
-            '4. UTILITIES & RULES: Light, water, and cleaning duties will be shared fairly as agreed on WhatsApp.',
+            '   minus a fair daily prorated deduction for days stayed, within 72 hours.',
+            '3. AFTER TRIAL: Once the trial ends without written opt-out, the split continues for the full term.',
+            '4. UTILITIES & RULES: Power, water, and sanitation costs are shared fairly as agreed on WhatsApp.',
           ],
         },
         NOTICE: {
           prefix: 'COS-RM-NOTICE',
           title: 'QUICK-NOTICE REFUNDABLE AGREEMENT',
+          durationLine: 'Agreed Notice Period: ______ days written notice before vacating',
           clauses: [
-            '1. NOTICE PERIOD: Either party may end this roommate split by giving 30 days written notice.',
+            '1. NOTICE PERIOD: Either party may end this roommate split by giving the written notice above.',
             '2. REFUND RULE: Upon vacating in good condition after the notice period, the remaining unused',
-            '   portion of the annual rent split is refunded on a prorated monthly basis.',
+            '   portion of the rent split is refunded on a prorated monthly basis.',
             '3. DAMAGES: Any verified damage to room fixtures may be deducted fairly with receipts shown.',
             '4. UTILITIES & RULES: NEPA, water, and sanitation costs are shared equally by both roommates.',
           ],
@@ -1980,11 +2202,12 @@
         FIXED: {
           prefix: 'COS-RM-FIXED',
           title: 'NON-REFUNDABLE FIXED-TERM SPLIT AGREEMENT',
+          durationLine: 'Fixed Commitment: Full session / ______ months (non-refundable after move-in)',
           clauses: [
-            '1. FIXED COMMITMENT: Both parties agree to share this lodge for the full academic session/year.',
+            '1. FIXED COMMITMENT: Both parties agree to share this lodge for the full duration written above.',
             '2. NO MID-SESSION REFUND: Rent split paid is non-refundable once the incoming roommate moves in,',
             '   unless both parties mutually agree to bring in a replacement student.',
-            '3. PEACEFUL STAY: Neither party may evict the other before session end without serious breach.',
+            '3. PEACEFUL STAY: Neither party may evict the other before term end without serious breach.',
             '4. UTILITIES & RULES: Power, water, and compound dues are split 50/50 unless stated otherwise.',
           ],
         },
@@ -2000,78 +2223,96 @@
       // White A4 background
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
       // GOV.UK High-Contrast Header
-      ctx.fillStyle = '#0b0c0c'; ctx.fillRect(0, 0, W, 150);
-      ctx.fillStyle = '#00703c'; ctx.fillRect(0, 150, W, 14);
+      ctx.fillStyle = '#0b0c0c'; ctx.fillRect(0, 0, W, 145);
+      ctx.fillStyle = '#00703c'; ctx.fillRect(0, 145, W, 12);
       ctx.fillStyle = '#ffffff'; ctx.font = '800 32px Inter, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('CAMPUSOS ROOMMATE AGREEMENT', 60, 68);
+      ctx.fillText('CAMPUSOS ROOMMATE AGREEMENT', 56, 64);
       ctx.fillStyle = '#ffdd00'; ctx.font = '700 22px Inter, sans-serif';
-      ctx.fillText(meta.title, 60, 112);
+      ctx.fillText(meta.title, 56, 108);
 
       // Type-Coded Reference ID Box (Anti-Tamper)
-      ctx.fillStyle = '#f3f2f1'; ctx.fillRect(60, 195, W - 120, 86);
-      ctx.strokeStyle = '#0b0c0c'; ctx.lineWidth = 3; ctx.strokeRect(60, 195, W - 120, 86);
-      ctx.fillStyle = '#505a5f'; ctx.font = '700 18px Inter, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('AGREEMENT REFERENCE ID (TYPE-CODED)', 84, 228);
-      ctx.fillStyle = '#00703c'; ctx.font = '800 30px monospace';
-      ctx.fillText(refId, 84, 266);
-      ctx.fillStyle = '#0b0c0c'; ctx.font = '600 20px Inter, sans-serif'; ctx.textAlign = 'right';
-      ctx.fillText(`Generated: ${todayStr}`, W - 84, 262);
+      ctx.fillStyle = '#f3f2f1'; ctx.fillRect(56, 180, W - 112, 82);
+      ctx.strokeStyle = '#0b0c0c'; ctx.lineWidth = 3; ctx.strokeRect(56, 180, W - 112, 82);
+      ctx.fillStyle = '#505a5f'; ctx.font = '700 17px Inter, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('AGREEMENT REFERENCE ID (TYPE-CODED ANTI-FRAUD)', 78, 212);
+      ctx.fillStyle = '#00703c'; ctx.font = '800 28px monospace';
+      ctx.fillText(refId, 78, 248);
+      ctx.fillStyle = '#0b0c0c'; ctx.font = '600 19px Inter, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(`Generated: ${todayStr}`, W - 78, 244);
 
-      // Fill-in Party Details
-      ctx.textAlign = 'left'; ctx.fillStyle = '#0b0c0c'; ctx.font = '800 22px Inter, sans-serif';
-      ctx.fillText('PARTIES & LODGE DETAILS (FILL IN WITH PEN BEFORE SIGNING)', 60, 335);
+      // Auto-Filled Listing Summary Box (from Original Post)
+      let y = 296;
+      if (listing) {
+        const tagSummary = (listing.requiredTags || []).join('  ');
+        ctx.fillStyle = '#f3f2f1'; ctx.fillRect(56, y, W - 112, 106);
+        ctx.fillStyle = '#00703c'; ctx.fillRect(56, y, 8, 106);
+        ctx.textAlign = 'left'; ctx.fillStyle = '#0b0c0c'; ctx.font = '800 18px Inter, sans-serif';
+        ctx.fillText('AUTO-FILLED FROM ORIGINAL CAMPUSOS LISTING:', 80, y + 30);
+        ctx.font = '700 19px Inter, sans-serif';
+        ctx.fillText(`${listing.lodge}  •  ${listing.budget}`, 80, y + 60);
+        ctx.fillStyle = '#505a5f'; ctx.font = '600 17px Inter, sans-serif';
+        ctx.fillText(`Listing Tags: ${tagSummary}`, 80, y + 88);
+        y += 136;
+      }
+
+      // Fill-in Party, Time & Duration Details
+      ctx.textAlign = 'left'; ctx.fillStyle = '#0b0c0c'; ctx.font = '800 20px Inter, sans-serif';
+      ctx.fillText('PARTIES, DURATION & HANDOVER DETAILS (FILL IN WITH PEN)', 56, y);
+      y += 38;
       const fields = [
-        `Room Owner Name & Matric:  ${ownerName ? ownerName + '  /  _________________________' : '_______________________________________________'}`,
-        `Incoming Roommate & Matric: ${state.studentProfile.name} (${state.studentProfile.matric})`,
-        'Lodge Address & Room No.:  _______________________________________________',
-        'Agreed Rent Split (₦):     ₦____________________   Move-in Date: ___/___/20__',
+        `Room Owner & Matric:    ${listing ? listing.name + ' (' + listing.level + ')  /  Matric: _______________' : '_______________________________________________'}`,
+        `Incoming Roommate:      ${state.studentProfile.name} (${state.studentProfile.matric})`,
+        'Exact Lodge & Room No.: _______________________________________________________',
+        `Rent Split Paid (₦):    ${listing ? listing.budget + '  (Actual paid: ₦______________)' : '₦____________________'}`,
+        'Tenancy Duration:       From ___/___/20__  to  ___/___/20__  (Total: ____ months)',
+        meta.durationLine,
+        'Key Handover & Time:    Date: ___/___/20__  Time: ___:___ AM/PM  •  Keys: ____',
       ];
-      let y = 385;
-      ctx.font = '600 21px Inter, sans-serif';
+      ctx.font = '600 19px Inter, sans-serif';
       fields.forEach((line) => {
-        ctx.fillText(line, 60, y);
-        y += 52;
+        ctx.fillText(line, 56, y);
+        y += 42;
       });
 
       // Clauses
-      y += 28;
-      ctx.font = '800 22px Inter, sans-serif';
-      ctx.fillText('AGREED TERMS', 60, y);
-      y += 42;
-      ctx.font = '500 20px Inter, sans-serif';
+      y += 16;
+      ctx.font = '800 20px Inter, sans-serif';
+      ctx.fillText('AGREED TERMS', 56, y);
+      y += 34;
+      ctx.font = '500 18px Inter, sans-serif';
       meta.clauses.forEach((c) => {
-        ctx.fillText(c, 60, y);
-        y += 38;
+        ctx.fillText(c, 56, y);
+        y += 32;
       });
 
       // Signature Lines
-      y = 970;
-      ctx.font = '800 22px Inter, sans-serif';
-      ctx.fillText('SIGNATURES (SIGN IN PERSON WITH 1 WITNESS)', 60, y);
+      y = 1040;
+      ctx.font = '800 20px Inter, sans-serif';
+      ctx.fillText('SIGNATURES (SIGN IN PERSON WITH 1 WITNESS)', 56, y);
       const sigs = [
-        ['Room Owner Signature & Date', 60, 1085],
-        ['Incoming Roommate Signature & Date', 520, 1085],
-        ['Witness Full Name & Phone', 60, 1215],
-        ['Witness Signature & Date', 520, 1215],
+        ['Room Owner Signature & Date', 56, 1135],
+        ['Incoming Roommate Signature & Date', 520, 1135],
+        ['Witness Full Name & Phone', 56, 1245],
+        ['Witness Signature & Date', 520, 1245],
       ];
       ctx.strokeStyle = '#0b0c0c'; ctx.lineWidth = 2;
       sigs.forEach(([label, sx, sy]) => {
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 400, sy); ctx.stroke();
-        ctx.fillStyle = '#505a5f'; ctx.font = '600 18px Inter, sans-serif';
-        ctx.fillText(label, sx, sy + 28);
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 410, sy); ctx.stroke();
+        ctx.fillStyle = '#505a5f'; ctx.font = '600 17px Inter, sans-serif';
+        ctx.fillText(label, sx, sy + 26);
       });
 
       // Footer Disclaimer + Ref ID repeat
-      ctx.fillStyle = '#f3f2f1'; ctx.fillRect(0, H - 110, W, 110);
-      ctx.fillStyle = '#0b0c0c'; ctx.font = '700 18px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(`Ref: ${refId} • Template provided free by CampusOS.ng (Print for ₦50 on Print-from-Bed)`, W / 2, H - 64);
-      ctx.fillStyle = '#505a5f'; ctx.font = '500 16px Inter, sans-serif';
-      ctx.fillText('CampusOS does not hold rent in escrow. Inspect in person and snap a photo of this signed sheet on WhatsApp.', W / 2, H - 32);
+      ctx.fillStyle = '#f3f2f1'; ctx.fillRect(0, H - 96, W, 96);
+      ctx.fillStyle = '#0b0c0c'; ctx.font = '700 17px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`Ref: ${refId} • Free template by CampusOS.ng (Print for ₦50 on Print-from-Bed)`, W / 2, H - 56);
+      ctx.fillStyle = '#505a5f'; ctx.font = '500 15px Inter, sans-serif';
+      ctx.fillText('CampusOS does not hold rent in escrow. Inspect in person and snap a photo of this signed sheet on WhatsApp.', W / 2, H - 26);
 
       const a = document.createElement('a');
       a.download = `CampusOS_Agreement_${refId}.png`;
       a.href = canvas.toDataURL('image/png'); a.click();
-      showToast(`Agreement downloaded (${refId}). Print & sign before paying rent.`);
+      showToast(`Agreement downloaded (${refId}) with listing details auto-filled.`);
     }
 
     /*************************************************************************
@@ -2635,6 +2876,8 @@
 
     function openPostRoommateModal() {
       state.pendingRoommatePhotos = [];
+      state.pendingOptionalTags = ['#Neat', '#Quiet'];
+      const cat = state.roommateTagCatalog;
       const root = document.getElementById('modal-root');
       root.innerHTML = `
         <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
@@ -2642,39 +2885,64 @@
             <h2 class="text-xl font-extrabold text-main">Post your lodge</h2>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
           </div>
-          <p class="text-xs text-muted mb-3">Add clear photos and house basics. You settle final terms on WhatsApp and sign a free CampusOS agreement in person.</p>
+          <p class="text-xs text-muted mb-3">Pick 1 required #hashtag per category and add photos. Final details settle on WhatsApp.</p>
           <form onsubmit="submitRoommateListing(event)" class="space-y-3">
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label for="rm-gender" class="block text-xs font-bold text-main mb-1">Roommate gender</label>
-                <select id="rm-gender" class="gov-input w-full px-2 py-2.5 text-sm font-semibold">
-                  <option value="male">Male only</option>
-                  <option value="female">Female only</option>
-                </select>
+                <label for="rm-lodge" class="block text-xs font-bold text-main mb-1">Lodge &amp; area</label>
+                <input id="rm-lodge" type="text" required placeholder="Self-Con • Behind Gate 2" class="gov-input w-full px-2.5 py-2 text-xs" />
               </div>
               <div>
                 <label for="rm-budget" class="block text-xs font-bold text-main mb-1">Annual split (₦)</label>
-                <input id="rm-budget" type="number" required min="20000" value="110000" class="gov-input w-full px-3 py-2.5 text-sm" />
+                <input id="rm-budget" type="number" required min="20000" value="110000" class="gov-input w-full px-2.5 py-2 text-xs" />
               </div>
             </div>
+
+            <!-- 4 Required Preapproved #Hashtag Categories -->
+            <div class="surface-bg border border-subtle p-2.5 space-y-2">
+              <p class="text-[11px] font-extrabold text-main uppercase">Required #Hashtags (1 each)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="rm-tag-gender" class="block text-[11px] font-bold text-muted mb-0.5">Gender</label>
+                  <select id="rm-tag-gender" class="gov-input w-full px-2 py-1.5 text-xs font-bold">
+                    ${cat.gender.map((t) => `<option value="${t}">${t}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label for="rm-tag-power" class="block text-[11px] font-bold text-muted mb-0.5">Power</label>
+                  <select id="rm-tag-power" class="gov-input w-full px-2 py-1.5 text-xs font-bold">
+                    ${cat.power.map((t) => `<option value="${t}">${t}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label for="rm-tag-water" class="block text-[11px] font-bold text-muted mb-0.5">Water</label>
+                  <select id="rm-tag-water" class="gov-input w-full px-2 py-1.5 text-xs font-bold">
+                    ${cat.water.map((t) => `<option value="${t}">${t}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label for="rm-tag-prox" class="block text-[11px] font-bold text-muted mb-0.5">Distance</label>
+                  <select id="rm-tag-prox" class="gov-input w-full px-2 py-1.5 text-xs font-bold">
+                    ${cat.proximity.map((t) => `<option value="${t}">${t}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Preapproved Lifestyle #Hashtags (max 3) -->
             <div>
-              <label for="rm-lodge" class="block text-xs font-bold text-main mb-1">Lodge type &amp; general area</label>
-              <input id="rm-lodge" type="text" required placeholder="e.g. Self-Con • Behind Gate 2 (no exact house no.)" class="gov-input w-full px-3 py-2.5 text-sm" />
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="rm-power" class="block text-xs font-bold text-main mb-1">Power</label>
-                <input id="rm-power" type="text" required value="NEPA + Solar" class="gov-input w-full px-3 py-2 text-xs" />
-              </div>
-              <div>
-                <label for="rm-water" class="block text-xs font-bold text-main mb-1">Water</label>
-                <input id="rm-water" type="text" required value="Borehole (24/7)" class="gov-input w-full px-3 py-2 text-xs" />
+              <span class="block text-xs font-bold text-main mb-1">Optional lifestyle #hashtags (pick up to 3)</span>
+              <div id="rm-opt-tags" class="flex flex-wrap gap-1.5">
+                ${cat.lifestyle.map((t) => `
+                  <button type="button" onclick="togglePendingOptionalTag('${t}')" data-opt-tag="${t}"
+                    class="px-2 py-1 text-[11px] font-bold border-2"
+                    style="background-color: ${state.pendingOptionalTags.includes(t) ? 'var(--chip-active-bg)' : 'var(--bg-surface)'}; color: ${state.pendingOptionalTags.includes(t) ? 'var(--chip-active-text)' : 'var(--text-primary)'}; border-color: ${state.pendingOptionalTags.includes(t) ? 'var(--border-strong)' : 'var(--border-subtle)'};">
+                    ${t}
+                  </button>
+                `).join('')}
               </div>
             </div>
-            <div>
-              <label for="rm-distance" class="block text-xs font-bold text-main mb-1">Distance to school gate</label>
-              <input id="rm-distance" type="text" required value="6 mins walk to Gate 2" class="gov-input w-full px-3 py-2 text-xs" />
-            </div>
+
             <div>
               <label for="rm-desc" class="block text-xs font-bold text-main mb-1">Short house description</label>
               <textarea id="rm-desc" rows="2" required placeholder="Describe the room, compound, landlord rules, and surroundings..." class="gov-input w-full p-2.5 text-xs"></textarea>
@@ -2687,15 +2955,31 @@
                 <input id="rm-photos" type="file" accept="image/*" multiple class="hidden" onchange="handleRoommatePhotoPick(this)" />
               </label>
             </div>
-            <div>
-              <label for="rm-tags" class="block text-xs font-bold text-main mb-1">Lifestyle tags (comma-separated)</label>
-              <input id="rm-tags" type="text" required value="Neat, Non-Smoker, Quiet" class="gov-input w-full px-3 py-2 text-xs" />
-            </div>
             <button type="submit" class="gov-btn w-full py-3 text-sm">Publish lodge listing</button>
           </form>
         </div>
       `;
       root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function togglePendingOptionalTag(tag) {
+      const idx = state.pendingOptionalTags.indexOf(tag);
+      if (idx >= 0) {
+        state.pendingOptionalTags.splice(idx, 1);
+      } else {
+        if (state.pendingOptionalTags.length >= 3) {
+          showToast('You can pick up to 3 lifestyle #hashtags.');
+          return;
+        }
+        state.pendingOptionalTags.push(tag);
+      }
+      document.querySelectorAll('[data-opt-tag]').forEach((btn) => {
+        const t = btn.getAttribute('data-opt-tag');
+        const active = state.pendingOptionalTags.includes(t);
+        btn.style.backgroundColor = active ? 'var(--chip-active-bg)' : 'var(--bg-surface)';
+        btn.style.color = active ? 'var(--chip-active-text)' : 'var(--text-primary)';
+        btn.style.borderColor = active ? 'var(--border-strong)' : 'var(--border-subtle)';
+      });
     }
 
     function handleRoommatePhotoPick(input) {
@@ -2712,30 +2996,32 @@
     function submitRoommateListing(e) {
       e.preventDefault();
       const budgetNum = parseInt(document.getElementById('rm-budget').value, 10) || 100000;
-      const tags = document.getElementById('rm-tags').value.split(',').map((t) => t.trim()).filter(Boolean);
+      const requiredTags = [
+        document.getElementById('rm-tag-gender').value,
+        document.getElementById('rm-tag-power').value,
+        document.getElementById('rm-tag-water').value,
+        document.getElementById('rm-tag-prox').value,
+      ];
       const fallbackPhotos = [
         { label: `Room Owner (${state.studentProfile.name.split(' ')[0]})`, bg: '#00703c', icon: '👤', caption: `${state.studentProfile.level} • Verified` },
         { label: 'Room Interior', bg: '#1d70b8', icon: '🛏️', caption: 'Shared space preview' },
-        { label: 'Compound & Street', bg: '#505a5f', icon: '🏠', caption: document.getElementById('rm-distance').value.trim() },
+        { label: 'Compound & Street', bg: '#505a5f', icon: '🏠', caption: requiredTags[3] },
       ];
       state.roommates.unshift({
         id: 'rm-' + Date.now(),
         name: state.studentProfile.name,
         initials: state.studentProfile.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase(),
         avatarBg: '#00703c',
-        gender: document.getElementById('rm-gender').value,
         level: `${state.studentProfile.level} ${state.studentProfile.dept.split(' ')[0]}`,
         verified: true,
         postedAgo: 'Just now',
         taken: false,
         budget: `${formatNaira(budgetNum)} / year split`,
         lodge: document.getElementById('rm-lodge').value.trim(),
-        power: document.getElementById('rm-power').value.trim(),
-        water: document.getElementById('rm-water').value.trim(),
-        distance: document.getElementById('rm-distance').value.trim(),
+        requiredTags,
+        optionalTags: [...state.pendingOptionalTags],
         description: document.getElementById('rm-desc').value.trim(),
         photos: state.pendingRoommatePhotos.length ? state.pendingRoommatePhotos : fallbackPhotos,
-        tags: tags.length ? tags : ['Student'],
         unlocked: true,
         phone: state.studentProfile.phone,
         waPhone: state.studentProfile.phone,
