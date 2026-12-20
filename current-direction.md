@@ -110,3 +110,18 @@ Whenever we discuss, design, or audit a feature in CampusOS:
 * **v1 (Launch Fast — Zero License Risk):** Stick to **Paystack Split Subaccounts** (1.5% only under ₦2,500 = ₦1.50 on ₦100, ₦7.50 on ₦500). Prove campus traction first.
 * **v2 Phase A (Lower Fees & Zero Checkout Friction):** Add/migrate to **Monnify (Moniepoint)** or **Squad (GTCO)** for lower bank-transfer costs and Dedicated Virtual Accounts (DVAs), plus optional non-withdrawable **CampusOS Coins** (10% bonus top-up + Friday Receipt Lottery rewards) for 1-tap digital unlocks (Notes, Past Questions, Roommates).
 * **v2 Phase B (Regulated Escrow):** Partner with a **CBN-licensed Nigerian BaaS provider** (Anchor / Monnify / Bloc) to legally power Naira wallets and Escrow for Errands, Declutter, and Print-from-Bed without needing an in-house CBN license.
+
+---
+
+## 9. Role & Manager Views Plan (No Bloated Separate Dashboards in v1)
+
+Only **one** role genuinely needs a separate screen in v1; the other three live naturally inside the exact same student app (respecting Brief Law #4 — *No Global Role Switcher*):
+
+1. **Print Shop Manager (CRITICAL — Needs a Separate 1-Page Chrome Queue URL):**
+   * Desktop-first bookmarked web page with 4 strict lanes: `Incoming Pings` → `Waiting for Payment (DO NOT PRINT YET)` → `PAID — Print Now! (Ctrl+P)` → `Ready for Pickup (Handed Over ✓)` + top-bar `SHOP OPEN / PAUSE ORDERS` toggle.
+2. **Course Rep (Already Solved Inside `Chats & Pay`):**
+   * No separate dashboard needed! Pinned collapsible **`Course Rep tools`** bar inside their Level chat handles `+ Mark Cash`, `Scan Handout QR` (offline cache), `Export Excel (.csv)`, `Copy Nudge`, and `+ Post payment link`. For Weekly Class Notes, add a simple `+ Upload Week X Notes (PDF)` button inside the same bar when backend is wired.
+3. **Peer Tutor (Lightweight — Lives Inside `Peer Tutoring` + `Chats & Pay`):**
+   * Verified tutors see two extra buttons in the normal app: `+ Host a Group Crash Course` and a `Student Tutor Requests` feed where they tap `Send Offer (Time, Venue, Price)` — which posts directly into the student's `Chats & Pay` thread.
+4. **Errand Runner (Zero Separate View Needed!):**
+   * Any verified student is already a runner on the exact same `Hostel Micro-Errands` board (`Offer to run this errand`). Once the poster approves them in `Chats & Pay`, everything happens on WhatsApp.

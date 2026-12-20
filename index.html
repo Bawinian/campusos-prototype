@@ -1979,21 +1979,49 @@
     }
 
     function renderTutorsApp() {
+      state.tutorRequests = state.tutorRequests || [];
       return `
         <div class="animate-in">
           ${renderMiniAppHero(
             "openAcademicApp(null);",
             'Academics',
-            'Peer Tutoring Classes',
-            'Split the cost of small-group exam tutorials taught by senior students in your faculty.',
+            'Peer Tutoring',
+            'Join scheduled small-group crash courses, or request a verified senior student tutor for any course.',
             [
-              'Browse upcoming 2-hour crash courses for tough courses.',
-              'Tap "Book seat" to complete the 15-second Paystack checkout.',
-              'Your receipt automatically appears in the tutor’s chat and marks any pending class request as paid.'
+              'Tap "Book seat" to reserve a spot in an upcoming group crash course.',
+              'Need a specific course? Tap "+ Request a Tutor for Any Course" (1-on-1 or split with friends) — ₦0 upfront.',
+              'When a verified tutor sends an offer into Chats & Pay, pay the ₦200 Booking Lock to confirm the slot & unlock WhatsApp.'
             ],
             'assets/icons/tutors.png'
           )}
           <div class="p-4 space-y-4">
+            <button onclick="openRequestTutorModal()" class="gov-btn w-full py-3 text-sm">+ Request a Tutor for Any Course</button>
+
+            ${state.tutorRequests.length ? `
+              <div class="space-y-3">
+                <h2 class="text-xs font-extrabold uppercase text-muted">Your custom tutor requests</h2>
+                ${state.tutorRequests.map((rq) => `
+                  <div class="border-2 border-strong p-4 surface-bg space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[11px] font-extrabold uppercase px-2 py-0.5 bg-[#0b0c0c] text-[#ffdd00]">${escapeHtml(rq.course)} • ${escapeHtml(rq.format)}</span>
+                        <h3 class="text-base font-extrabold text-main mt-1">${escapeHtml(rq.topic)}</h3>
+                        <p class="text-xs text-muted mt-0.5">Budget: <strong>${formatNaira(rq.budget)}</strong> • ${rq.offerSent ? 'Offer waiting in Chats & Pay' : 'Waiting for verified tutors'}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+                      ${rq.offerSent
+                        ? `<button onclick="openChat('chat-sadiq')" class="gov-btn px-3 py-2 text-xs">View Tutor Offer in Chats &amp; Pay →</button>`
+                        : `<button onclick="simulateTutorOffer('${rq.id}')" class="gov-btn-secondary px-3 py-2 text-xs">Simulate tutor offer</button>`
+                      }
+                      <button onclick="state.tutorRequests=state.tutorRequests.filter(x=>x.id!=='${rq.id}');renderApp();" class="gov-btn-danger px-2.5 py-1.5 text-xs">Cancel</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <h2 class="text-xs font-extrabold uppercase text-muted pt-1">Upcoming Group Crash Courses</h2>
             ${state.tutors.map((t) => `
               <div class="border-2 border-strong p-4 card-bg space-y-3">
                 <div class="flex items-start justify-between gap-2">
@@ -2017,6 +2045,90 @@
           </div>
         </div>
       `;
+    }
+
+    function openRequestTutorModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="text-xl font-extrabold text-main">Request a Tutor</h2>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
+          </div>
+          <p class="text-xs text-muted mb-3">Free to request. Verified senior tutors send offers into Chats &amp; Pay; pay ₦200 Booking Lock only when you accept one.</p>
+          <form onsubmit="submitTutorRequest(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="tr-course" class="block text-xs font-bold text-main mb-1">Course code</label>
+                <input id="tr-course" type="text" required placeholder="e.g. MEE 302" class="gov-input w-full px-3 py-2 text-sm uppercase font-mono" />
+              </div>
+              <div>
+                <label for="tr-budget" class="block text-xs font-bold text-main mb-1">Your budget (₦)</label>
+                <input id="tr-budget" type="number" required min="1000" value="3000" class="gov-input w-full px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="tr-topic" class="block text-xs font-bold text-main mb-1">Topic &amp; test/exam date</label>
+              <input id="tr-topic" type="text" required placeholder="e.g. Thermodynamics Cycles — Test is Tuesday" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="tr-format" class="block text-xs font-bold text-main mb-1">Session format</label>
+              <select id="tr-format" class="gov-input w-full px-3 py-2.5 text-sm font-semibold">
+                <option value="1-on-1 Private">1-on-1 Private Session</option>
+                <option value="Open to Split (2–4 students)">Open to Split with 2–4 Classmates</option>
+              </select>
+            </div>
+            <button type="submit" class="gov-btn w-full py-3 text-sm">Post tutor request (₦0 now)</button>
+          </form>
+        </div>
+      `;
+      root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function submitTutorRequest(e) {
+      e.preventDefault();
+      state.tutorRequests = state.tutorRequests || [];
+      state.tutorRequests.unshift({
+        id: 'tr-' + Date.now(),
+        course: document.getElementById('tr-course').value.trim().toUpperCase(),
+        budget: parseInt(document.getElementById('tr-budget').value, 10) || 3000,
+        topic: document.getElementById('tr-topic').value.trim(),
+        format: document.getElementById('tr-format').value,
+        offerSent: false,
+      });
+      closeModal(); renderApp();
+      showToast('Tutor request posted! Verified tutors in your faculty can now send offers.');
+    }
+
+    function simulateTutorOffer(reqId) {
+      const rq = (state.tutorRequests || []).find((x) => x.id === reqId);
+      const sadiqChat = state.chats.find((c) => c.id === 'chat-sadiq');
+      if (!rq || !sadiqChat) return;
+      rq.offerSent = true;
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      sadiqChat.messages.push({
+        id: 'm-tr-offer-' + Date.now(),
+        kind: 'request',
+        campaignId: null,
+        direction: 'in',
+        isMine: false,
+        paidByMe: false,
+        paidReceiptId: null,
+        senderName: 'Sadiq Bello',
+        senderMatric: 'Verified Peer Tutor',
+        verified: true,
+        itemTitle: `Booking Lock: ${rq.course} (${rq.format})`,
+        note: `I can take "${rq.topic}" tomorrow 5:00 PM at Eng Lounge (${formatNaira(rq.budget)} paid when we meet). Pay ₦200 Booking Lock to confirm slot & unlock WhatsApp.`,
+        amount: 200,
+        fee: 0,
+        feeLabel: 'booking lock',
+        dateGroup: 'Today',
+        time: nowStr,
+        reaction: null,
+      });
+      sadiqChat.lastActivityTs = Date.now();
+      renderApp();
+      showToast(`Sadiq Bello sent an offer for ${rq.course}!`, 'View offer', () => openChat('chat-sadiq'));
     }
 
     function startTutorCheckout(tutorId) {
