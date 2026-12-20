@@ -278,6 +278,9 @@
 
     <!-- Full-Screen Watermarked CBT Overlay -->
     <div id="cbt-overlay" class="fixed inset-0 z-50 hidden app-bg flex-col max-w-[430px] mx-auto sm:border-x border-strong no-print select-none" oncontextmenu="return false;"></div>
+
+    <!-- Full-Screen Tap-to-Zoom Image Lightbox (z-90 above modals, below toast) -->
+    <div id="image-lightbox" class="fixed inset-0 z-[90] hidden flex-col bg-[#0b0c0c]/95 backdrop-blur-sm select-none" role="dialog" aria-modal="true" aria-label="Full screen photo viewer"></div>
   </div>
 
   <!-- Offscreen Canvases for PNG Receipt, CBT Flex Card, A4 Agreement, AI Mnemonic & Event Ticket -->
@@ -289,8 +292,8 @@
 
   <script>
     /*************************************************************************
-     * CAMPUS OS — ITERATION 10 STATE
-     * Friction-Logged Chats & Pay + Modular Campus Tickets & Passes
+     * CAMPUS OS — ITERATION 11 STATE
+     * 20 Real Compressed Online Photos + Tap-to-Zoom Lightbox
      *************************************************************************/
     const nowTs = Date.now();
     const MIN = 60 * 1000;
@@ -340,6 +343,7 @@
           id: 'evt-fyb-dinner',
           title: 'FYB Aerospace Dinner & Awards 2026',
           category: 'Dinner & Awards',
+          image: 'assets/photos/evt_dinner.jpg',
           organizer: 'Aerospace FYB Committee',
           organizerRep: 'Chidi "Prof" Okafor',
           date: 'Sat, Dec 26 • 7:00 PM',
@@ -356,6 +360,7 @@
           id: 'evt-eng-night',
           title: 'Faculty of Engineering Bonfire Night',
           category: 'Campus Party',
+          image: 'assets/photos/evt_bonfire.jpg',
           organizer: 'NUESA Social Director',
           organizerRep: 'Tobi "Biggie" Adeyemi',
           date: 'Fri, Jan 2 • 8:00 PM',
@@ -371,6 +376,7 @@
           id: 'evt-lagos-bus',
           title: 'Holiday Luxury Bus: Campus → Lagos (Ojota)',
           category: 'Holiday Bus',
+          image: 'assets/photos/evt_bus.jpg',
           organizer: 'SUG Transport Committee',
           organizerRep: 'SUG Transport Desk',
           date: 'Thu, Jan 8 • 6:30 AM Sharp',
@@ -385,6 +391,7 @@
           id: 'evt-jersey',
           title: '300L Aerospace Dept Jersey Pre-Order',
           category: 'Dept Merch',
+          image: 'assets/photos/evt_jersey.jpg',
           organizer: '300L Sports & Welfare',
           organizerRep: 'Chidi "Prof" Okafor',
           date: 'Pickup: Mon, Jan 12 • Eng Lounge',
@@ -571,6 +578,7 @@
           subtitle: 'Peer Tutor • 400L • 4.82 CGPA',
           type: 'link',
           avatar: 'SB',
+          avatarPhoto: 'assets/photos/tut_1.jpg',
           avatarBg: '#505a5f',
           lastActivityTs: nowTs - 1 * DAY,
           messages: [
@@ -698,8 +706,8 @@
 
       // #11 Peer Tutoring (Synced with chat-sadiq / chat-chidi via id)
       tutors: [
-        { id: 'tut-1', course: 'MTH 301', title: 'Laplace & Fourier 2-Hr Crash Course', tutor: 'Sadiq Bello (400L • 4.82 CGPA)', time: 'Sat, 4:00 PM • LT 2', price: 1200, fee: 100, seatsLeft: 3, maxSeats: 10, booked: false, chatId: 'chat-sadiq' },
-        { id: 'tut-2', course: 'AEE 304', title: 'Propulsion Past-Q Formula Drill', tutor: 'Chidi "Prof" Okafor (300L)', time: 'Sun, 2:00 PM • Eng Lounge', price: 1000, fee: 100, seatsLeft: 6, maxSeats: 12, booked: false, chatId: 'chat-chidi' },
+        { id: 'tut-1', course: 'MTH 301', title: 'Laplace & Fourier 2-Hr Crash Course', tutor: 'Sadiq Bello (400L • 4.82 CGPA)', avatarPhoto: 'assets/photos/tut_1.jpg', time: 'Sat, 4:00 PM • LT 2', price: 1200, fee: 100, seatsLeft: 3, maxSeats: 10, booked: false, chatId: 'chat-sadiq' },
+        { id: 'tut-2', course: 'AEE 304', title: 'Propulsion Past-Q Formula Drill', tutor: 'Chidi "Prof" Okafor (300L)', avatarPhoto: 'assets/photos/tut_2.jpg', time: 'Sun, 2:00 PM • Eng Lounge', price: 1000, fee: 100, seatsLeft: 6, maxSeats: 12, booked: false, chatId: 'chat-chidi' },
       ],
 
       // #5 SIWES & Clearance
@@ -736,12 +744,12 @@
 
       // #8 Declutter Market
       declutter: [
-        { id: 'dec-1', title: '6×4 Mouka Foam Mattress', price: 22000, seller: 'Abdul (500L Graduating)', loc: 'Off-Campus (Behind Gate)', postedAgo: '2 days ago', sold: false, phone: '2348037788990', isMine: false },
-        { id: 'dec-2', title: '12.5kg Gas Cylinder + Burner', price: 18500, seller: 'Grace (500L)', loc: 'Hostel C Annex', postedAgo: '4 days ago', sold: false, phone: '2348123344556', isMine: false },
-        { id: 'dec-3', title: 'OX 18" Standing Fan', price: 14000, seller: 'Victor (500L)', loc: 'Lodge 4, GRA Road', postedAgo: '1 day ago', sold: false, phone: '2348056677889', isMine: false },
+        { id: 'dec-1', title: '6×4 Mouka Foam Mattress', condition: 'Neatly Used', image: 'assets/photos/dec_mattress.jpg', price: 22000, seller: 'Abdul (500L Graduating)', loc: 'Off-Campus (Behind Gate)', postedAgo: '2 days ago', sold: false, phone: '2348037788990', isMine: false },
+        { id: 'dec-2', title: '12.5kg Gas Cylinder + Burner', condition: '2 Semesters', image: 'assets/photos/dec_gas.jpg', price: 18500, seller: 'Grace (500L)', loc: 'Hostel C Annex', postedAgo: '4 days ago', sold: false, phone: '2348123344556', isMine: false },
+        { id: 'dec-3', title: 'OX 18" Standing Fan', condition: 'Like New', image: 'assets/photos/dec_fan.jpg', price: 14000, seller: 'Victor (500L)', loc: 'Lodge 4, GRA Road', postedAgo: '1 day ago', sold: false, phone: '2348056677889', isMine: false },
       ],
 
-      // #10 Roommate Matcher (₦100 instant unlock + 4 photos + preapproved #hashtags + post-unlock A4 agreements)
+      // #10 Roommate Matcher (₦100 instant unlock + 3 real photos + preapproved #hashtags + post-unlock A4 agreements)
       roommateHashtagFilter: null, // null | '#MaleOnly' | '#FemaleOnly' | any preapproved hashtag
       pendingRoommatePhotos: [],
       roommateTagCatalog: {
@@ -757,6 +765,7 @@
           name: 'Musa Ibrahim',
           initials: 'MI',
           avatarBg: '#1d70b8',
+          avatarPhoto: 'assets/photos/rm1_owner.jpg',
           level: '300L Mechanical',
           verified: true,
           postedAgo: '2 days ago',
@@ -767,10 +776,9 @@
           optionalTags: ['#Neat', '#NightOwl', '#NonSmoker'],
           description: 'Tiled room with wardrobes, prepaid meter, fenced compound with night security. Quiet upstairs flat, no landlord wahala.',
           photos: [
-            { label: 'Room Owner (Musa)', bg: '#1d70b8', icon: '👤', caption: '300L Mechanical • Verified' },
-            { label: 'Bedroom Interior', bg: '#00703c', icon: '🛏️', caption: 'Tiled floor + ceiling fan + wardrobe' },
-            { label: 'Kitchen & Bath', bg: '#4c2c92', icon: '🚿', caption: 'Private WC + tiled kitchen slab' },
-            { label: 'Compound & Street', bg: '#505a5f', icon: '🏠', caption: 'Fenced gate • 5 mins to Gate 2' },
+            { url: 'assets/photos/rm1_room.jpg', label: 'Bedroom Interior', caption: 'Tiled floor, wooden desk & wardrobe • Behind Gate 2' },
+            { url: 'assets/photos/rm1_compound.jpg', label: 'Lodge Compound', caption: 'Fenced residential lodge • 5 mins walk to Gate 2' },
+            { url: 'assets/photos/rm1_owner.jpg', label: 'Host: Musa Ibrahim', caption: '300L Mechanical Engineering • Verified Student', isPortrait: true },
           ],
           unlocked: false,
           phone: '0809-221-4401',
@@ -782,6 +790,7 @@
           name: 'Aisha Bello',
           initials: 'AB',
           avatarBg: '#00703c',
+          avatarPhoto: 'assets/photos/rm2_owner.jpg',
           level: '300L Architecture',
           verified: true,
           postedAgo: '1 day ago',
@@ -792,10 +801,9 @@
           optionalTags: ['#Quiet', '#Neat', '#Studious'],
           description: 'Clean female-only lodge with constant solar power for night reading and studio work. Very calm compound near keke stop.',
           photos: [
-            { label: 'Room Owner (Aisha)', bg: '#00703c', icon: '👤', caption: '300L Architecture • Verified' },
-            { label: 'Room & Study Desk', bg: '#1d70b8', icon: '🛏️', caption: 'Spacious room + big window' },
-            { label: 'Kitchenette', bg: '#b58840', icon: '🍳', caption: 'Clean gas corner + shelves' },
-            { label: 'Lodge Exterior', bg: '#505a5f', icon: '🏘️', caption: 'Gated female lodge • GRA Road' },
+            { url: 'assets/photos/rm2_room.jpg', label: 'Room & Study Desk', caption: 'Spacious self-con with study desk & natural light' },
+            { url: 'assets/photos/rm2_compound.jpg', label: 'Lodge Exterior', caption: 'Gated female-only lodge • GRA Road' },
+            { url: 'assets/photos/rm2_owner.jpg', label: 'Host: Aisha Bello', caption: '300L Architecture • Verified Student', isPortrait: true },
           ],
           unlocked: false,
           phone: '0807-412-8891',
@@ -807,6 +815,7 @@
           name: 'Daniel Osei',
           initials: 'DO',
           avatarBg: '#4c2c92',
+          avatarPhoto: 'assets/photos/rm3_owner.jpg',
           level: '200L Computer Sci',
           verified: true,
           postedAgo: '4 days ago',
@@ -817,10 +826,9 @@
           optionalTags: ['#Quiet', '#EarlyRiser', '#Cooks'],
           description: 'Shared parlour with two study tables, steady solar light for laptops, and a big kitchen. Looking for someone tidy and respectful.',
           photos: [
-            { label: 'Room Owner (Daniel)', bg: '#4c2c92', icon: '👤', caption: '200L Comp Sci • Verified' },
-            { label: 'Bedroom & Parlour', bg: '#00703c', icon: '🛋️', caption: '2 study tables + tiled floor' },
-            { label: 'Bathroom', bg: '#1d70b8', icon: '🚿', caption: 'Clean shared bath + borehole' },
-            { label: 'Surrounding Area', bg: '#505a5f', icon: '🌳', caption: 'Quiet street • 10m to Back Gate' },
+            { url: 'assets/photos/rm3_room.jpg', label: 'Bedroom & Study Area', caption: 'Room & parlour with study desk • New Layout' },
+            { url: 'assets/photos/rm3_compound.jpg', label: 'Lodge Building', caption: 'Quiet residential block • 10 mins keke to Back Gate' },
+            { url: 'assets/photos/rm3_owner.jpg', label: 'Host: Daniel Osei', caption: '200L Computer Science • Verified Student', isPortrait: true },
           ],
           unlocked: false,
           phone: '0814-882-1920',
@@ -852,6 +860,7 @@
           id: 'note-mth301',
           code: 'MTH 301',
           weekLabel: 'Week 4 • Fri Update',
+          previewImage: 'assets/photos/note_preview1.jpg',
           title: 'Laplace Transforms & Inverse Shortcut Notes',
           scholar: 'Halima Yusuf (4.91 CGPA)',
           rep: 'Chidi "Prof" Okafor',
@@ -891,6 +900,7 @@
           id: 'note-aee304',
           code: 'AEE 304',
           weekLabel: 'Week 4 • Fri Update',
+          previewImage: 'assets/photos/note_preview2.jpg',
           title: 'Airfoil Lift, Induced Drag & Mach Regimes',
           scholar: 'Samuel Ojo (4.85 CGPA)',
           rep: 'Chidi "Prof" Okafor',
@@ -1060,11 +1070,154 @@
     }
 
     function renderChatAvatar(chat, sizeCls = 'w-12 h-12') {
+      if (chat.avatarPhoto) {
+        return `<img src="${chat.avatarPhoto}" alt="${escapeHtml(chat.name)}" loading="lazy" decoding="async" onerror="handleImgFallback(this, '${escapeHtml(chat.avatar)}', '${chat.avatarBg}')" class="${sizeCls} rounded-full border-2 border-strong object-cover object-top shrink-0 surface-bg" />`;
+      }
       if (chat.avatarIcon) {
-        return `<img src="${chat.avatarIcon}" alt="${escapeHtml(chat.name)}" class="${sizeCls} border-2 border-strong object-cover shrink-0" />`;
+        return `<img src="${chat.avatarIcon}" alt="${escapeHtml(chat.name)}" loading="lazy" decoding="async" class="${sizeCls} border-2 border-strong object-cover shrink-0" />`;
       }
       return `<div class="${sizeCls} rounded-full flex items-center justify-center text-white font-extrabold text-sm shrink-0" style="background-color: ${chat.avatarBg};">${chat.avatar}</div>`;
     }
+
+    /*************************************************************************
+     * TAP-TO-ZOOM FULLSCREEN IMAGE LIGHTBOX + GRACEFUL FALLBACK
+     *************************************************************************/
+    const lightboxState = { items: [], index: 0, zoomed: false, touchStartX: 0, touchStartY: 0 };
+
+    function handleImgFallback(imgEl, label = 'IMG', bgHex = '#505a5f') {
+      if (!imgEl) return;
+      imgEl.onerror = null;
+      const fallback = document.createElement('div');
+      fallback.className = imgEl.className.replace(/object-\S+/g, '') + ' flex items-center justify-center text-white font-extrabold text-xs text-center p-2';
+      fallback.style.backgroundColor = bgHex || '#505a5f';
+      fallback.textContent = label || 'Photo unavailable';
+      if (imgEl.parentNode) imgEl.parentNode.replaceChild(fallback, imgEl);
+    }
+
+    function openSinglePhoto(src, caption = '') {
+      openImageLightbox([{ src, caption }], 0);
+    }
+
+    function openRoommateGallery(roommateId, startIdx = 0) {
+      const r = state.roommates.find((x) => x.id === roommateId);
+      if (!r || !r.photos || !r.photos.length) return;
+      const items = r.photos.filter((p) => p.url).map((p) => ({
+        src: p.url,
+        caption: `${p.label}${p.caption ? ' — ' + p.caption : ''}`,
+      }));
+      if (!items.length) return;
+      openImageLightbox(items, Math.min(startIdx, items.length - 1));
+    }
+
+    function openImageLightbox(items, startIndex = 0) {
+      if (!items || !items.length) return;
+      lightboxState.items = items.map((it) => (typeof it === 'string' ? { src: it, caption: '' } : it));
+      lightboxState.index = Math.max(0, Math.min(startIndex, lightboxState.items.length - 1));
+      lightboxState.zoomed = false;
+      document.body.style.overflow = 'hidden';
+      renderImageLightbox();
+    }
+
+    function closeImageLightbox() {
+      const el = document.getElementById('image-lightbox');
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); el.innerHTML = ''; }
+      lightboxState.zoomed = false;
+      document.body.style.overflow = '';
+    }
+
+    function lightboxNav(delta) {
+      const n = lightboxState.items.length;
+      if (n <= 1) return;
+      lightboxState.index = (lightboxState.index + delta + n) % n;
+      lightboxState.zoomed = false;
+      renderImageLightbox();
+    }
+
+    function toggleLightboxZoom() {
+      lightboxState.zoomed = !lightboxState.zoomed;
+      renderImageLightbox();
+    }
+
+    function renderImageLightbox() {
+      const el = document.getElementById('image-lightbox');
+      if (!el) return;
+      const item = lightboxState.items[lightboxState.index];
+      const count = lightboxState.items.length;
+      const isZ = lightboxState.zoomed;
+
+      el.innerHTML = `
+        <!-- Top Header Bar (44px+ accessible touch targets) -->
+        <div class="flex items-center justify-between gap-2 px-3 py-2.5 shrink-0 border-b border-white/15 bg-black/70">
+          <div class="min-w-0">
+            ${count > 1 ? `<span class="text-xs font-extrabold text-white bg-white/15 px-2.5 py-1 rounded">${lightboxState.index + 1} of ${count}</span>` : `<span class="text-xs font-bold text-white/80">Photo viewer</span>`}
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleLightboxZoom()" aria-label="${isZ ? 'Reset zoom to 1x' : 'Zoom in 2x'}"
+              class="min-h-[44px] px-3 text-xs font-extrabold rounded border border-white/40 text-white ${isZ ? 'bg-[#00703c]' : 'bg-white/10'}">
+              ${isZ ? 'Reset 1×' : 'Zoom 2×'}
+            </button>
+            <button onclick="closeImageLightbox()" aria-label="Close photo viewer"
+              class="min-w-[44px] min-h-[44px] flex items-center justify-center text-lg font-extrabold rounded border border-white/40 text-white bg-white/10">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage: Native scroll pan when zoomed (no clipping!), tap backdrop to close -->
+        <div id="lb-stage" onclick="if(event.target===this) closeImageLightbox();"
+          class="relative flex-1 overflow-auto ${isZ ? 'touch-pan-x touch-pan-y block p-2' : 'flex items-center justify-center p-3'}">
+          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.caption || 'Photo')}"
+            onclick="toggleLightboxZoom()"
+            class="${isZ ? 'w-[190%] max-w-none h-auto cursor-zoom-out' : 'max-h-[76vh] max-w-full object-contain cursor-zoom-in'} mx-auto block border border-white/20" />
+          ${count > 1 ? `
+            <button onclick="event.stopPropagation();lightboxNav(-1);" aria-label="Previous photo"
+              class="fixed left-2 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full bg-black/75 border border-white/40 text-white text-xl font-extrabold flex items-center justify-center shadow-lg">
+              ‹
+            </button>
+            <button onclick="event.stopPropagation();lightboxNav(1);" aria-label="Next photo"
+              class="fixed right-2 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full bg-black/75 border border-white/40 text-white text-xl font-extrabold flex items-center justify-center shadow-lg">
+              ›
+            </button>
+          ` : ''}
+        </div>
+
+        <!-- Caption Footer -->
+        <div class="px-4 py-3 bg-black/80 border-t border-white/15 text-center shrink-0">
+          <p class="text-xs sm:text-sm font-semibold text-[#f3f2f1] leading-snug">${escapeHtml(item.caption || 'Tap photo to zoom in or out')}</p>
+          ${isZ ? `<p class="text-[11px] text-[#ffdd00] font-bold mt-0.5">2× Zoom active — drag to inspect details</p>` : ''}
+        </div>
+      `;
+
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+
+      // Touch swipe navigation (gated behind !zoomed so panning never hijacks swipe!)
+      const stage = document.getElementById('lb-stage');
+      if (stage) {
+        stage.ontouchstart = (ev) => {
+          if (lightboxState.zoomed || ev.touches.length !== 1) return;
+          lightboxState.touchStartX = ev.touches[0].clientX;
+          lightboxState.touchStartY = ev.touches[0].clientY;
+        };
+        stage.ontouchend = (ev) => {
+          if (lightboxState.zoomed || !ev.changedTouches.length) return;
+          const dx = ev.changedTouches[0].clientX - lightboxState.touchStartX;
+          const dy = ev.changedTouches[0].clientY - lightboxState.touchStartY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+            lightboxNav(dx < 0 ? 1 : -1);
+          }
+        };
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const el = document.getElementById('image-lightbox');
+      if (!el || el.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeImageLightbox();
+      else if (e.key === 'ArrowRight') lightboxNav(1);
+      else if (e.key === 'ArrowLeft') lightboxNav(-1);
+      else if (e.key.toLowerCase() === 'z') toggleLightboxZoom();
+    });
 
     function getUnpaidRequests(chat) {
       return chat.messages.filter((m) => m.kind === 'request' && !m.isMine && !m.paidByMe && !m.dismissedByMe);
@@ -1518,8 +1671,9 @@
                 </div>
                 <p class="text-sm text-main leading-relaxed font-medium">${escapeHtml(msg.note)}</p>
                 ${msg.mediaUrl ? `
-                  <div class="border-2 border-strong overflow-hidden bg-black/5">
-                    <img src="${msg.mediaUrl}" alt="Announcement attachment" class="w-full max-h-56 object-cover" />
+                  <div onclick="openSinglePhoto('${msg.mediaUrl}', 'Official Announcement — ${escapeHtml(msg.senderName)}')" role="button" tabindex="0" class="relative border-2 border-strong overflow-hidden surface-bg cursor-zoom-in">
+                    <img src="${msg.mediaUrl}" alt="Announcement attachment" loading="lazy" decoding="async" class="w-full max-h-56 object-cover" />
+                    <span class="absolute bottom-1.5 right-1.5 bg-[#0b0c0c]/80 text-white text-[11px] font-bold px-2 py-0.5 rounded border border-white/25 pointer-events-none">🔍</span>
                   </div>
                 ` : ''}
                 ${msg.mediaLabel && !msg.mediaUrl ? `
@@ -1545,13 +1699,16 @@
                   <span class="text-[11px] font-bold text-muted shrink-0">${escapeHtml(msg.time)}</span>
                 </div>
                 ${evt ? `
-                  <div class="flex items-start gap-3">
-                    <img src="assets/icons/tickets.png" alt="" aria-hidden="true" class="w-11 h-11 border-2 border-strong object-cover shrink-0" />
-                    <div class="min-w-0 flex-1">
-                      <p class="text-sm font-extrabold text-main leading-snug">${escapeHtml(evt.title)}</p>
-                      <p class="text-xs text-muted mt-0.5">${escapeHtml(evt.date)} • ${escapeHtml(evt.venue)}</p>
-                      <p class="text-xs font-extrabold text-green mt-1">From ${formatNaira(lowestPrice)} • ${totalSeatsLeft} live seat${totalSeatsLeft === 1 ? '' : 's'} left</p>
+                  ${evt.image ? `
+                    <div onclick="openSinglePhoto('${evt.image}', '${escapeHtml(evt.title)} • ${escapeHtml(evt.date)}')" role="button" tabindex="0" class="relative aspect-[16/9] w-full overflow-hidden border border-strong surface-bg cursor-zoom-in">
+                      <img src="${evt.image}" alt="${escapeHtml(evt.title)}" loading="lazy" decoding="async" onerror="handleImgFallback(this, 'EVENT', '#5b21b6')" class="w-full h-full object-cover" />
+                      <span class="absolute bottom-1.5 right-1.5 bg-[#0b0c0c]/80 text-white text-[11px] font-bold px-2 py-0.5 rounded border border-white/25 pointer-events-none">🔍</span>
                     </div>
+                  ` : ''}
+                  <div class="min-w-0">
+                    <p class="text-sm font-extrabold text-main leading-snug">${escapeHtml(evt.title)}</p>
+                    <p class="text-xs text-muted mt-0.5">${escapeHtml(evt.date)} • ${escapeHtml(evt.venue)}</p>
+                    <p class="text-xs font-extrabold text-green mt-1">From ${formatNaira(lowestPrice)} • ${totalSeatsLeft} live seat${totalSeatsLeft === 1 ? '' : 's'} left</p>
                   </div>
                   <div class="surface-bg border border-subtle p-2.5 text-[11px] text-main leading-snug">
                     <strong>What this buys:</strong> ${escapeHtml(evt.eli5Desc)}
@@ -2098,6 +2255,12 @@
               </p>
               <p class="text-xs text-muted mt-0.5">${n.pagesCount} pages • ${n.mnemonics.length} AI Mnemonic Card(s) included</p>
             </div>
+            ${n.previewImage ? `
+              <div onclick="openSinglePhoto('${n.previewImage}', '${escapeHtml(n.code)} Sample Note Page — Tap Zoom 2× to inspect handwriting')" role="button" tabindex="0" class="relative aspect-[16/10] w-full overflow-hidden border border-subtle rounded surface-bg cursor-zoom-in">
+                <img src="${n.previewImage}" alt="${escapeHtml(n.code)} sample note page" loading="lazy" decoding="async" onerror="handleImgFallback(this, '${escapeHtml(n.code)} Preview', '#505a5f')" class="w-full h-full object-cover object-top" />
+                <span class="absolute bottom-1.5 right-1.5 bg-[#0b0c0c]/80 text-white text-[11px] font-bold px-2 py-0.5 rounded border border-white/25 pointer-events-none">Preview · 🔍</span>
+              </div>
+            ` : ''}
 
             ${isUnlocked
               ? `<button onclick="openNoteReader('${n.id}')" class="gov-btn w-full py-3 text-sm">Read Watermarked Notes &amp; Mnemonics</button>`
@@ -2583,12 +2746,19 @@
       }
       box.innerHTML = list.map((t) => `
         <div class="border-2 border-strong p-4 card-bg space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-xs font-extrabold uppercase px-2 py-0.5 bg-[#1d70b8] text-white">${escapeHtml(t.course)}</span>
-              <h2 class="text-lg font-extrabold text-main mt-1.5">${escapeHtml(t.title)}</h2>
-              <p class="text-sm text-main mt-0.5 inline-flex items-center gap-1 flex-wrap">Tutor: <strong>${escapeHtml(t.tutor)}</strong> ${blueTick()}</p>
-              <p class="text-xs text-muted mt-1">${escapeHtml(t.time)} • ${t.seatsLeft} of ${t.maxSeats} seats left</p>
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-3 min-w-0">
+              ${t.avatarPhoto ? `
+                <button type="button" onclick="openSinglePhoto('${t.avatarPhoto}', '${escapeHtml(t.tutor)} • ${escapeHtml(t.course)} Tutor')" aria-label="View tutor photo" class="shrink-0 mt-0.5 cursor-zoom-in">
+                  <img src="${t.avatarPhoto}" alt="${escapeHtml(t.tutor)}" loading="lazy" decoding="async" onerror="handleImgFallback(this, '${escapeHtml(t.tutor.slice(0,2).toUpperCase())}', '#1d70b8')" class="w-14 h-14 rounded-full border-2 border-strong object-cover object-top surface-bg" />
+                </button>
+              ` : ''}
+              <div class="min-w-0">
+                <span class="text-xs font-extrabold uppercase px-2 py-0.5 bg-[#1d70b8] text-white">${escapeHtml(t.course)}</span>
+                <h2 class="text-lg font-extrabold text-main mt-1.5 leading-snug">${escapeHtml(t.title)}</h2>
+                <p class="text-sm text-main mt-0.5 inline-flex items-center gap-1 flex-wrap">Tutor: <strong>${escapeHtml(t.tutor)}</strong> ${blueTick()}</p>
+                <p class="text-xs text-muted mt-1">${escapeHtml(t.time)} • ${t.seatsLeft} of ${t.maxSeats} seats left</p>
+              </div>
             </div>
             <div class="text-right shrink-0">
               <span class="text-lg font-extrabold text-green block leading-none">${formatNaira(t.price)}</span>
@@ -3008,28 +3178,36 @@
         const seatsLeft = e.tiers.reduce((s, t) => s + t.seatsLeft, 0);
         const minPrice = Math.min(...e.tiers.map((t) => t.price));
         return `
-          <div class="border-2 border-strong p-4 card-bg space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold uppercase px-2 py-0.5 text-white" style="background-color: #5b21b6;">${escapeHtml(e.category)}</span>
-              <span class="text-xs font-extrabold ${seatsLeft > 0 ? 'text-green' : 'text-muted'}">${seatsLeft > 0 ? `${seatsLeft} seats left` : 'SOLD OUT'}</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-extrabold text-main leading-snug">${escapeHtml(e.title)}</h2>
-              <p class="text-xs text-muted mt-1 inline-flex items-center gap-1 flex-wrap">
-                <span>By <strong>${escapeHtml(e.organizer)}</strong></span> ${blueTick()}
-              </p>
-              <p class="text-xs font-bold text-main mt-1">${escapeHtml(e.date)} • ${escapeHtml(e.venue)}</p>
-            </div>
-            <div class="surface-bg border-l-4 p-2.5 text-xs text-main leading-relaxed" style="border-left-color: #5b21b6;">
-              <strong>What this buys:</strong> ${escapeHtml(e.eli5Desc)}
-            </div>
-            <div class="flex items-center justify-between text-xs text-muted">
-              <span>From <strong class="text-base text-green">${formatNaira(minPrice)}</strong></span>
-              <span>Rep forward bonus: ${formatNaira(e.repCut)}/ticket</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="openTicketBuyModal('${e.id}', null)" ${seatsLeft <= 0 ? 'disabled' : ''} class="gov-btn py-2.5 px-2 text-xs text-center ${seatsLeft <= 0 ? 'opacity-50' : ''}">Buy Ticket(s)</button>
-              <button onclick="openForwardTicketModal('${e.id}')" class="gov-btn-secondary py-2.5 px-2 text-xs text-center">Forward to Class Chat</button>
+          <div class="border-2 border-strong card-bg overflow-hidden">
+            ${e.image ? `
+              <div onclick="openSinglePhoto('${e.image}', '${escapeHtml(e.title)} • ${escapeHtml(e.date)} at ${escapeHtml(e.venue)}')" role="button" tabindex="0" class="relative aspect-[16/9] w-full overflow-hidden border-b-2 border-strong surface-bg cursor-zoom-in">
+                <img src="${e.image}" alt="${escapeHtml(e.title)}" loading="lazy" decoding="async" onerror="handleImgFallback(this, '${escapeHtml(e.category)}', '#5b21b6')" class="w-full h-full object-cover" />
+                <span class="absolute top-2 left-2 text-[11px] font-extrabold uppercase px-2 py-0.5 text-white border border-white/25" style="background-color: rgba(91,33,182,0.92);">${escapeHtml(e.category)}</span>
+                <span class="absolute bottom-2 right-2 bg-[#0b0c0c]/80 text-white text-[11px] font-bold px-2 py-0.5 rounded border border-white/25 pointer-events-none">🔍</span>
+              </div>
+            ` : ''}
+            <div class="p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold ${seatsLeft > 0 ? 'text-green' : 'text-muted'}">${seatsLeft > 0 ? `${seatsLeft} seats left` : 'SOLD OUT'}</span>
+                <span class="text-xs text-muted">Rep forward bonus: ${formatNaira(e.repCut)}/ticket</span>
+              </div>
+              <div>
+                <h2 class="text-lg font-extrabold text-main leading-snug">${escapeHtml(e.title)}</h2>
+                <p class="text-xs text-muted mt-1 inline-flex items-center gap-1 flex-wrap">
+                  <span>By <strong>${escapeHtml(e.organizer)}</strong></span> ${blueTick()}
+                </p>
+                <p class="text-xs font-bold text-main mt-1">${escapeHtml(e.date)} • ${escapeHtml(e.venue)}</p>
+              </div>
+              <div class="surface-bg border-l-4 p-2.5 text-xs text-main leading-relaxed" style="border-left-color: #5b21b6;">
+                <strong>What this buys:</strong> ${escapeHtml(e.eli5Desc)}
+              </div>
+              <div class="flex items-center justify-between text-xs text-muted">
+                <span>From <strong class="text-base text-green">${formatNaira(minPrice)}</strong></span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="openTicketBuyModal('${e.id}', null)" ${seatsLeft <= 0 ? 'disabled' : ''} class="gov-btn py-2.5 px-2 text-xs text-center ${seatsLeft <= 0 ? 'opacity-50' : ''}">Buy Ticket(s)</button>
+                <button onclick="openForwardTicketModal('${e.id}')" class="gov-btn-secondary py-2.5 px-2 text-xs text-center">Forward to Class Chat</button>
+              </div>
             </div>
           </div>
         `;
@@ -3047,6 +3225,12 @@
             <span class="text-xs font-extrabold uppercase" style="color: #5b21b6;">Buy Single-Use QR Ticket(s)</span>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
           </div>
+          ${evt.image ? `
+            <div onclick="openSinglePhoto('${evt.image}', '${escapeHtml(evt.title)}')" role="button" tabindex="0" class="relative aspect-[21/9] max-h-36 w-full overflow-hidden border-2 border-strong surface-bg mb-3 cursor-zoom-in">
+              <img src="${evt.image}" alt="${escapeHtml(evt.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+              <span class="absolute bottom-1.5 right-1.5 bg-[#0b0c0c]/80 text-white text-[11px] font-bold px-2 py-0.5 rounded border border-white/25 pointer-events-none">🔍</span>
+            </div>
+          ` : ''}
           <h2 class="text-xl font-extrabold text-main leading-tight">${escapeHtml(evt.title)}</h2>
           <p class="text-xs text-muted mt-1 mb-3">${escapeHtml(evt.date)} • ${escapeHtml(evt.venue)}</p>
 
@@ -3505,14 +3689,24 @@
       container.innerHTML = visible.map((d) => {
         const msg = `Hi ${d.seller.split(' ')[0]}, I saw your "${d.title}" (${formatNaira(d.price)}) on CampusOS. Is it still available?`;
         return `
-          <div class="border-2 border-strong p-4 card-bg space-y-2 ${d.sold ? 'opacity-65' : ''}">
-            <div class="flex items-baseline justify-between gap-2">
-              <h2 class="text-base font-extrabold text-main">${escapeHtml(d.title)}</h2>
-              <span class="text-base font-extrabold text-green shrink-0">${d.sold ? 'SOLD' : formatNaira(d.price)}</span>
+          <div class="border-2 border-strong p-3.5 card-bg space-y-2.5 ${d.sold ? 'opacity-65' : ''}">
+            <div class="flex items-start gap-3">
+              ${d.image ? `
+                <div onclick="openSinglePhoto('${d.image}', '${escapeHtml(d.title)} (${formatNaira(d.price)}) — ${escapeHtml(d.condition || 'Used')} • Tap Zoom 2× to inspect')" role="button" tabindex="0" class="relative w-28 h-28 shrink-0 rounded-md overflow-hidden border border-strong surface-bg cursor-zoom-in">
+                  <img src="${d.image}" alt="${escapeHtml(d.title)}" loading="lazy" decoding="async" onerror="handleImgFallback(this, 'ITEM', '#505a5f')" class="w-full h-full object-cover" />
+                  ${d.condition ? `<span class="absolute top-1 left-1 bg-[#0b0c0c]/85 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">${escapeHtml(d.condition)}</span>` : ''}
+                  <span class="absolute bottom-1 right-1 bg-[#0b0c0c]/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded border border-white/25 pointer-events-none">🔍</span>
+                </div>
+              ` : ''}
+              <div class="flex-1 min-w-0 space-y-1">
+                <h2 class="text-base font-extrabold text-main leading-snug">${escapeHtml(d.title)}</h2>
+                <p class="text-base font-extrabold text-green leading-none">${d.sold ? 'SOLD' : formatNaira(d.price)}</p>
+                <p class="text-xs text-muted inline-flex items-center gap-1 flex-wrap pt-0.5">
+                  <span>${escapeHtml(d.seller)}</span> ${blueTick()}
+                </p>
+                <p class="text-[11px] text-muted">${escapeHtml(d.loc)} • ${escapeHtml(d.postedAgo || 'Today')}</p>
+              </div>
             </div>
-            <p class="text-xs text-muted inline-flex items-center gap-1 flex-wrap">
-              <span>Seller: ${escapeHtml(d.seller)}</span> ${blueTick()} <span>• ${escapeHtml(d.loc)} • ${escapeHtml(d.postedAgo || 'Today')}</span>
-            </p>
             ${d.isMine
               ? `<div class="flex items-center justify-between gap-2 pt-1">
                    <span class="text-xs font-bold text-muted">${d.sold ? 'Marked as sold' : 'Listed by you'}</span>
@@ -3523,7 +3717,7 @@
                  </div>`
               : d.sold
                 ? `<p class="text-xs font-bold text-muted pt-1">This item has been sold.</p>`
-                : `<a href="${waLink(d.phone, msg)}" target="_blank" rel="noopener" class="gov-btn-secondary block w-full py-2.5 text-xs text-center mt-1">
+                : `<a href="${waLink(d.phone, msg)}" target="_blank" rel="noopener" class="gov-btn-secondary block w-full py-2.5 text-xs text-center">
                      Message seller on WhatsApp
                    </a>`
             }
@@ -3679,9 +3873,15 @@
             <!-- Owner Header: Photo Avatar + Name + X Blue Tick + Freshness -->
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold text-xs shrink-0" style="background-color: ${r.avatarBg || '#1d70b8'};">
-                  ${escapeHtml(r.initials || r.name.slice(0, 2).toUpperCase())}
-                </div>
+                ${r.avatarPhoto ? `
+                  <button type="button" onclick="openRoommateGallery('${r.id}', 2)" aria-label="View host photo" class="shrink-0 cursor-zoom-in">
+                    <img src="${r.avatarPhoto}" alt="${escapeHtml(r.name)}" loading="lazy" decoding="async" onerror="handleImgFallback(this, '${escapeHtml(r.initials || 'RM')}', '${r.avatarBg || '#1d70b8'}')" class="w-10 h-10 rounded-full border-2 border-strong object-cover object-top surface-bg" />
+                  </button>
+                ` : `
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold text-xs shrink-0" style="background-color: ${r.avatarBg || '#1d70b8'};">
+                    ${escapeHtml(r.initials || r.name.slice(0, 2).toUpperCase())}
+                  </div>
+                `}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1 flex-wrap">
                     <h2 class="text-base font-extrabold text-main leading-tight">${escapeHtml(r.name)}</h2>
@@ -3693,25 +3893,36 @@
               <span class="text-sm font-extrabold text-green shrink-0 text-right">${r.taken ? 'TAKEN' : escapeHtml(r.budget)}</span>
             </div>
 
-            <!-- Swipeable Photo Strip (Owner + Room + Bath/Kitchen + Surroundings) -->
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-              ${(r.photos || []).map((p) => p.url
-                ? `<div class="w-40 h-28 shrink-0 border-2 border-strong relative overflow-hidden bg-black">
-                     <img src="${p.url}" alt="${escapeHtml(p.label)}" class="w-full h-full object-cover" />
-                     <span class="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[10px] font-bold px-2 py-1 truncate">${escapeHtml(p.label)}</span>
-                   </div>`
-                : `<div class="w-40 h-28 shrink-0 border-2 border-strong p-2.5 flex flex-col justify-between text-white" style="background-color: ${p.bg};">
-                     <div class="flex items-center justify-between">
-                       <span class="text-xl leading-none" aria-hidden="true">${p.icon}</span>
-                       <span class="text-[10px] font-extrabold uppercase bg-black/35 px-1.5 py-0.5">Photo</span>
-                     </div>
-                     <div>
-                       <p class="text-xs font-extrabold leading-tight">${escapeHtml(p.label)}</p>
-                       <p class="text-[10px] text-white/90 leading-tight mt-0.5">${escapeHtml(p.caption)}</p>
-                     </div>
-                   </div>`
-              ).join('')}
-            </div>
+            <!-- 3-Photo Bento Gallery (Room Hero + Compound & Host Stack — Tap any tile to open Lightbox) -->
+            ${(r.photos && r.photos.length >= 3 && r.photos[0].url) ? `
+              <div class="grid grid-cols-3 gap-1.5">
+                <div onclick="openRoommateGallery('${r.id}', 0)" role="button" tabindex="0" class="col-span-2 relative aspect-[16/11] overflow-hidden border-2 border-strong surface-bg cursor-zoom-in">
+                  <img src="${r.photos[0].url}" alt="${escapeHtml(r.photos[0].label)}" loading="lazy" decoding="async" onerror="handleImgFallback(this, 'Room', '#00703c')" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-1.5 left-1.5 bg-[#0b0c0c]/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded truncate max-w-[65%] pointer-events-none">${escapeHtml(r.photos[0].label)}</span>
+                  <span class="absolute bottom-1.5 right-1.5 bg-[#0b0c0c]/85 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded border border-white/25 pointer-events-none">1/${r.photos.length} · 🔍</span>
+                </div>
+                <div class="col-span-1 flex flex-col gap-1.5">
+                  <div onclick="openRoommateGallery('${r.id}', 1)" role="button" tabindex="0" class="relative flex-1 overflow-hidden border-2 border-strong surface-bg cursor-zoom-in">
+                    <img src="${r.photos[1].url}" alt="${escapeHtml(r.photos[1].label)}" loading="lazy" decoding="async" onerror="handleImgFallback(this, 'Lodge', '#505a5f')" class="w-full h-full object-cover" />
+                  </div>
+                  <div onclick="openRoommateGallery('${r.id}', 2)" role="button" tabindex="0" class="relative flex-1 overflow-hidden border-2 border-strong surface-bg cursor-zoom-in">
+                    <img src="${r.photos[2].url}" alt="${escapeHtml(r.photos[2].label)}" loading="lazy" decoding="async" onerror="handleImgFallback(this, 'Host', '#1d70b8')" class="w-full h-full object-cover object-top" />
+                  </div>
+                </div>
+              </div>
+            ` : `
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                ${(r.photos || []).map((p, idx) => p.url
+                  ? `<div onclick="openRoommateGallery('${r.id}', ${idx})" role="button" tabindex="0" class="w-40 h-28 shrink-0 border-2 border-strong relative overflow-hidden bg-black cursor-zoom-in">
+                       <img src="${p.url}" alt="${escapeHtml(p.label)}" loading="lazy" decoding="async" class="w-full h-full object-cover ${p.isPortrait ? 'object-top' : ''}" />
+                       <span class="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[10px] font-bold px-2 py-1 truncate">${escapeHtml(p.label)}</span>
+                     </div>`
+                  : `<div class="w-40 h-28 shrink-0 border-2 border-strong p-2.5 flex flex-col justify-between text-white" style="background-color: ${p.bg};">
+                       <span class="text-xs font-extrabold">${escapeHtml(p.label)}</span>
+                     </div>`
+                ).join('')}
+              </div>
+            `}
 
             <!-- Lodge Title + Description -->
             <div class="space-y-1.5">
