@@ -82,7 +82,14 @@ Money-received graphics and payout slips stop thumbs instantly on Nigerian Whats
 * **Visual Identity:** Bespoke Nano Banana square mini-app icons (`assets/icons/*.png`), X-style blue ticks (`#1d9bf0`) for verified students, and preapproved required + optional `#Hashtags` on Roommate Matcher.
 * **Iteration 8 Scope Override (10th Mini-App & Core Upgrades):**
   * **#12 Weekly Class Notes (Standalone in Academics):** Rep-curated weekly scanned notes behind the watermarked reader, priced at **₦100 This Week** (instant Friday motivation for Reps/Scholars) or **₦600 Full Semester Pass**, with **40% Class Scholar / 20% Course Rep / 40% CampusOS** split and **pre-generated AI Memorable Mnemonic Cards** (1-tap WhatsApp Status PNGs, zero live chatbot token drain).
-  * **Standalone Print-from-Bed Broadcast:** Auto-counted PDF pages + `Copies / Duplex / Spiral Bind` + ping multiple open print shops (`Ping First, Pay the Winner` so funds go straight to the accepting shop's Paystack Subaccount with zero escrow).
+  * **Standalone Print-from-Bed Broadcast (Client + Manager Spec):**
+    * *Client side:* Auto-counted PDF pages + `Copies / Duplex / Spiral Bind` + ping multiple open print shops (`Ping First, Pay the Winner` so funds go straight to the accepting shop's Paystack Subaccount with zero escrow).
+    * *Manager side (1-page bookmarked Chrome Queue):* Strictly separated into 4 stages so unpaid PDFs are never printed and paid PDFs are never printed twice:
+      1. **`Incoming Pings`** (`[Accept Job]` — first shop wins).
+      2. **`Waiting for Payment`** (Amber warning: `DO NOT PRINT YET` — auto-expires after 10 mins if student doesn't pay).
+      3. **`PAID — Print Now!`** (Green verified Paystack orders only: `[Open PDF (Ctrl+P)]` + `[Mark Ready + WhatsApp]`).
+      4. **`Ready for Pickup`** (`[Handed Over ✓]` upon showing Pickup Code or Receipt QR), plus a top-bar **`SHOP OPEN / PAUSE ORDERS`** switch for NEPA/generator outages.
+  * **Peer Tutoring (#11) — On-Demand Tutor Requests (Vetoed 11th App):** Kept inside Peer Tutoring via `+ Request a Tutor for Any Course` (`1-on-1` or `Open to Split`). Verified tutors send offers into `Chats & Pay`; student pays a **₦200 Booking Lock** via Paystack to confirm the slot & unlock WhatsApp (zero bypass loss, zero escrow, zero ghosting risk on ₦3k–₦5k), with optional full Paystack payment on delivery for Receipt Lottery entry.
   * **Course Rep Handout QR Scanner:** Offline-cached QR verification on PNG receipts (`VALID ✓` vs `DUPLICATE ALERT — ALREADY COLLECTED`) + `Collected` column in Excel CSV export.
 
 ---
