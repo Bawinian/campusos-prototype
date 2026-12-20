@@ -125,3 +125,11 @@ Only **one** role genuinely needs a separate screen in v1; the other three live 
    * Verified tutors see two extra buttons in the normal app: `+ Host a Group Crash Course` and a `Student Tutor Requests` feed where they tap `Send Offer (Time, Venue, Price)` — which posts directly into the student's `Chats & Pay` thread.
 4. **Errand Runner (Zero Separate View Needed!):**
    * Any verified student is already a runner on the exact same `Hostel Micro-Errands` board (`Offer to run this errand`). Once the poster approves them in `Chats & Pay`, everything happens on WhatsApp.
+
+---
+
+## 10. High-Margin Monetization Extensions (See [monetization-and-ideas.md](./monetization-and-ideas.md))
+
+* **Campus Parties, FYB Dinners & Events (Zero New Mini-App in v1):** Run vetted SUG/Dept/Executive event tickets directly through existing **Payment Links + Offline QR Receipts + Offline QR Door Scanner** (₦200–₦300/ticket; kills screenshot-forwarding gate fraud). Park full Event Discovery/Seat Maps in v2+.
+* **1-Hr Student Guide & Out-of-State Lodge Video Inspection:** Run seasonally inside **Errands (#7)** / **Roommates (#10)** using a **₦200 Booking Lock** + same-gender safety filter (no printed contract needed).
+* **Top Zero-Code v1 Revenue Multipliers:** Shared Holiday Bus Pools (+ QR Boarding Pass), SIWES Technical Report Formatting (reusing FYP Formatter), Exam-Week ₦999 Survival Bundles, and WhatsApp Channel vendor shoutouts (keeps the app ad-free).
