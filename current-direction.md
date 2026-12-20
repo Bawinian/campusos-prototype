@@ -78,3 +78,15 @@ Money-received graphics and payout slips stop thumbs instantly on Nigerian Whats
 * **Hostel Micro-Errands:** Explicit `Buyer sends item money on WhatsApp first` vs `Pay runner on delivery` badge to prevent cash-upfront cancellations.
 * **Move-Out Declutter Market:** Blunt top safety banner (`Inspect in person on campus before paying. Never transfer first.`), freshness timestamps, and `Mark as Sold`.
 * **FYP Formatter:** Clear Before/After formatting preview + 1 free re-format on the same Paystack reference.
+* **Hostel Errands Approvals in `Chats & Pay`:** Runner acceptances arrive in `Hostel Errands` with Name + X blue tick, Matric No., Level, and Phone for `Approve & WhatsApp` / `Decline (Re-open)` (expires in 10 mins if ignored).
+* **Visual Identity:** Bespoke Nano Banana square mini-app icons (`assets/icons/*.png`), X-style blue ticks (`#1d9bf0`) for verified students, and preapproved required + optional `#Hashtags` on Roommate Matcher.
+
+---
+
+## 7. First-Principles Red-Teaming Protocol (Working Style)
+
+Whenever we discuss, design, or audit a feature in CampusOS:
+1. **Ask the uncomfortable questions out loud** from *both* sides of the transaction (e.g., Student vs. Print Shop Manager, Student vs. Course Rep, Room Seeker vs. Room Owner) — even if the answer seems obvious — and answer them clearly for the user's benefit.
+2. **Test against Nigerian campus realities:** Weak 3G/MTN data, NEPA/generator outages, cash-upfront friction, WhatsApp forwarding/piracy, fake alerts, agents/trolls, and zero-signup cache clears.
+3. **Separate real catches from nitpicks:** Explicitly flag whether a detail is a critical UX/semantic/trust flaw or a minor polish item.
+4. **Enforce the Active Scope Guard:** Always state what stays **IN v1** (lean, zero-escrow, WhatsApp-assisted) vs. what gets **PARKED in v2+** (heavy backend, real-time chat, legal arbitration, moderation queues).
