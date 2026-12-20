@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <link rel="icon" href="data:," />
   <title>CampusOS — Student Payments, Academics &amp; Campus Hustle</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -214,12 +214,32 @@
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop { animation: popIn 0.18s ease-out forwards; }
+
+    /* Mobile Chrome 100dvh lock: prevents address-bar resize jumps & pull-to-refresh glitches */
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior-y: none;
+    }
+    #app-shell {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    #main-content, #wa-messages-scroll, .drawer-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    .safe-pb {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
   </style>
 </head>
-<body class="min-h-screen flex justify-center">
+<body class="flex justify-center">
 
   <!-- Mobile App Container -->
-  <div id="app-shell" class="relative w-full max-w-[430px] min-h-screen app-bg sm:border-x border-subtle flex flex-col shadow-xl overflow-x-hidden">
+  <div id="app-shell" class="relative w-full max-w-[430px] app-bg sm:border-x border-subtle flex flex-col shadow-xl overflow-hidden">
 
     <!-- Plain-English Notification Toast (Positioned above bottom bar so it NEVER blocks header Back button) -->
     <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[100] hidden w-[92%] max-w-[400px] pointer-events-none">
@@ -232,7 +252,7 @@
     </div>
 
     <!-- GOV.UK Style Top Header (Clean Student Info + Real Light/Dark Toggle) -->
-    <header id="global-header" class="sticky top-0 z-30 border-b-4 px-4 py-3 flex items-center justify-between gap-3"
+    <header id="global-header" class="shrink-0 z-30 border-b-4 px-4 py-3 flex items-center justify-between gap-3"
             style="background-color: var(--bg-header); color: var(--text-header); border-bottom-color: var(--accent-green);">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
@@ -251,12 +271,12 @@
     </header>
 
     <!-- Main Scrollable Viewport -->
-    <main id="main-content" class="flex-1 pb-28 overflow-y-auto no-scrollbar">
+    <main id="main-content" class="flex-1 min-h-0 pb-24 overflow-y-auto no-scrollbar">
       <!-- Dynamic Content -->
     </main>
 
     <!-- Bottom Navigation (3 Unmistakable Tabs with Student-Friendly Subtitles) -->
-    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 app-bg border-t-2 border-strong grid grid-cols-3">
+    <nav id="bottom-nav" class="shrink-0 w-full z-30 app-bg border-t-2 border-strong grid grid-cols-3" style="padding-bottom: env(safe-area-inset-bottom);">
       <button onclick="switchTab('chats')" id="nav-chats" class="py-3 flex flex-col items-center justify-center border-t-4">
         <span class="text-sm font-extrabold">Chats &amp; Pay</span>
         <span id="nav-chats-sub" class="text-[11px] font-bold"></span>
@@ -269,12 +289,12 @@
 
       <button onclick="switchTab('hustle')" id="nav-hustle" class="py-3 flex flex-col items-center justify-center border-t-4">
         <span class="text-sm font-extrabold">Hustle</span>
-        <span class="text-[11px] font-medium">Errands, Market, Rooms</span>
+        <span class="text-[11px] font-medium">Tickets, Errands, Rooms</span>
       </button>
     </nav>
 
-    <!-- Modal / Bottom Sheet Container -->
-    <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75"></div>
+    <!-- Modal / Bottom Sheet Container (Tap backdrop to close, dvh-safe) -->
+    <div id="modal-root" onclick="if(event.target===this) closeModal();" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 overscroll-contain"></div>
 
     <!-- Full-Screen Watermarked CBT Overlay -->
     <div id="cbt-overlay" class="fixed inset-0 z-50 hidden app-bg flex-col max-w-[430px] mx-auto sm:border-x border-strong no-print select-none" oncontextmenu="return false;"></div>
@@ -1372,7 +1392,7 @@
       }
 
       const main = document.getElementById('main-content');
-      main.className = inThread ? 'flex-1 flex flex-col h-screen' : 'flex-1 pb-28 overflow-y-auto no-scrollbar';
+      main.className = inThread ? 'flex-1 flex flex-col min-h-0 overflow-hidden' : 'flex-1 min-h-0 pb-24 overflow-y-auto no-scrollbar';
 
       if (state.activeTab === 'chats') {
         main.innerHTML = inThread ? renderChatThread(state.activeChatId) : renderWhatsAppChatList();
@@ -2014,7 +2034,7 @@
     function openAnnouncementModal(chatId) {
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto">
           <div class="flex justify-between items-center mb-3">
             <h2 class="text-xl font-extrabold text-main">Post Course Rep Announcement</h2>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
@@ -2776,7 +2796,7 @@
     function openRequestTutorModal() {
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto">
           <div class="flex justify-between items-center mb-2">
             <h2 class="text-xl font-extrabold text-main">Request a Tutor</h2>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
@@ -3220,21 +3240,27 @@
       const root = document.getElementById('modal-root');
 
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 p-5 max-h-[92vh] overflow-y-auto" style="border-top-color: #5b21b6;">
-          <div class="flex justify-between items-center mb-2">
+        <form onsubmit="submitTicketBuyForm(event, '${evt.id}', '${fromChatId || ''}')"
+          class="w-full max-w-[430px] app-bg border-t-4 flex flex-col max-h-[88dvh] overflow-hidden" style="border-top-color: #5b21b6;">
+          <!-- 1. Sticky Drawer Header (Never scrolls away) -->
+          <div class="shrink-0 px-4 py-3 border-b border-subtle flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold uppercase" style="color: #5b21b6;">Buy Single-Use QR Ticket(s)</span>
-            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
+            <button type="button" onclick="closeModal()" class="text-sm font-bold underline text-main px-1 py-0.5">Close</button>
           </div>
-          ${evt.image ? `
-            <div onclick="openSinglePhoto('${evt.image}', '${escapeHtml(evt.title)}')" role="button" tabindex="0" class="relative aspect-[21/9] max-h-36 w-full overflow-hidden border-2 border-strong surface-bg mb-3 cursor-zoom-in">
-              <img src="${evt.image}" alt="${escapeHtml(evt.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
-              <span class="absolute bottom-1.5 right-1.5 bg-[#0b0c0c]/80 text-white text-[11px] font-bold px-2 py-0.5 rounded border border-white/25 pointer-events-none">🔍</span>
-            </div>
-          ` : ''}
-          <h2 class="text-xl font-extrabold text-main leading-tight">${escapeHtml(evt.title)}</h2>
-          <p class="text-xs text-muted mt-1 mb-3">${escapeHtml(evt.date)} • ${escapeHtml(evt.venue)}</p>
 
-          <form onsubmit="submitTicketBuyForm(event, '${evt.id}', '${fromChatId || ''}')" class="space-y-3">
+          <!-- 2. Independently Scrollable Body -->
+          <div class="flex-1 min-h-0 overflow-y-auto drawer-scroll p-4 space-y-3">
+            ${evt.image ? `
+              <div onclick="openSinglePhoto('${evt.image}', '${escapeHtml(evt.title)}')" role="button" tabindex="0" class="relative h-24 w-full overflow-hidden border-2 border-strong surface-bg cursor-zoom-in">
+                <img src="${evt.image}" alt="${escapeHtml(evt.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+                <span class="absolute bottom-1.5 right-1.5 bg-[#0b0c0c]/80 text-white text-[11px] font-bold px-2 py-0.5 rounded border border-white/25 pointer-events-none">🔍</span>
+              </div>
+            ` : ''}
+            <div>
+              <h2 class="text-lg font-extrabold text-main leading-tight">${escapeHtml(evt.title)}</h2>
+              <p class="text-xs text-muted mt-0.5">${escapeHtml(evt.date)} • ${escapeHtml(evt.venue)}</p>
+            </div>
+
             <div>
               <label for="tkt-tier" class="block text-xs font-bold text-main mb-1">1. Choose ticket type</label>
               <select id="tkt-tier" onchange="updateTicketBuyPreview('${evt.id}')" class="gov-input w-full px-3 py-2.5 text-sm font-semibold">
@@ -3251,7 +3277,7 @@
               </select>
             </div>
 
-            <div id="tkt-eli5-box" class="surface-bg border-l-4 p-3 text-xs text-main leading-relaxed" style="border-left-color: #5b21b6;"></div>
+            <div id="tkt-eli5-box" class="surface-bg border-l-4 p-2.5 text-xs text-main leading-relaxed" style="border-left-color: #5b21b6;"></div>
 
             <div class="surface-bg border-2 border-strong p-3 text-xs space-y-1">
               <div class="flex justify-between"><span class="text-muted">Ticket subtotal</span><strong id="tkt-sub">₦0</strong></div>
@@ -3260,9 +3286,13 @@
             </div>
 
             <p class="text-[11px] text-muted">Tickets are non-refundable unless the organizer cancels the event.</p>
+          </div>
+
+          <!-- 3. Sticky Bottom CTA Footer (Always visible & tappable!) -->
+          <div class="shrink-0 p-3 border-t-2 border-strong app-bg safe-pb">
             <button id="tkt-submit-btn" type="submit" class="gov-btn w-full py-3.5 text-sm">Continue to Paystack</button>
-          </form>
-        </div>
+          </div>
+        </form>
       `;
       root.classList.remove('hidden'); root.classList.add('flex');
       updateTicketBuyPreview(eventId);
@@ -3364,7 +3394,7 @@
       const tickets = filterOrderId ? state.myTickets.filter((t) => t.orderId === filterOrderId) : state.myTickets;
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 p-5 max-h-[92vh] overflow-y-auto space-y-3" style="border-top-color: #5b21b6;">
+        <div class="w-full max-w-[430px] app-bg border-t-4 p-5 max-h-[88dvh] drawer-scroll overflow-y-auto space-y-3" style="border-top-color: #5b21b6;">
           <div class="flex justify-between items-center">
             <div>
               <h2 class="text-xl font-extrabold text-main">${filterOrderId ? 'Your Single-Use Tickets' : `My Tickets (${tickets.length})`}</h2>
@@ -4156,7 +4186,7 @@
       const root = document.getElementById('modal-root');
 
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto">
           <div class="flex items-start justify-between gap-2 mb-3">
             <div>
               <p class="text-xs font-extrabold text-green uppercase">15-second checkout • No password needed</p>
@@ -4372,7 +4402,7 @@
       const root = document.getElementById('modal-root');
 
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 p-5 max-h-[92vh] overflow-y-auto" style="border-top-color: var(--accent-green);">
+        <div class="w-full max-w-[430px] app-bg border-t-4 p-5 max-h-[88dvh] drawer-scroll overflow-y-auto" style="border-top-color: var(--accent-green);">
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-extrabold uppercase text-green">${isMyReceipt ? 'Your Private Receipt & QR' : 'Rep Verification Only (No Download)'}</span>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
@@ -4445,7 +4475,7 @@
       const root = document.getElementById('modal-root');
 
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto space-y-3">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto space-y-3">
           <div class="flex justify-between items-start gap-2">
             <div>
               <span class="text-[11px] font-extrabold uppercase text-green">${isRep ? 'Course Rep Paid Table' : 'Verified Paid List (Read-Only)'}</span>
@@ -4572,7 +4602,7 @@
       const root = document.getElementById('modal-root');
 
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto space-y-3">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto space-y-3">
           <div class="flex justify-between items-center">
             <div>
               <h2 class="text-xl font-extrabold text-main">Scan Handout QR</h2>
@@ -4747,7 +4777,7 @@
     function openPrintFromBedModal() {
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto">
           <div class="flex justify-between items-center mb-2">
             <h2 class="text-xl font-extrabold text-main">Print from Bed</h2>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
@@ -4848,7 +4878,7 @@
       const root = document.getElementById('modal-root');
 
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto">
           <div class="flex justify-between items-center mb-3">
             <h2 class="text-xl font-extrabold text-main">Create a payment request</h2>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
@@ -4941,7 +4971,7 @@
     function openPostErrandModal() {
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto">
           <div class="flex justify-between items-center mb-3">
             <h2 class="text-xl font-extrabold text-main">Post a hostel errand</h2>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
@@ -5044,7 +5074,7 @@
       const cat = state.roommateTagCatalog;
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto">
           <div class="flex justify-between items-center mb-2">
             <h2 class="text-xl font-extrabold text-main">Post your lodge</h2>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
@@ -5201,7 +5231,7 @@
       state.selectedRepId = null;
       const root = document.getElementById('modal-root');
       root.innerHTML = `
-        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto">
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto">
           <div class="flex justify-between items-center mb-2">
             <h2 class="text-xl font-extrabold text-main">Unlock ${escapeHtml(course.code)}</h2>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
