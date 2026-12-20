@@ -264,12 +264,12 @@
 
       <button onclick="switchTab('academics')" id="nav-academics" class="py-3 flex flex-col items-center justify-center border-t-4">
         <span class="text-sm font-extrabold">Academics</span>
-        <span class="text-[11px] font-medium">CBT, Tutors, FYP</span>
+        <span class="text-[11px] font-medium">Notes, Print, CBT</span>
       </button>
 
       <button onclick="switchTab('hustle')" id="nav-hustle" class="py-3 flex flex-col items-center justify-center border-t-4">
         <span class="text-sm font-extrabold">Hustle</span>
-        <span class="text-[11px] font-medium">Errands, Market</span>
+        <span class="text-[11px] font-medium">Errands, Market, Rooms</span>
       </button>
     </nav>
 
@@ -353,6 +353,7 @@
               method: 'Paystack',
               ref: 'COS-MTH-8824',
               reaction: '✅',
+              reactionBy: 'Chidi',
             },
             {
               id: 'm-chuks',
@@ -370,6 +371,7 @@
               method: 'Paystack',
               ref: 'COS-DUE-9102',
               reaction: '👍',
+              reactionBy: 'Chidi',
             },
             {
               id: 'm-due-1',
@@ -389,6 +391,7 @@
               dateGroup: 'Today',
               time: '11:40 AM',
               reaction: null,
+              reactionBy: null,
             },
           ],
         },
@@ -416,7 +419,7 @@
               runnerPhone: '0809-441-2209',
               runnerWa: '2348094412209',
               verified: true,
-              itemTitle: 'Errand Offer: Buy cold pure water & 2 Gala from Gate 2',
+              itemTitle: 'Buy cold pure water & 2 Gala from Gate 2',
               note: 'Route: Gate 2 → Hostel B Rm 214 • Expires in 10 mins if not approved.',
               amount: 400,
               fee: 0,
@@ -424,6 +427,7 @@
               dateGroup: 'Today',
               time: '11:49 AM',
               reaction: null,
+              reactionBy: null,
             },
           ],
         },
@@ -455,6 +459,7 @@
               method: 'Paystack',
               ref: 'COS-PRT-0482',
               reaction: '🔥',
+              reactionBy: 'De-Grace',
             },
           ],
         },
@@ -485,6 +490,7 @@
               dateGroup: 'Yesterday',
               time: '6:05 PM',
               reaction: null,
+              reactionBy: null,
             },
           ],
         },
@@ -507,13 +513,14 @@
               itemTitle: 'Lab Coat & Safety Goggles',
               note: 'Paid via Paystack',
               amount: 3500,
-              fee: 100,
+              fee: 200,
               feeLabel: 'fee',
               dateGroup: 'Dec 15',
               time: '2:20 PM',
               method: 'Paystack',
               ref: 'COS-LAB-4410',
               reaction: '✅',
+              reactionBy: 'Dept Admin',
             },
           ],
         },
@@ -542,6 +549,7 @@
               method: 'Paystack',
               ref: 'COS-MTH-1120',
               reaction: '🙏',
+              reactionBy: 'Chidi',
             },
           ],
         },
@@ -890,6 +898,7 @@
       try { localStorage.setItem('campusos-theme', state.theme); } catch (_) {}
       applyTheme();
       renderApp();
+      showToast(state.theme === 'dark' ? 'Switched to Dark Mode.' : 'Switched to Light Mode.');
     }
 
     function resetScroll() {
@@ -1047,11 +1056,15 @@
         }
       });
 
-      const unpaidTotal = getTotalUnpaidCount();
+      const unpaidOnly = state.chats.reduce((acc, c) => acc + getUnpaidRequests(c).length, 0);
+      const offersOnly = state.chats.reduce((acc, c) => acc + getPendingOffers(c).length, 0);
       const sub = document.getElementById('nav-chats-sub');
       if (sub) {
-        sub.textContent = unpaidTotal > 0 ? `${unpaidTotal} unpaid` : 'All paid';
-        sub.style.color = unpaidTotal > 0 ? 'var(--accent-green)' : 'var(--text-secondary)';
+        const parts = [];
+        if (unpaidOnly > 0) parts.push(`${unpaidOnly} unpaid`);
+        if (offersOnly > 0) parts.push(`${offersOnly} offer`);
+        sub.textContent = parts.length ? parts.join(' • ') : 'All caught up';
+        sub.style.color = parts.length ? 'var(--accent-green)' : 'var(--text-secondary)';
       }
 
       const main = document.getElementById('main-content');
@@ -1214,14 +1227,14 @@
         </div>
       ` : '';
 
-      // Person vs Item label toggle strip (Brief Law #3)
+      // Person vs Item label toggle strip (Brief Law #3 — plain English)
       const labelToggleStrip = `
         <div class="app-bg border-b border-subtle px-4 py-1.5 flex items-center justify-between shrink-0 text-xs">
-          <span class="text-muted font-medium">Show title as:</span>
+          <span class="text-muted font-medium">Show first:</span>
           <div class="flex gap-2">
-            <button onclick="state.bubbleLabelMode='person';renderApp();" class="font-bold ${state.bubbleLabelMode === 'person' ? 'text-main underline decoration-2 underline-offset-4' : 'text-muted'}">Person name</button>
+            <button onclick="state.bubbleLabelMode='person';renderApp();showToast('Showing who paid / asked first.');" class="font-bold ${state.bubbleLabelMode === 'person' ? 'text-main underline decoration-2 underline-offset-4' : 'text-muted'}">Who paid</button>
             <span class="text-muted">|</span>
-            <button onclick="state.bubbleLabelMode='item';renderApp();" class="font-bold ${state.bubbleLabelMode === 'item' ? 'text-main underline decoration-2 underline-offset-4' : 'text-muted'}">Item name</button>
+            <button onclick="state.bubbleLabelMode='item';renderApp();showToast('Showing what the payment is for first.');" class="font-bold ${state.bubbleLabelMode === 'item' ? 'text-main underline decoration-2 underline-offset-4' : 'text-muted'}">What it's for</button>
           </div>
         </div>
       `;
@@ -1249,6 +1262,25 @@
           ? (fee > 0 ? `${formatNaira(msg.amount)} + ${formatNaira(fee)} ${msg.feeLabel || 'fee'}` : 'Cash / ₦0 fee')
           : feeText;
 
+        // ELI5 Plain-English Context Strip at top of every bubble so nothing is ambiguous
+        const shortSender = msg.senderName.split(' ')[0];
+        let eli5Banner = '';
+        if (msg.kind === 'errand_offer') {
+          eli5Banner = msg.offerStatus === 'approved'
+            ? `You approved ${shortSender} to run your errand`
+            : msg.offerStatus === 'declined'
+              ? `You declined ${shortSender}'s errand offer`
+              : `${shortSender} wants to run your errand`;
+        } else if (msg.kind === 'request') {
+          if (msg.isMine) eli5Banner = 'You asked others to pay (share link below)';
+          else if (msg.paidByMe) eli5Banner = `You paid ${shortSender}'s request ✓`;
+          else if (msg.isPrintRequest) eli5Banner = `${msg.senderName} accepted your print — pay to start`;
+          else if (msg.isTutorBookingLock) eli5Banner = `${shortSender} sent you a tutor offer — pay ₦200 to lock slot`;
+          else eli5Banner = `${shortSender} is asking you to pay`;
+        } else {
+          eli5Banner = isOut ? 'You paid ✓' : `${shortSender} paid ✓`;
+        }
+
         let extraRunnerMeta = '';
         let actionHtml = '';
 
@@ -1267,7 +1299,7 @@
               </div>
             `;
           } else if (msg.offerStatus === 'approved') {
-            const waText = `Hi ${msg.senderName.split(' ')[0]}, I approved your CampusOS errand offer (${msg.itemTitle}).`;
+            const waText = `Hi ${shortSender}, I approved your CampusOS errand offer (${msg.itemTitle}).`;
             actionHtml = `
               <div class="space-y-1.5 w-full">
                 <p class="text-xs font-extrabold text-green">Approved ✓ — Runner confirmed</p>
@@ -1308,8 +1340,12 @@
           }
         } else {
           const collectedAt = msg.ref ? state.collectedRefs[msg.ref] : null;
+          const tutorWaHtml = msg.tutorWa
+            ? `<a href="${waLink(msg.tutorWa, `Hi ${msg.tutorName || 'Tutor'}, I just paid the ₦200 Booking Lock on CampusOS (${msg.itemTitle}) — Ref: ${msg.ref}. Let's confirm our session!`)}" target="_blank" rel="noopener" class="gov-btn px-3 py-1.5 text-xs inline-block">Chat with ${escapeHtml((msg.tutorName || 'Tutor').split(' ')[0])} on WhatsApp</a>`
+            : '';
           actionHtml = `
             <div class="flex items-center gap-2.5 flex-wrap">
+              ${tutorWaHtml}
               <button onclick="openReceiptModal('${chat.id}', '${msg.id}')" class="text-xs font-bold link-blue underline underline-offset-2">
                 View receipt &amp; QR
               </button>
@@ -1320,11 +1356,15 @@
         }
 
         const showTick = isPerson && (msg.verified || msg.senderMatric === 'Course Rep' || msg.senderMatric === 'Verified Peer Tutor');
+        const reactionLabel = msg.reaction ? `${msg.reactionBy || 'You'} reacted ${msg.reaction}` : '';
 
         return `
           ${divider}
           <div class="flex ${isOut ? 'justify-end' : 'justify-start'}">
             <div class="max-w-[90%] w-full sm:w-auto rounded-xl px-3.5 py-3 shadow-sm ${isOut ? 'wa-bubble-out' : 'wa-bubble-in'}">
+              <!-- ELI5 Plain-English Action Context -->
+              <p class="text-[11px] font-extrabold uppercase tracking-wide mb-1" style="color: ${msg.kind === 'request' && !msg.paidByMe && !msg.isMine ? 'var(--accent-blue)' : 'var(--accent-green)'};">${escapeHtml(eli5Banner)}</p>
+
               <!-- Top Line: Primary Label + Consistent Amount -->
               <div class="flex items-start justify-between gap-3 mb-1">
                 <span class="text-sm font-extrabold text-main leading-snug inline-flex items-center gap-1 flex-wrap">
@@ -1351,7 +1391,7 @@
                 </div>
               </div>
 
-              <!-- 1-Tap Emoji Reactions (Brief Law #3) -->
+              <!-- 1-Tap Emoji Reactions with Explicit Who Reacted -->
               <div class="mt-2 pt-2 border-t border-black/10 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1">
                   ${reactions.map((emoji) => `
@@ -1363,7 +1403,7 @@
                     </button>
                   `).join('')}
                 </div>
-                ${msg.reaction ? `<span class="text-[11px] font-bold text-main">Reacted ${msg.reaction}</span>` : ''}
+                ${reactionLabel ? `<span class="text-[11px] font-bold text-main">${escapeHtml(reactionLabel)}</span>` : ''}
               </div>
             </div>
           </div>
@@ -1483,8 +1523,17 @@
       const chat = state.chats.find((c) => c.id === chatId);
       const msg = chat?.messages.find((m) => m.id === msgId);
       if (!msg) return;
-      msg.reaction = msg.reaction === emoji ? null : emoji;
-      renderApp();
+      if (msg.reaction === emoji && msg.reactionBy === 'You') {
+        msg.reaction = null;
+        msg.reactionBy = null;
+        renderApp();
+        showToast('Reaction removed.');
+      } else {
+        msg.reaction = emoji;
+        msg.reactionBy = 'You';
+        renderApp();
+        showToast(`You reacted ${emoji}.`);
+      }
     }
 
     /*************************************************************************
@@ -1823,7 +1872,7 @@
 
               <!-- Quote Breakdown -->
               <div class="surface-bg border-2 border-strong p-3 text-xs space-y-1">
-                <div class="flex justify-between text-muted"><span>Print (${d.pages} pgs × ${d.copies} • ${d.rate === 150 ? 'Color' : 'B&W'}${d.duplex ? ' • Duplex' : ''})</span><span>${formatNaira(q.printSub)}</span></div>
+                <div class="flex justify-between text-muted"><span>Print (${d.pages} pgs × ${d.copies} • ${d.rate === 150 ? 'Color' : 'B&W'}${d.duplex ? ' • Front & Back' : ''})</span><span>${formatNaira(q.printSub)}</span></div>
                 ${q.bindCost > 0 ? `<div class="flex justify-between text-muted"><span>Spiral Binding</span><span>${formatNaira(q.bindCost)}</span></div>` : ''}
                 <div class="flex justify-between text-muted"><span>Queue-skip fee</span><span>${formatNaira(q.queueFee)}</span></div>
                 <div class="flex justify-between border-t border-subtle pt-1.5 text-sm font-extrabold text-main"><span>Estimated Total (pay after shop accepts)</span><span class="text-green">${formatNaira(q.total)}</span></div>
@@ -1874,7 +1923,7 @@
         const q = calcPrintDraftQuote();
         const printChat = state.chats.find((c) => c.id === winner.chatId) || state.chats.find((c) => c.isPrintShop);
         const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const specStr = `${d.pages} pgs × ${d.copies} • ${d.rate === 150 ? 'Color' : 'B&W'}${d.duplex ? ' • Duplex' : ''}${d.spiral ? ' • Spiral' : ''}`;
+        const specStr = `${d.pages} pgs × ${d.copies} • ${d.rate === 150 ? 'Color' : 'B&W'}${d.duplex ? ' • Front & Back' : ''}${d.spiral ? ' • Spiral' : ''}`;
 
         printChat.messages.push({
           id: 'm-prt-req-' + Date.now(),
@@ -2109,6 +2158,9 @@
       sadiqChat.messages.push({
         id: 'm-tr-offer-' + Date.now(),
         kind: 'request',
+        isTutorBookingLock: true,
+        tutorWa: '2348039988776',
+        tutorName: 'Sadiq Bello',
         campaignId: null,
         direction: 'in',
         isMine: false,
@@ -2125,6 +2177,7 @@
         dateGroup: 'Today',
         time: nowStr,
         reaction: null,
+        reactionBy: null,
       });
       sadiqChat.lastActivityTs = Date.now();
       renderApp();
@@ -2253,7 +2306,14 @@
 
     function toggleClearance(id) {
       const item = state.siwes.clearance.find((c) => c.id === id);
-      if (item) { item.done = !item.done; renderApp(); }
+      if (item) {
+        item.done = !item.done;
+        const doneCount = state.siwes.clearance.filter((c) => c.done).length;
+        renderApp();
+        showToast(doneCount === state.siwes.clearance.length
+          ? 'All clearance offices ticked off! Ready for graduation.'
+          : `${doneCount} of ${state.siwes.clearance.length} clearance offices done.`);
+      }
     }
 
     function renderFypApp() {
@@ -2267,7 +2327,7 @@
             [
               'Select your faculty formatting standard (IEEE, APA 7th, or Harvard).',
               'Attach your .docx project draft (or test with the preloaded sample).',
-              'Complete the ₦2,500 Paystack checkout to unlock your formatted .docx and 10-slide .pptx defense presentation.'
+              'Complete the ₦2,450 Paystack checkout (priced under ₦2,500 to avoid extra bank fees) to unlock your formatted .docx and 10-slide .pptx defense deck.'
             ],
             'assets/icons/fyp.png'
           )}
@@ -2293,7 +2353,7 @@
 
               ${!state.fyp.formatted
                 ? `<button onclick="startFypCheckout()" class="gov-btn w-full py-3.5 text-sm">
-                    Format .DOCX &amp; Generate 10 Slides (₦2,500)
+                    Format .DOCX &amp; Generate 10 Slides (₦2,450)
                   </button>`
                 : `<div class="surface-bg border-l-4 p-4 space-y-3" style="border-left-color: var(--accent-green);">
                     <p class="text-sm font-extrabold text-green">Done! Formatted using ${escapeHtml(state.fyp.template)}.</p>
@@ -2323,7 +2383,7 @@
       openUnifiedCheckout({
         title: 'FYP Formatter + 10 Defense Slides',
         subtitle: `${state.fyp.fileName} • ${state.fyp.template}`,
-        amount: 2500,
+        amount: 2450,
         fee: 0,
         feeLabel: 'fee',
         onSuccess: (nowStr) => {
@@ -2338,7 +2398,7 @@
             senderMatric: state.studentProfile.matric,
             itemTitle: `FYP Formatter (${state.fyp.template.split(' ')[0]})`,
             note: `${state.fyp.fileName} + 10 Defense Slides`,
-            amount: 2500,
+            amount: 2450,
             fee: 0,
             feeLabel: 'fee',
             dateGroup: 'Today',
@@ -2346,6 +2406,7 @@
             method: 'Paystack',
             ref: 'COS-FYP-' + Math.floor(1000 + Math.random() * 9000),
             reaction: null,
+            reactionBy: null,
           });
           deptChat.lastActivityTs = Date.now();
           renderApp();
@@ -2614,6 +2675,7 @@
     function toggleRoommateHashtagFilter(tag) {
       state.roommateHashtagFilter = state.roommateHashtagFilter === tag ? null : tag;
       renderApp();
+      showToast(state.roommateHashtagFilter ? `Filtering lodges by ${state.roommateHashtagFilter}.` : 'Showing all lodges.');
     }
 
     function renderRoommatesApp() {
@@ -2672,7 +2734,7 @@
               ` : ''}
             </div>
 
-            ${visible.length === 0 ? `<div class="p-6 text-center text-sm text-muted border-2 border-subtle">No lodges match ${escapeHtml(activeTag)}.</div>` : ''}
+            ${visible.length === 0 ? `<div class="p-6 text-center text-sm text-muted border-2 border-subtle space-y-2"><p>No lodges match ${escapeHtml(activeTag)}.</p><button onclick="state.roommateHashtagFilter=null;renderApp();showToast('Showing all lodges.');" class="gov-btn-secondary px-3 py-1.5 text-xs">Clear filter</button></div>` : ''}
 
             ${visible.map((r) => {
               const waText = `Hi ${r.name.split(' ')[0]}, I unlocked your Roommate Matcher profile on CampusOS (${r.lodge}). Is the space still available to inspect?`;
@@ -2969,7 +3031,7 @@
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label for="co-matric" class="block text-xs font-bold text-main mb-1">Matric number</label>
-                <input id="co-matric" type="text" required value="${escapeHtml(state.studentProfile.matric)}" class="gov-input w-full px-3 py-2.5 text-sm uppercase font-mono" />
+                <input id="co-matric" type="text" required value="${escapeHtml(state.studentProfile.matric)}" oninput="const el=document.getElementById('co-matric-confirm');if(el)el.textContent=this.value.trim().toUpperCase()||'—';" class="gov-input w-full px-3 py-2.5 text-sm uppercase font-mono" />
               </div>
               <div>
                 <label for="co-phone" class="block text-xs font-bold text-main mb-1">Phone number</label>
@@ -2984,12 +3046,25 @@
               }
               ${config.repCreditNote ? `<div class="text-xs font-bold text-green pt-0.5">${escapeHtml(config.repCreditNote)}</div>` : ''}
               <div class="flex justify-between border-t border-subtle pt-1.5 text-base font-extrabold"><span>Total</span><span class="text-green">${formatNaira(total)}</span></div>
+              <p class="text-[11px] font-bold text-muted pt-1">Confirm Matric before paying: <strong id="co-matric-confirm" class="font-mono text-main">${escapeHtml(state.studentProfile.matric)}</strong></p>
             </div>
             <button id="btn-pay-submit" type="submit" class="gov-btn w-full py-3.5 text-sm">Pay ${formatNaira(total)} with Paystack</button>
+            <button type="button" onclick="sendParentPayLink()" class="gov-btn-secondary w-full py-2.5 text-xs">Ask Parent / Sponsor to Pay (WhatsApp)</button>
           </form>
         </div>
       `;
       root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function sendParentPayLink() {
+      const cfg = state.pendingCheckout;
+      if (!cfg) return;
+      const name = (document.getElementById('co-name')?.value || state.studentProfile.name).trim();
+      const matric = (document.getElementById('co-matric')?.value || state.studentProfile.matric).trim().toUpperCase();
+      const total = cfg.amount + (cfg.fee || 0);
+      const text = `Hi, please help me pay my "${cfg.title}" (${formatNaira(total)}) for ${name} (${matric}) directly via CampusOS Paystack link: https://campusos.ng/pay/sponsor`;
+      window.open(waLink('', text), '_blank', 'noopener');
+      showToast('Opening WhatsApp to send payment link to your parent/sponsor.');
     }
 
     function submitUnifiedCheckout(e) {
@@ -3036,17 +3111,22 @@
             senderName: state.studentProfile.name,
             senderMatric: state.studentProfile.matric,
             itemTitle: req.itemTitle,
-            note: req.isPrintRequest ? `Sent to Shop • Printing... (Pickup Code ${printPickup})` : 'Paid via Paystack',
+            note: req.isPrintRequest
+              ? `Sent to Shop • Printing... (Pickup Code ${printPickup})`
+              : (req.isTutorBookingLock ? `Slot locked with ${req.tutorName || req.senderName} • Tap below to chat on WhatsApp` : 'Paid via Paystack'),
             pickupCode: printPickup,
             printStatus: req.isPrintRequest ? 'printing' : null,
+            tutorWa: req.isTutorBookingLock ? (req.tutorWa || '2348039988776') : null,
+            tutorName: req.isTutorBookingLock ? (req.tutorName || req.senderName) : null,
             amount: req.amount,
             fee: req.fee || 0,
             feeLabel: req.feeLabel || 'fee',
             dateGroup: 'Today',
             time: nowStr,
             method: 'Paystack',
-            ref: (req.isPrintRequest ? 'COS-PRT-' : 'COS-') + Math.floor(100000 + Math.random() * 900000),
+            ref: (req.isPrintRequest ? 'COS-PRT-' : (req.isTutorBookingLock ? 'COS-TUT-' : 'COS-')) + Math.floor(100000 + Math.random() * 900000),
             reaction: null,
+            reactionBy: null,
           });
           chat.lastActivityTs = Date.now();
 
@@ -3067,7 +3147,9 @@
           const thread = document.getElementById('wa-messages-scroll');
           if (thread) thread.scrollTop = thread.scrollHeight;
           openReceiptModal(chatId, receiptId);
-          showToast(req.isPrintRequest ? `Paid! Sent to print — Pickup Code ${printPickup}.` : 'Payment confirmed and receipt posted to chat.');
+          showToast(req.isPrintRequest
+            ? `Paid! Sent to print — Pickup Code ${printPickup}.`
+            : (req.isTutorBookingLock ? `Slot locked! You can now chat with ${req.tutorName || 'your tutor'} on WhatsApp.` : 'Payment confirmed and receipt posted to chat.'));
         },
       });
     }
@@ -3167,7 +3249,12 @@
               <div class="flex justify-between gap-2"><span class="text-muted">Date</span><strong>${escapeHtml(msg.dateGroup)} • ${escapeHtml(msg.time)}</strong></div>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2.5 mt-4">
+          ${msg.tutorWa ? `
+            <a href="${waLink(msg.tutorWa, `Hi ${msg.tutorName || 'Tutor'}, I just paid the ₦200 Booking Lock on CampusOS (${msg.itemTitle}) — Ref: ${refCode}. Let's confirm our session!`)}" target="_blank" rel="noopener" class="gov-btn block w-full py-3 text-xs text-center mt-3">
+              Chat with ${escapeHtml((msg.tutorName || 'Tutor').split(' ')[0])} on WhatsApp
+            </a>
+          ` : ''}
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
             <button onclick="downloadReceiptPNG('${chatId}', '${msgId}')" class="gov-btn py-3 text-xs">Save PNG offline</button>
             <button onclick="copyReceiptForWhatsApp('${chatId}', '${msgId}')" class="gov-btn-secondary py-3 text-xs">Copy for WhatsApp</button>
           </div>
@@ -3548,11 +3635,12 @@
         itemTitle: title,
         note: 'Share this link with classmates to collect payments via Paystack.',
         amount,
-        fee: 100,
+        fee: amount >= 2500 ? 200 : 100,
         feeLabel: 'fee',
         dateGroup: 'Today',
         time: nowStr,
         reaction: null,
+        reactionBy: null,
       });
       targetChat.lastActivityTs = Date.now();
       closeModal();
