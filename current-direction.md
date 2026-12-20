@@ -87,6 +87,7 @@ Money-received graphics and payout slips stop thumbs instantly on Nigerian Whats
 
 Whenever we discuss, design, or audit a feature in CampusOS:
 1. **Ask the uncomfortable questions out loud** from *both* sides of the transaction (e.g., Student vs. Print Shop Manager, Student vs. Course Rep, Room Seeker vs. Room Owner) — even if the answer seems obvious — and answer them clearly for the user's benefit.
-2. **Test against Nigerian campus realities:** Weak 3G/MTN data, NEPA/generator outages, cash-upfront friction, WhatsApp forwarding/piracy, fake alerts, agents/trolls, and zero-signup cache clears.
-3. **Separate real catches from nitpicks:** Explicitly flag whether a detail is a critical UX/semantic/trust flaw or a minor polish item.
-4. **Enforce the Active Scope Guard:** Always state what stays **IN v1** (lean, zero-escrow, WhatsApp-assisted) vs. what gets **PARKED in v2+** (heavy backend, real-time chat, legal arbitration, moderation queues).
+2. **Red-team human psychology & motivation:** Pressure-test *why* each person will actually show up consistently (instant vs. delayed rewards, checkout fatigue, social status/flexing, fear of embarrassment, laziness/friction, habit frequency). Never assume users will do tedious work out of goodwill.
+3. **Test against Nigerian campus realities:** Weak 3G/MTN data, NEPA/generator outages, cash-upfront friction, WhatsApp forwarding/piracy, fake alerts, agents/trolls, and zero-signup cache clears.
+4. **Separate real catches from nitpicks:** Explicitly flag whether a detail is a critical UX/semantic/trust flaw or a minor polish item.
+5. **Enforce the Active Scope Guard:** Always state what stays **IN v1** (lean, zero-escrow, WhatsApp-assisted) vs. what gets **PARKED in v2+** (heavy backend, real-time chat, legal arbitration, moderation queues).
