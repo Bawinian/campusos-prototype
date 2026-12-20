@@ -302,8 +302,9 @@
       activeChatId: null,          // null (Chat List) | chat.id (Chat Thread)
       chatFilter: 'all',           // 'all' | 'groups' | 'links'
       chatSearch: '',
+      searches: { notes: '', pq: '', tutors: '', errands: '', declutter: '', roommates: '' },
       bubbleLabelMode: 'person',   // 'person' (default) | 'item'
-      activeAcademicApp: null,     // null | 'pq' | 'tutors' | 'siwes' | 'fyp'
+      activeAcademicApp: null,     // null | 'notes' | 'print' | 'pq' | 'tutors' | 'siwes' | 'fyp'
       activeHustleApp: null,       // null | 'errands' | 'declutter' | 'roommates'
 
       studentProfile: {
@@ -1075,9 +1076,42 @@
         if (!inThread) renderChatListRows();
       } else if (state.activeTab === 'academics') {
         main.innerHTML = renderAcademicsTab();
+        if (state.activeAcademicApp === 'notes') renderNotesListRows();
+        else if (state.activeAcademicApp === 'pq') renderPqListRows();
+        else if (state.activeAcademicApp === 'tutors') renderTutorsListRows();
       } else {
         main.innerHTML = renderHustleTab();
+        if (state.activeHustleApp === 'errands') renderErrandsListRows();
+        else if (state.activeHustleApp === 'declutter') renderDeclutterListRows();
+        else if (state.activeHustleApp === 'roommates') renderRoommatesListRows();
       }
+    }
+
+    function renderSearchBar(key, placeholder, updateFn) {
+      const val = state.searches[key] || '';
+      return `
+        <div class="relative flex items-center gap-2">
+          <label for="search-${key}" class="sr-only">${escapeHtml(placeholder)}</label>
+          <input id="search-${key}" type="text" value="${escapeHtml(val)}"
+            oninput="state.searches.${key}=this.value;${updateFn}();"
+            placeholder="${escapeHtml(placeholder)}"
+            class="gov-input w-full px-3 py-2 text-sm pr-14" />
+          <button id="clear-search-${key}" type="button" onclick="clearMiniAppSearch('${key}', ${updateFn})"
+            class="${val ? '' : 'hidden'} absolute right-2 text-xs font-extrabold link-blue underline px-1.5 py-0.5">Clear</button>
+        </div>
+      `;
+    }
+
+    function syncClearBtn(key) {
+      const btn = document.getElementById(`clear-search-${key}`);
+      if (btn) btn.classList.toggle('hidden', !(state.searches[key] || '').trim());
+    }
+
+    function clearMiniAppSearch(key, fn) {
+      state.searches[key] = '';
+      const inp = document.getElementById(`search-${key}`);
+      if (inp) { inp.value = ''; inp.focus(); }
+      fn();
     }
 
     /*************************************************************************
@@ -1096,11 +1130,15 @@
             </div>
 
             <!-- Search bar (Stays mounted; updates only #chat-list-rows so focus is NEVER lost) -->
-            <label for="chat-search-input" class="sr-only">Search chats</label>
-            <input id="chat-search-input" type="text" value="${escapeHtml(state.chatSearch)}"
-              oninput="state.chatSearch=this.value;renderChatListRows();"
-              placeholder="Search level, dept, rep or shop..."
-              class="gov-input w-full px-3 py-2 text-sm" />
+            <div class="relative flex items-center gap-2">
+              <label for="chat-search-input" class="sr-only">Search chats</label>
+              <input id="chat-search-input" type="text" value="${escapeHtml(state.chatSearch)}"
+                oninput="state.chatSearch=this.value;renderChatListRows();"
+                placeholder="Search level, dept, rep, shop or item..."
+                class="gov-input w-full px-3 py-2 text-sm pr-14" />
+              <button id="clear-chat-search" type="button" onclick="state.chatSearch='';const i=document.getElementById('chat-search-input');if(i){i.value='';i.focus();}renderChatListRows();"
+                class="${state.chatSearch ? '' : 'hidden'} absolute right-2 text-xs font-extrabold link-blue underline px-1.5 py-0.5">Clear</button>
+            </div>
 
             <!-- Filter Pills -->
             <div class="flex gap-2">
@@ -1143,18 +1181,29 @@
       const container = document.getElementById('chat-list-rows');
       if (!container) return;
 
+      const clearBtn = document.getElementById('clear-chat-search');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !(state.chatSearch || '').trim());
+
       const q = state.chatSearch.toLowerCase().trim();
       const filtered = [...state.chats]
         .sort((a, b) => b.lastActivityTs - a.lastActivityTs)
         .filter((c) => {
           if (state.chatFilter === 'groups' && c.type !== 'group') return false;
           if (state.chatFilter === 'links' && c.type !== 'link') return false;
-          if (q && !(c.name + ' ' + c.subtitle).toLowerCase().includes(q)) return false;
+          if (q) {
+            const msgHay = (c.messages || []).map((m) => `${m.itemTitle || ''} ${m.senderName || ''}`).join(' ');
+            if (!`${c.name} ${c.subtitle} ${msgHay}`.toLowerCase().includes(q)) return false;
+          }
           return true;
         });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-sm text-muted">No chats match "${escapeHtml(state.chatSearch)}".</div>`;
+        container.innerHTML = `
+          <div class="p-6 text-center text-sm text-muted space-y-2.5">
+            <p>No chats match "${escapeHtml(state.chatSearch)}".</p>
+            <button onclick="state.chatSearch='';state.chatFilter='all';renderApp();" class="gov-btn-secondary px-3 py-1.5 text-xs">Clear search</button>
+          </div>
+        `;
         return;
       }
 
@@ -1601,36 +1650,50 @@
             'assets/icons/notes.png'
           )}
           <div class="p-4 space-y-4">
-            ${state.classNotes.map((n) => {
-              const isUnlocked = n.unlockedWeek || n.unlockedSemester;
-              return `
-                <div class="border-2 border-strong p-4 card-bg space-y-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-extrabold uppercase px-2 py-0.5" style="background-color: var(--chip-active-bg); color: var(--chip-active-text);">${escapeHtml(n.code)} • ${escapeHtml(n.weekLabel)}</span>
-                    <span class="text-xs font-bold ${isUnlocked ? 'text-green' : 'text-muted'}">${n.unlockedSemester ? 'Semester Pass ✓' : (n.unlockedWeek ? 'Week 4 Unlocked ✓' : 'Locked')}</span>
-                  </div>
-                  <div>
-                    <h2 class="text-lg font-extrabold text-main leading-snug">${escapeHtml(n.title)}</h2>
-                    <p class="text-xs text-muted mt-1 inline-flex items-center gap-1 flex-wrap">
-                      <span>Written by <strong>${escapeHtml(n.scholar)}</strong></span> ${blueTick()} <span>• Verified by ${escapeHtml(n.rep)}</span>
-                    </p>
-                    <p class="text-xs text-muted mt-0.5">${n.pagesCount} pages • ${n.mnemonics.length} AI Mnemonic Card(s) included</p>
-                  </div>
-
-                  ${isUnlocked
-                    ? `<button onclick="openNoteReader('${n.id}')" class="gov-btn w-full py-3 text-sm">Read Watermarked Notes &amp; Mnemonics</button>`
-                    : `<div class="grid grid-cols-2 gap-2">
-                         <button onclick="unlockNoteCheckout('${n.id}', 'week')" class="gov-btn py-2.5 px-2 text-xs text-center">This Week (${formatNaira(n.weekPrice)})</button>
-                         <button onclick="unlockNoteCheckout('${n.id}', 'semester')" class="gov-btn-secondary py-2.5 px-2 text-xs text-center">All Weeks (${formatNaira(n.semesterPrice)})</button>
-                       </div>
-                       <p class="text-[11px] text-muted text-center">40% supports ${escapeHtml(n.scholar.split(' ')[0])} • 20% supports ${escapeHtml(n.rep.split(' ')[0])}</p>`
-                  }
-                </div>
-              `;
-            }).join('')}
+            ${renderSearchBar('notes', 'Search course code, topic or scholar (e.g. MTH 301, Laplace)...', 'renderNotesListRows')}
+            <div id="notes-list-rows" class="space-y-4"></div>
           </div>
         </div>
       `;
+    }
+
+    function renderNotesListRows() {
+      syncClearBtn('notes');
+      const box = document.getElementById('notes-list-rows');
+      if (!box) return;
+      const q = (state.searches.notes || '').toLowerCase().trim();
+      const list = state.classNotes.filter((n) => !q || `${n.code} ${n.title} ${n.scholar} ${n.rep} ${n.weekLabel}`.toLowerCase().includes(q));
+      if (!list.length) {
+        box.innerHTML = `<div class="p-5 text-center text-sm text-muted border-2 border-subtle space-y-2"><p>No class notes match "${escapeHtml(state.searches.notes)}".</p><button onclick="clearMiniAppSearch('notes', renderNotesListRows)" class="gov-btn-secondary px-3 py-1.5 text-xs">Clear search</button></div>`;
+        return;
+      }
+      box.innerHTML = list.map((n) => {
+        const isUnlocked = n.unlockedWeek || n.unlockedSemester;
+        return `
+          <div class="border-2 border-strong p-4 card-bg space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase px-2 py-0.5" style="background-color: var(--chip-active-bg); color: var(--chip-active-text);">${escapeHtml(n.code)} • ${escapeHtml(n.weekLabel)}</span>
+              <span class="text-xs font-bold ${isUnlocked ? 'text-green' : 'text-muted'}">${n.unlockedSemester ? 'Semester Pass ✓' : (n.unlockedWeek ? 'Week 4 Unlocked ✓' : 'Locked')}</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-extrabold text-main leading-snug">${escapeHtml(n.title)}</h2>
+              <p class="text-xs text-muted mt-1 inline-flex items-center gap-1 flex-wrap">
+                <span>Written by <strong>${escapeHtml(n.scholar)}</strong></span> ${blueTick()} <span>• Verified by ${escapeHtml(n.rep)}</span>
+              </p>
+              <p class="text-xs text-muted mt-0.5">${n.pagesCount} pages • ${n.mnemonics.length} AI Mnemonic Card(s) included</p>
+            </div>
+
+            ${isUnlocked
+              ? `<button onclick="openNoteReader('${n.id}')" class="gov-btn w-full py-3 text-sm">Read Watermarked Notes &amp; Mnemonics</button>`
+              : `<div class="grid grid-cols-2 gap-2">
+                   <button onclick="unlockNoteCheckout('${n.id}', 'week')" class="gov-btn py-2.5 px-2 text-xs text-center">This Week (${formatNaira(n.weekPrice)})</button>
+                   <button onclick="unlockNoteCheckout('${n.id}', 'semester')" class="gov-btn-secondary py-2.5 px-2 text-xs text-center">All Weeks (${formatNaira(n.semesterPrice)})</button>
+                 </div>
+                 <p class="text-[11px] text-muted text-center">40% supports ${escapeHtml(n.scholar.split(' ')[0])} • 20% supports ${escapeHtml(n.rep.split(' ')[0])}</p>`
+            }
+          </div>
+        `;
+      }).join('');
     }
 
     function unlockNoteCheckout(noteId, tier) {
@@ -1977,29 +2040,43 @@
             'assets/icons/pq.png'
           )}
           <div class="p-4 space-y-4">
+            ${renderSearchBar('pq', 'Search course code or title (e.g. MTH 301, GST 202)...', 'renderPqListRows')}
             <div class="flex items-center justify-between text-xs surface-bg border border-subtle px-3 py-2">
               <span class="text-muted">Switched phone or cleared browser?</span>
               <button onclick="openRestoreAccessModal()" class="font-extrabold link-blue underline">Restore with Matric + Phone</button>
             </div>
-            ${state.courses.map((c) => `
-              <div class="border-2 border-strong p-4 card-bg space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold uppercase px-2 py-0.5" style="background-color: var(--chip-active-bg); color: var(--chip-active-text);">${escapeHtml(c.code)}</span>
-                  <span class="text-xs font-bold ${c.unlocked ? 'text-green' : 'text-muted'}">${c.unlocked ? 'Unlocked' : 'Locked • ' + formatNaira(c.price)}</span>
-                </div>
-                <div>
-                  <h2 class="text-lg font-extrabold text-main">${escapeHtml(c.title)}</h2>
-                  <p class="text-sm text-muted">${escapeHtml(c.meta)}</p>
-                </div>
-                ${c.unlocked
-                  ? `<button onclick="startCBT('${c.id}')" class="gov-btn w-full py-3 text-sm">Start CBT practice</button>`
-                  : `<button onclick="openUnlockCourseModal('${c.id}')" class="gov-btn-secondary w-full py-3 text-sm">Unlock for ${formatNaira(c.price)}</button>`
-                }
-              </div>
-            `).join('')}
+            <div id="pq-list-rows" class="space-y-4"></div>
           </div>
         </div>
       `;
+    }
+
+    function renderPqListRows() {
+      syncClearBtn('pq');
+      const box = document.getElementById('pq-list-rows');
+      if (!box) return;
+      const q = (state.searches.pq || '').toLowerCase().trim();
+      const list = state.courses.filter((c) => !q || `${c.code} ${c.title} ${c.meta}`.toLowerCase().includes(q));
+      if (!list.length) {
+        box.innerHTML = `<div class="p-5 text-center text-sm text-muted border-2 border-subtle space-y-2"><p>No courses match "${escapeHtml(state.searches.pq)}".</p><button onclick="clearMiniAppSearch('pq', renderPqListRows)" class="gov-btn-secondary px-3 py-1.5 text-xs">Clear search</button></div>`;
+        return;
+      }
+      box.innerHTML = list.map((c) => `
+        <div class="border-2 border-strong p-4 card-bg space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase px-2 py-0.5" style="background-color: var(--chip-active-bg); color: var(--chip-active-text);">${escapeHtml(c.code)}</span>
+            <span class="text-xs font-bold ${c.unlocked ? 'text-green' : 'text-muted'}">${c.unlocked ? 'Unlocked' : 'Locked • ' + formatNaira(c.price)}</span>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold text-main">${escapeHtml(c.title)}</h2>
+            <p class="text-sm text-muted">${escapeHtml(c.meta)}</p>
+          </div>
+          ${c.unlocked
+            ? `<button onclick="startCBT('${c.id}')" class="gov-btn w-full py-3 text-sm">Start CBT practice</button>`
+            : `<button onclick="openUnlockCourseModal('${c.id}')" class="gov-btn-secondary w-full py-3 text-sm">Unlock for ${formatNaira(c.price)}</button>`
+          }
+        </div>
+      `).join('');
     }
 
     function openRestoreAccessModal() {
@@ -2071,29 +2148,43 @@
             ` : ''}
 
             <h2 class="text-xs font-extrabold uppercase text-muted pt-1">Upcoming Group Crash Courses</h2>
-            ${state.tutors.map((t) => `
-              <div class="border-2 border-strong p-4 card-bg space-y-3">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="text-xs font-extrabold uppercase px-2 py-0.5 bg-[#1d70b8] text-white">${escapeHtml(t.course)}</span>
-                    <h2 class="text-lg font-extrabold text-main mt-1.5">${escapeHtml(t.title)}</h2>
-                    <p class="text-sm text-main mt-0.5 inline-flex items-center gap-1 flex-wrap">Tutor: <strong>${escapeHtml(t.tutor)}</strong> ${blueTick()}</p>
-                    <p class="text-xs text-muted mt-1">${escapeHtml(t.time)} • ${t.seatsLeft} of ${t.maxSeats} seats left</p>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <span class="text-lg font-extrabold text-green block leading-none">${formatNaira(t.price)}</span>
-                    <span class="text-[10px] font-semibold text-muted">+ ${formatNaira(t.fee)} fee</span>
-                  </div>
-                </div>
-                ${t.booked
-                  ? `<button onclick="openChat('${t.chatId}')" class="gov-btn-secondary w-full py-3 text-sm">Seat booked ✓ — Open tutor chat</button>`
-                  : `<button onclick="startTutorCheckout('${t.id}')" class="gov-btn w-full py-3 text-sm">Book seat (${formatNaira(t.price + t.fee)})</button>`
-                }
-              </div>
-            `).join('')}
+            ${renderSearchBar('tutors', 'Search course, topic or tutor (e.g. MTH 301, Sadiq)...', 'renderTutorsListRows')}
+            <div id="tutors-list-rows" class="space-y-4"></div>
           </div>
         </div>
       `;
+    }
+
+    function renderTutorsListRows() {
+      syncClearBtn('tutors');
+      const box = document.getElementById('tutors-list-rows');
+      if (!box) return;
+      const q = (state.searches.tutors || '').toLowerCase().trim();
+      const list = state.tutors.filter((t) => !q || `${t.course} ${t.title} ${t.tutor} ${t.time}`.toLowerCase().includes(q));
+      if (!list.length) {
+        box.innerHTML = `<div class="p-5 text-center text-sm text-muted border-2 border-subtle space-y-2"><p>No group classes match "${escapeHtml(state.searches.tutors)}".</p><div class="flex justify-center gap-2"><button onclick="clearMiniAppSearch('tutors', renderTutorsListRows)" class="gov-btn-secondary px-3 py-1.5 text-xs">Clear search</button><button onclick="openRequestTutorModal()" class="gov-btn px-3 py-1.5 text-xs">Request a tutor</button></div></div>`;
+        return;
+      }
+      box.innerHTML = list.map((t) => `
+        <div class="border-2 border-strong p-4 card-bg space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase px-2 py-0.5 bg-[#1d70b8] text-white">${escapeHtml(t.course)}</span>
+              <h2 class="text-lg font-extrabold text-main mt-1.5">${escapeHtml(t.title)}</h2>
+              <p class="text-sm text-main mt-0.5 inline-flex items-center gap-1 flex-wrap">Tutor: <strong>${escapeHtml(t.tutor)}</strong> ${blueTick()}</p>
+              <p class="text-xs text-muted mt-1">${escapeHtml(t.time)} • ${t.seatsLeft} of ${t.maxSeats} seats left</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-lg font-extrabold text-green block leading-none">${formatNaira(t.price)}</span>
+              <span class="text-[10px] font-semibold text-muted">+ ${formatNaira(t.fee)} fee</span>
+            </div>
+          </div>
+          ${t.booked
+            ? `<button onclick="openChat('${t.chatId}')" class="gov-btn-secondary w-full py-3 text-sm">Seat booked ✓ — Open tutor chat</button>`
+            : `<button onclick="startTutorCheckout('${t.id}')" class="gov-btn w-full py-3 text-sm">Book seat (${formatNaira(t.price + t.fee)})</button>`
+          }
+        </div>
+      `).join('');
     }
 
     function openRequestTutorModal() {
@@ -2480,48 +2571,62 @@
             ` : ''}
 
             <button onclick="openPostErrandModal()" class="gov-btn w-full py-3 text-sm">+ Post a new errand</button>
-            ${state.errands.map((e) => {
-              let ctaHtml = '';
-              if (e.isMine) {
-                ctaHtml = `
-                  <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
-                    <span class="text-xs font-bold text-muted">${e.approvedRunner ? `Approved: ${escapeHtml(e.approvedRunner)}` : 'Posted by you • Waiting for runner'}</span>
-                    <div class="flex gap-2">
-                      ${!e.approvedRunner ? `<button onclick="simulateRunnerOffer('${e.id}')" class="gov-btn-secondary px-2.5 py-1.5 text-xs">Simulate runner offer</button>` : ''}
-                      <button onclick="cancelMyErrand('${e.id}')" class="gov-btn-danger px-2.5 py-1.5 text-xs">Cancel</button>
-                    </div>
-                  </div>
-                `;
-              } else if (e.claimed) {
-                const msg = `Hi ${e.poster.split(' ')[0]}, I claimed your CampusOS errand: "${e.title}" (${e.route}).`;
-                ctaHtml = `
-                  <div class="flex gap-2">
-                    <a href="${waLink(e.phone, msg)}" target="_blank" rel="noopener" class="gov-btn flex-1 py-2.5 text-xs text-center">Open WhatsApp chat</a>
-                    <button onclick="unclaimErrand('${e.id}')" class="gov-btn-secondary px-3 py-2.5 text-xs">Unclaim</button>
-                  </div>
-                `;
-              } else {
-                ctaHtml = `<button onclick="claimErrand('${e.id}')" class="gov-btn w-full py-2.5 text-xs">Offer to run this errand</button>`;
-              }
-
-              return `
-                <div class="border-2 border-strong p-4 card-bg space-y-2.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <p class="text-xs font-bold text-muted inline-flex items-center gap-1">${escapeHtml(e.poster)} ${blueTick()} • ${escapeHtml(e.time)}</p>
-                      <h2 class="text-base font-extrabold text-main mt-0.5">${escapeHtml(e.title)}</h2>
-                      <p class="text-xs text-main mt-1">Route: <strong>${escapeHtml(e.route)}</strong></p>
-                      <p class="inline-block mt-1.5 text-[11px] font-bold px-2 py-0.5 surface-bg border border-subtle text-main">${escapeHtml(e.payMode || 'Pay runner on delivery')}</p>
-                    </div>
-                    <span class="text-base font-extrabold text-green shrink-0">${formatNaira(e.tip)} tip</span>
-                  </div>
-                  ${ctaHtml}
-                </div>
-              `;
-            }).join('')}
+            ${renderSearchBar('errands', 'Search route or item (e.g. Gate 2, Hostel B, Laundry)...', 'renderErrandsListRows')}
+            <div id="errands-list-rows" class="space-y-4"></div>
           </div>
         </div>
       `;
+    }
+
+    function renderErrandsListRows() {
+      syncClearBtn('errands');
+      const box = document.getElementById('errands-list-rows');
+      if (!box) return;
+      const q = (state.searches.errands || '').toLowerCase().trim();
+      const list = state.errands.filter((e) => !q || `${e.title} ${e.route} ${e.poster} ${e.payMode || ''}`.toLowerCase().includes(q));
+      if (!list.length) {
+        box.innerHTML = `<div class="p-5 text-center text-sm text-muted border-2 border-subtle space-y-2"><p>No errands match "${escapeHtml(state.searches.errands)}".</p><button onclick="clearMiniAppSearch('errands', renderErrandsListRows)" class="gov-btn-secondary px-3 py-1.5 text-xs">Clear search</button></div>`;
+        return;
+      }
+      box.innerHTML = list.map((e) => {
+        let ctaHtml = '';
+        if (e.isMine) {
+          ctaHtml = `
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+              <span class="text-xs font-bold text-muted">${e.approvedRunner ? `Approved: ${escapeHtml(e.approvedRunner)}` : 'Posted by you • Waiting for runner'}</span>
+              <div class="flex gap-2">
+                ${!e.approvedRunner ? `<button onclick="simulateRunnerOffer('${e.id}')" class="gov-btn-secondary px-2.5 py-1.5 text-xs">Simulate runner offer</button>` : ''}
+                <button onclick="cancelMyErrand('${e.id}')" class="gov-btn-danger px-2.5 py-1.5 text-xs">Cancel</button>
+              </div>
+            </div>
+          `;
+        } else if (e.claimed) {
+          const msg = `Hi ${e.poster.split(' ')[0]}, I claimed your CampusOS errand: "${e.title}" (${e.route}).`;
+          ctaHtml = `
+            <div class="flex gap-2">
+              <a href="${waLink(e.phone, msg)}" target="_blank" rel="noopener" class="gov-btn flex-1 py-2.5 text-xs text-center">Open WhatsApp chat</a>
+              <button onclick="unclaimErrand('${e.id}')" class="gov-btn-secondary px-3 py-2.5 text-xs">Unclaim</button>
+            </div>
+          `;
+        } else {
+          ctaHtml = `<button onclick="claimErrand('${e.id}')" class="gov-btn w-full py-2.5 text-xs">Offer to run this errand</button>`;
+        }
+
+        return `
+          <div class="border-2 border-strong p-4 card-bg space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-muted inline-flex items-center gap-1">${escapeHtml(e.poster)} ${blueTick()} • ${escapeHtml(e.time)}</p>
+                <h2 class="text-base font-extrabold text-main mt-0.5">${escapeHtml(e.title)}</h2>
+                <p class="text-xs text-main mt-1">Route: <strong>${escapeHtml(e.route)}</strong></p>
+                <p class="inline-block mt-1.5 text-[11px] font-bold px-2 py-0.5 surface-bg border border-subtle text-main">${escapeHtml(e.payMode || 'Pay runner on delivery')}</p>
+              </div>
+              <span class="text-base font-extrabold text-green shrink-0">${formatNaira(e.tip)} tip</span>
+            </div>
+            ${ctaHtml}
+          </div>
+        `;
+      }).join('');
     }
 
     function simulateRunnerOffer(errandId) {
@@ -2597,37 +2702,62 @@
               Safety rule: Inspect in person on campus before paying. Never transfer money before seeing the item.
             </div>
             <button onclick="openSellItemModal()" class="gov-btn w-full py-3 text-sm">+ List an item to sell</button>
-            ${state.declutter.map((d) => {
-              const msg = `Hi ${d.seller.split(' ')[0]}, I saw your "${d.title}" (${formatNaira(d.price)}) on CampusOS. Is it still available?`;
-              return `
-                <div class="border-2 border-strong p-4 card-bg space-y-2 ${d.sold ? 'opacity-65' : ''}">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <h2 class="text-base font-extrabold text-main">${escapeHtml(d.title)}</h2>
-                    <span class="text-base font-extrabold text-green shrink-0">${d.sold ? 'SOLD' : formatNaira(d.price)}</span>
-                  </div>
-                  <p class="text-xs text-muted inline-flex items-center gap-1 flex-wrap">
-                    <span>Seller: ${escapeHtml(d.seller)}</span> ${blueTick()} <span>• ${escapeHtml(d.loc)} • ${escapeHtml(d.postedAgo || 'Today')}</span>
-                  </p>
-                  ${d.isMine
-                    ? `<div class="flex items-center justify-between gap-2 pt-1">
-                         <span class="text-xs font-bold text-muted">${d.sold ? 'Marked as sold' : 'Listed by you'}</span>
-                         <div class="flex gap-2">
-                           ${!d.sold ? `<button onclick="markDeclutterSold('${d.id}')" class="gov-btn-secondary px-2.5 py-1.5 text-xs">Mark as Sold</button>` : ''}
-                           <button onclick="removeDeclutterItem('${d.id}')" class="gov-btn-danger px-2.5 py-1.5 text-xs">Remove</button>
-                         </div>
-                       </div>`
-                    : d.sold
-                      ? `<p class="text-xs font-bold text-muted pt-1">This item has been sold.</p>`
-                      : `<a href="${waLink(d.phone, msg)}" target="_blank" rel="noopener" class="gov-btn-secondary block w-full py-2.5 text-xs text-center mt-1">
-                           Message seller on WhatsApp
-                         </a>`
-                  }
-                </div>
-              `;
-            }).join('')}
+            ${renderSearchBar('declutter', 'Search item, seller or location (e.g. Mattress, Fan, Hostel C)...', 'renderDeclutterListRows')}
+            <div id="declutter-list-rows" class="space-y-4"></div>
           </div>
         </div>
       `;
+    }
+
+    function renderDeclutterListRows() {
+      const container = document.getElementById('declutter-list-rows');
+      if (!container) return;
+      syncClearBtn('declutter');
+
+      const q = (state.searches.declutter || '').toLowerCase().trim();
+      const visible = state.declutter.filter((d) => {
+        if (!q) return true;
+        return `${d.title} ${d.seller} ${d.loc} ${d.price}`.toLowerCase().includes(q);
+      });
+
+      if (visible.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center text-sm text-muted border-2 border-subtle space-y-2.5">
+            <p>No items match "${escapeHtml(state.searches.declutter)}".</p>
+            <button onclick="clearMiniAppSearch('declutter', renderDeclutterListRows)" class="gov-btn-secondary px-3 py-1.5 text-xs">Clear search</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visible.map((d) => {
+        const msg = `Hi ${d.seller.split(' ')[0]}, I saw your "${d.title}" (${formatNaira(d.price)}) on CampusOS. Is it still available?`;
+        return `
+          <div class="border-2 border-strong p-4 card-bg space-y-2 ${d.sold ? 'opacity-65' : ''}">
+            <div class="flex items-baseline justify-between gap-2">
+              <h2 class="text-base font-extrabold text-main">${escapeHtml(d.title)}</h2>
+              <span class="text-base font-extrabold text-green shrink-0">${d.sold ? 'SOLD' : formatNaira(d.price)}</span>
+            </div>
+            <p class="text-xs text-muted inline-flex items-center gap-1 flex-wrap">
+              <span>Seller: ${escapeHtml(d.seller)}</span> ${blueTick()} <span>• ${escapeHtml(d.loc)} • ${escapeHtml(d.postedAgo || 'Today')}</span>
+            </p>
+            ${d.isMine
+              ? `<div class="flex items-center justify-between gap-2 pt-1">
+                   <span class="text-xs font-bold text-muted">${d.sold ? 'Marked as sold' : 'Listed by you'}</span>
+                   <div class="flex gap-2">
+                     ${!d.sold ? `<button onclick="markDeclutterSold('${d.id}')" class="gov-btn-secondary px-2.5 py-1.5 text-xs">Mark as Sold</button>` : ''}
+                     <button onclick="removeDeclutterItem('${d.id}')" class="gov-btn-danger px-2.5 py-1.5 text-xs">Remove</button>
+                   </div>
+                 </div>`
+              : d.sold
+                ? `<p class="text-xs font-bold text-muted pt-1">This item has been sold.</p>`
+                : `<a href="${waLink(d.phone, msg)}" target="_blank" rel="noopener" class="gov-btn-secondary block w-full py-2.5 text-xs text-center mt-1">
+                     Message seller on WhatsApp
+                   </a>`
+            }
+          </div>
+        `;
+      }).join('');
     }
 
     function markDeclutterSold(id) {
@@ -2680,12 +2810,6 @@
 
     function renderRoommatesApp() {
       const activeTag = state.roommateHashtagFilter;
-      const visible = state.roommates.filter((r) => {
-        if (!activeTag) return true;
-        const allTags = [...(r.requiredTags || []), ...(r.optionalTags || [])];
-        return allTags.includes(activeTag);
-      });
-
       const quickTags = ['#MaleOnly', '#FemaleOnly', '#Solar247', '#NearGate', '#Borehole'];
 
       return `
@@ -2696,13 +2820,15 @@
             'Roommate & Lodge Matcher',
             'Inspect real lodge photos, filter by preapproved #hashtags, and split rent safely with verified students.',
             [
-              'Tap any #hashtag to filter by gender, power, water, or distance to gate.',
+              'Search by area, lodge name, department or #hashtag, or tap any quick #hashtag below.',
               'Pay ₦100 via Paystack to unlock a verified student’s WhatsApp contact immediately.',
               'After unlocking, download one of 3 free reference-numbered Roommate Agreements auto-filled with the listing details.'
             ],
             'assets/icons/roommates.png'
           )}
           <div class="p-4 space-y-4">
+            ${renderSearchBar('roommates', 'Search area, lodge, dept or #hashtag (e.g. Gate 2, Solar, 300L)...', 'renderRoommatesListRows')}
+
             <!-- Preapproved #Hashtag Filter Bar + Post Button -->
             <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
@@ -2734,103 +2860,136 @@
               ` : ''}
             </div>
 
-            ${visible.length === 0 ? `<div class="p-6 text-center text-sm text-muted border-2 border-subtle space-y-2"><p>No lodges match ${escapeHtml(activeTag)}.</p><button onclick="state.roommateHashtagFilter=null;renderApp();showToast('Showing all lodges.');" class="gov-btn-secondary px-3 py-1.5 text-xs">Clear filter</button></div>` : ''}
-
-            ${visible.map((r) => {
-              const waText = `Hi ${r.name.split(' ')[0]}, I unlocked your Roommate Matcher profile on CampusOS (${r.lodge}). Is the space still available to inspect?`;
-              const supportSwapText = `Hi CampusOS Support, I unlocked ${r.name}'s room (${r.lodge}) for ₦100 and they said it's already taken. Requesting a free swap.`;
-
-              return `
-                <div class="border-2 border-strong p-4 card-bg space-y-3 ${r.taken ? 'opacity-65' : ''}">
-                  <!-- Owner Header: Photo Avatar + Name + X Blue Tick + Freshness -->
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                      <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold text-xs shrink-0" style="background-color: ${r.avatarBg || '#1d70b8'};">
-                        ${escapeHtml(r.initials || r.name.slice(0, 2).toUpperCase())}
-                      </div>
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-1 flex-wrap">
-                          <h2 class="text-base font-extrabold text-main leading-tight">${escapeHtml(r.name)}</h2>
-                          ${r.verified ? blueTick() : ''}
-                        </div>
-                        <p class="text-xs text-muted">${escapeHtml(r.level)} • Posted ${escapeHtml(r.postedAgo || 'Today')}</p>
-                      </div>
-                    </div>
-                    <span class="text-sm font-extrabold text-green shrink-0 text-right">${r.taken ? 'TAKEN' : escapeHtml(r.budget)}</span>
-                  </div>
-
-                  <!-- Swipeable Photo Strip (Owner + Room + Bath/Kitchen + Surroundings) -->
-                  <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                    ${(r.photos || []).map((p) => p.url
-                      ? `<div class="w-40 h-28 shrink-0 border-2 border-strong relative overflow-hidden bg-black">
-                           <img src="${p.url}" alt="${escapeHtml(p.label)}" class="w-full h-full object-cover" />
-                           <span class="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[10px] font-bold px-2 py-1 truncate">${escapeHtml(p.label)}</span>
-                         </div>`
-                      : `<div class="w-40 h-28 shrink-0 border-2 border-strong p-2.5 flex flex-col justify-between text-white" style="background-color: ${p.bg};">
-                           <div class="flex items-center justify-between">
-                             <span class="text-xl leading-none" aria-hidden="true">${p.icon}</span>
-                             <span class="text-[10px] font-extrabold uppercase bg-black/35 px-1.5 py-0.5">Photo</span>
-                           </div>
-                           <div>
-                             <p class="text-xs font-extrabold leading-tight">${escapeHtml(p.label)}</p>
-                             <p class="text-[10px] text-white/90 leading-tight mt-0.5">${escapeHtml(p.caption)}</p>
-                           </div>
-                         </div>`
-                    ).join('')}
-                  </div>
-
-                  <!-- Lodge Title + Description -->
-                  <div class="space-y-1.5">
-                    <p class="text-sm font-extrabold text-main">${escapeHtml(r.lodge)}</p>
-                    ${r.description ? `<p class="text-xs text-main leading-relaxed">${escapeHtml(r.description)}</p>` : ''}
-                  </div>
-
-                  <!-- Preapproved #Hashtags (Required = bold bordered, Optional = muted; tap any to filter) -->
-                  <div class="flex flex-wrap gap-1.5">
-                    ${(r.requiredTags || []).map((t) => `
-                      <button onclick="toggleRoommateHashtagFilter('${t}')" class="text-[11px] font-extrabold px-2 py-0.5 border border-strong surface-bg text-main hover:underline">${escapeHtml(t)}</button>
-                    `).join('')}
-                    ${(r.optionalTags || []).map((t) => `
-                      <button onclick="toggleRoommateHashtagFilter('${t}')" class="text-[11px] font-semibold px-2 py-0.5 border border-subtle text-muted hover:underline">${escapeHtml(t)}</button>
-                    `).join('')}
-                  </div>
-
-                  <!-- Action Footer -->
-                  ${r.isMine
-                    ? `<div class="flex items-center justify-between gap-2 pt-1 border-t border-divider">
-                         <span class="text-xs font-bold text-muted">${r.taken ? 'Marked as taken' : 'Your lodge listing'}</span>
-                         <div class="flex gap-2">
-                           ${!r.taken ? `<button onclick="markRoommateTaken('${r.id}')" class="gov-btn-secondary px-2.5 py-1.5 text-xs">Mark as Taken</button>` : ''}
-                           <button onclick="removeRoommateListing('${r.id}')" class="gov-btn-danger px-2.5 py-1.5 text-xs">Remove</button>
-                         </div>
-                       </div>`
-                    : r.taken
-                      ? `<p class="text-xs font-bold text-muted pt-1">This space has already been taken.</p>`
-                      : r.unlocked
-                        ? `<div class="space-y-3 pt-1 border-t border-divider">
-                             <div class="flex gap-2">
-                               <a href="${waLink(r.waPhone || r.phone, waText)}" target="_blank" rel="noopener" class="gov-btn flex-1 py-2.5 text-xs text-center">Chat on WhatsApp</a>
-                               <button onclick="copyText('${escapeHtml(r.phone)}', 'WhatsApp number copied: ${escapeHtml(r.phone)}')" class="gov-btn-secondary px-3 py-2.5 text-xs">Copy ${escapeHtml(r.phone)}</button>
-                             </div>
-                             <div class="surface-bg border-l-4 p-3 space-y-2" style="border-left-color: var(--accent-green);">
-                               <p class="text-xs font-extrabold text-main">Next step: Inspect in person &amp; sign an agreement</p>
-                               ${renderAgreementTemplatesBox(r.id)}
-                             </div>
-                             <p class="text-[11px] text-muted">
-                               Room already taken? <a href="${waLink('2348035550192', supportSwapText)}" target="_blank" rel="noopener" class="link-blue underline font-bold">Message Support for a free swap</a>.
-                             </p>
-                           </div>`
-                        : `<div class="space-y-1.5">
-                             <button onclick="startRoommateCheckout('${r.id}')" class="gov-btn w-full py-2.5 text-xs">Unlock WhatsApp contact (₦100)</button>
-                             <p class="text-[11px] text-muted text-center">Includes 3 free reference-numbered Roommate Agreements after unlock</p>
-                           </div>`
-                  }
-                </div>
-              `;
-            }).join('')}
+            <div id="roommates-list-rows" class="space-y-4"></div>
           </div>
         </div>
       `;
+    }
+
+    function renderRoommatesListRows() {
+      const container = document.getElementById('roommates-list-rows');
+      if (!container) return;
+      syncClearBtn('roommates');
+
+      const activeTag = state.roommateHashtagFilter;
+      const q = (state.searches.roommates || '').toLowerCase().trim();
+
+      const visible = state.roommates.filter((r) => {
+        const allTags = [...(r.requiredTags || []), ...(r.optionalTags || [])];
+        if (activeTag && !allTags.includes(activeTag)) return false;
+        if (q) {
+          const hay = `${r.name} ${r.level} ${r.lodge} ${r.description || ''} ${r.budget} ${allTags.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) {
+        const criteria = [
+          activeTag ? escapeHtml(activeTag) : '',
+          q ? `"${escapeHtml(state.searches.roommates)}"` : ''
+        ].filter(Boolean).join(' + ');
+        container.innerHTML = `
+          <div class="p-6 text-center text-sm text-muted border-2 border-subtle space-y-2.5">
+            <p>No lodges match ${criteria || 'your filter'}.</p>
+            <button onclick="state.roommateHashtagFilter=null;state.searches.roommates='';renderApp();showToast('Showing all lodges.');" class="gov-btn-secondary px-3 py-1.5 text-xs">Clear search &amp; filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visible.map((r) => {
+        const waText = `Hi ${r.name.split(' ')[0]}, I unlocked your Roommate Matcher profile on CampusOS (${r.lodge}). Is the space still available to inspect?`;
+        const supportSwapText = `Hi CampusOS Support, I unlocked ${r.name}'s room (${r.lodge}) for ₦100 and they said it's already taken. Requesting a free swap.`;
+
+        return `
+          <div class="border-2 border-strong p-4 card-bg space-y-3 ${r.taken ? 'opacity-65' : ''}">
+            <!-- Owner Header: Photo Avatar + Name + X Blue Tick + Freshness -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold text-xs shrink-0" style="background-color: ${r.avatarBg || '#1d70b8'};">
+                  ${escapeHtml(r.initials || r.name.slice(0, 2).toUpperCase())}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <h2 class="text-base font-extrabold text-main leading-tight">${escapeHtml(r.name)}</h2>
+                    ${r.verified ? blueTick() : ''}
+                  </div>
+                  <p class="text-xs text-muted">${escapeHtml(r.level)} • Posted ${escapeHtml(r.postedAgo || 'Today')}</p>
+                </div>
+              </div>
+              <span class="text-sm font-extrabold text-green shrink-0 text-right">${r.taken ? 'TAKEN' : escapeHtml(r.budget)}</span>
+            </div>
+
+            <!-- Swipeable Photo Strip (Owner + Room + Bath/Kitchen + Surroundings) -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${(r.photos || []).map((p) => p.url
+                ? `<div class="w-40 h-28 shrink-0 border-2 border-strong relative overflow-hidden bg-black">
+                     <img src="${p.url}" alt="${escapeHtml(p.label)}" class="w-full h-full object-cover" />
+                     <span class="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[10px] font-bold px-2 py-1 truncate">${escapeHtml(p.label)}</span>
+                   </div>`
+                : `<div class="w-40 h-28 shrink-0 border-2 border-strong p-2.5 flex flex-col justify-between text-white" style="background-color: ${p.bg};">
+                     <div class="flex items-center justify-between">
+                       <span class="text-xl leading-none" aria-hidden="true">${p.icon}</span>
+                       <span class="text-[10px] font-extrabold uppercase bg-black/35 px-1.5 py-0.5">Photo</span>
+                     </div>
+                     <div>
+                       <p class="text-xs font-extrabold leading-tight">${escapeHtml(p.label)}</p>
+                       <p class="text-[10px] text-white/90 leading-tight mt-0.5">${escapeHtml(p.caption)}</p>
+                     </div>
+                   </div>`
+              ).join('')}
+            </div>
+
+            <!-- Lodge Title + Description -->
+            <div class="space-y-1.5">
+              <p class="text-sm font-extrabold text-main">${escapeHtml(r.lodge)}</p>
+              ${r.description ? `<p class="text-xs text-main leading-relaxed">${escapeHtml(r.description)}</p>` : ''}
+            </div>
+
+            <!-- Preapproved #Hashtags (Required = bold bordered, Optional = muted; tap any to filter) -->
+            <div class="flex flex-wrap gap-1.5">
+              ${(r.requiredTags || []).map((t) => `
+                <button onclick="toggleRoommateHashtagFilter('${t}')" class="text-[11px] font-extrabold px-2 py-0.5 border border-strong surface-bg text-main hover:underline">${escapeHtml(t)}</button>
+              `).join('')}
+              ${(r.optionalTags || []).map((t) => `
+                <button onclick="toggleRoommateHashtagFilter('${t}')" class="text-[11px] font-semibold px-2 py-0.5 border border-subtle text-muted hover:underline">${escapeHtml(t)}</button>
+              `).join('')}
+            </div>
+
+            <!-- Action Footer -->
+            ${r.isMine
+              ? `<div class="flex items-center justify-between gap-2 pt-1 border-t border-divider">
+                   <span class="text-xs font-bold text-muted">${r.taken ? 'Marked as taken' : 'Your lodge listing'}</span>
+                   <div class="flex gap-2">
+                     ${!r.taken ? `<button onclick="markRoommateTaken('${r.id}')" class="gov-btn-secondary px-2.5 py-1.5 text-xs">Mark as Taken</button>` : ''}
+                     <button onclick="removeRoommateListing('${r.id}')" class="gov-btn-danger px-2.5 py-1.5 text-xs">Remove</button>
+                   </div>
+                 </div>`
+              : r.taken
+                ? `<p class="text-xs font-bold text-muted pt-1">This space has already been taken.</p>`
+                : r.unlocked
+                  ? `<div class="space-y-3 pt-1 border-t border-divider">
+                       <div class="flex gap-2">
+                         <a href="${waLink(r.waPhone || r.phone, waText)}" target="_blank" rel="noopener" class="gov-btn flex-1 py-2.5 text-xs text-center">Chat on WhatsApp</a>
+                         <button onclick="copyText('${escapeHtml(r.phone)}', 'WhatsApp number copied: ${escapeHtml(r.phone)}')" class="gov-btn-secondary px-3 py-2.5 text-xs">Copy ${escapeHtml(r.phone)}</button>
+                       </div>
+                       <div class="surface-bg border-l-4 p-3 space-y-2" style="border-left-color: var(--accent-green);">
+                         <p class="text-xs font-extrabold text-main">Next step: Inspect in person &amp; sign an agreement</p>
+                         ${renderAgreementTemplatesBox(r.id)}
+                       </div>
+                       <p class="text-[11px] text-muted">
+                         Room already taken? <a href="${waLink('2348035550192', supportSwapText)}" target="_blank" rel="noopener" class="link-blue underline font-bold">Message Support for a free swap</a>.
+                       </p>
+                     </div>`
+                  : `<div class="space-y-1.5">
+                       <button onclick="startRoommateCheckout('${r.id}')" class="gov-btn w-full py-2.5 text-xs">Unlock WhatsApp contact (₦100)</button>
+                       <p class="text-[11px] text-muted text-center">Includes 3 free reference-numbered Roommate Agreements after unlock</p>
+                     </div>`
+            }
+          </div>
+        `;
+      }).join('');
     }
 
     function markRoommateTaken(id) {
