@@ -54,9 +54,27 @@ Money-received graphics and payout slips stop thumbs instantly on Nigerian Whats
 
 ---
 
-## 5. Open Working Notes & Upcoming Refinements
+## 5. Locked Roommate & Lodge Matcher (#10) Design
 
-* **Roommate & Lodge Matcher (#10) Refinements (Under Discussion):**
-  * Re-evaluating unlock pricing (bringing ₦1,500 down to a student-friendly anti-spam tier like ₦200–₦300 or a ₦500 3-match pass).
-  * Adding plain-English **agreement expectation badges** (refundable quick-notice, refundable trial period, non-refundable) without touching escrow/legal scope.
-  * Adding lightweight compressed photos (owner + room + surroundings) and structured house essentials (power, water, gender, distance to gate) before handing off to WhatsApp.
+* **Instant WhatsApp Unlock — ₦100:** Low enough for zero student hesitation, smooth on Nigerian bank/OPay transfers, and still filters casual spam. **No owner-approval queue** (avoids ghosting, timeouts, and escrow/refund scope creep).
+* **Rich, Scannable Listings (No Contract Picker on Forms):**
+  * **Gender filter** (`All`, `Male only`, `Female only`) + `Verified Student` badge + `Posted X days ago` freshness stamp + `Mark as Taken` / 30-day auto-expiry + manual `"Taken-Room Swap"` support guarantee.
+  * **Up to 4 compressed photos** (Room Owner + Room + Bathroom/Kitchen + Compound/Surroundings) + **Campus Survival tags** (`Power`, `Water`, `Distance to gate`) + 2-line house description. Everything else happens on WhatsApp.
+* **3 Free Printable Roommate Agreement Templates (Zero Backend):**
+  * Placed in a collapsible safety banner at the top of Roommate Matcher *and* right after unlocking a WhatsApp contact.
+  * 1-tap downloadable single-page A4 PNG (easy to print for ₦50 at a campus print shop) stamped with a **type-coded Reference ID** to prevent tampering:
+    * `COS-RM-TRIAL-XXXX` — Refundable Trial Period
+    * `COS-RM-NOTICE-XXXX` — Quick-Notice Refundable
+    * `COS-RM-FIXED-XXXX` — Non-Refundable Fixed Split
+
+---
+
+## 6. Zero-Scope-Creep Guardrails Across All Mini-Apps
+
+* **Zero-Signup Restore:** `Already paid? Restore with Matric + Phone` lookup so students never lose unlocked Past Questions or receipts if they clear browser cache.
+* **Duplicate-Payment Prevention:** Confirm Matric No. clearly before Paystack opens and block duplicate `(campaign_id, matric_no)` payments on the backend.
+* **Print-from-Bed:** Show `Open / Closed` shop hours on the modal + `WhatsApp Shop` button on pickup receipts.
+* **Peer Tutoring:** Include a 1-tap `Message Tutor on WhatsApp` link on booked seats for last-minute venue changes.
+* **Hostel Micro-Errands:** Explicit `Buyer sends item money on WhatsApp first` vs `Pay runner on delivery` badge to prevent cash-upfront cancellations.
+* **Move-Out Declutter Market:** Blunt top safety banner (`Inspect in person on campus before paying. Never transfer first.`), freshness timestamps, and `Mark as Sold`.
+* **FYP Formatter:** Clear Before/After formatting preview + 1 free re-format on the same Paystack reference.
