@@ -280,10 +280,11 @@
     <div id="cbt-overlay" class="fixed inset-0 z-50 hidden app-bg flex-col max-w-[430px] mx-auto sm:border-x border-strong no-print select-none" oncontextmenu="return false;"></div>
   </div>
 
-  <!-- Offscreen Canvases for PNG Receipt, CBT Flex Card & Printable A4 Roommate Agreement -->
-  <canvas id="receipt-canvas" width="760" height="980" class="hidden"></canvas>
+  <!-- Offscreen Canvases for PNG Receipt, CBT Flex Card, A4 Agreement & AI Mnemonic Card -->
+  <canvas id="receipt-canvas" width="760" height="1140" class="hidden"></canvas>
   <canvas id="flex-canvas" width="800" height="1000" class="hidden"></canvas>
   <canvas id="contract-canvas" width="1000" height="1414" class="hidden"></canvas>
+  <canvas id="mnemonic-canvas" width="800" height="1000" class="hidden"></canvas>
 
   <script>
     /*************************************************************************
@@ -718,6 +719,127 @@
         },
       ],
 
+      // #6 Standalone Print-from-Bed (Broadcast to multiple open shops -> First to accept wins)
+      printShops: [
+        { id: 'shop-degrace', name: 'De-Grace Print Shop (Gate 2)', status: 'OPEN', wait: '5 min wait', chatId: 'chat-print', bwRate: 50, colorRate: 150 },
+        { id: 'shop-blessed', name: 'Blessed Prints (Main Gate)', status: 'OPEN', wait: '8 min wait', chatId: 'chat-print', bwRate: 50, colorRate: 150 },
+        { id: 'shop-apex', name: 'Apex Cyber & Print (Hostel C)', status: 'PAUSED (Gen off)', wait: 'Offline', chatId: 'chat-print', bwRate: 50, colorRate: 150 },
+      ],
+      printDraft: {
+        fileName: 'AEE_304_Lecture_Notes.pdf',
+        pages: 12,
+        copies: 1,
+        rate: 50,
+        duplex: false,
+        spiral: false,
+        selectedShops: ['shop-degrace', 'shop-blessed'],
+        broadcasting: false,
+      },
+
+      // #12 Weekly Class Notes (10th Mini-App Override: ₦100/wk or ₦600 Semester + AI Mnemonics)
+      classNotes: [
+        {
+          id: 'note-mth301',
+          code: 'MTH 301',
+          weekLabel: 'Week 4 • Fri Update',
+          title: 'Laplace Transforms & Inverse Shortcut Notes',
+          scholar: 'Halima Yusuf (4.91 CGPA)',
+          rep: 'Chidi "Prof" Okafor',
+          weekPrice: 100,
+          semesterPrice: 600,
+          unlockedWeek: true,
+          unlockedSemester: false,
+          pagesCount: 6,
+          summaryPages: [
+            {
+              heading: 'Page 1 — Lecturer’s Exam Blueprint',
+              body: 'Dr. Adewale emphasized that 2 compulsory exam questions always come from Shifting Theorems (First & Second) and solving 2nd-order ODEs with initial conditions y(0)=0, y\'(0)=1.',
+            },
+            {
+              heading: 'Page 2 — The 4 Core Laplace Pairs to Memorize',
+              body: 'L{1} = 1/s  |  L{t^n} = n! / s^(n+1)  |  L{e^(at)} = 1 / (s - a)  |  L{sin(kt)} = k / (s² + k²)  |  L{cos(kt)} = s / (s² + k²). Always check the sign in (s - a): positive exponent means MINUS in denominator.',
+            },
+            {
+              heading: 'Page 3 — Partial Fractions Fast Check',
+              body: 'Before inverting, cover-up method saves 5 minutes in exam hall. Multiply both sides by (s - a) and plug in s = a to grab A, B, C in 10 seconds flat.',
+            },
+          ],
+          mnemonics: [
+            {
+              title: 'Sine vs. Cosine Numerator Hack',
+              hook: '"CoS carries S on its head; Sin carries K (Constant)!"',
+              explain: 'L{cos(kt)} has "s" on top: s/(s²+k²). L{sin(kt)} has "k" on top: k/(s²+k²). Never mix them up in the exam hall again.',
+            },
+            {
+              title: 'Exponential Sign Flip Rule',
+              hook: '"e^(+at) is a Minus Guy → 1 / (s - a)"',
+              explain: 'Whatever sign is on the exponent flips in the denominator. Plus becomes minus; minus becomes plus.',
+            },
+          ],
+        },
+        {
+          id: 'note-aee304',
+          code: 'AEE 304',
+          weekLabel: 'Week 4 • Fri Update',
+          title: 'Airfoil Lift, Induced Drag & Mach Regimes',
+          scholar: 'Samuel Ojo (4.85 CGPA)',
+          rep: 'Chidi "Prof" Okafor',
+          weekPrice: 100,
+          semesterPrice: 600,
+          unlockedWeek: false,
+          unlockedSemester: false,
+          pagesCount: 8,
+          summaryPages: [
+            {
+              heading: 'Page 1 — Bernoulli’s 3 Strict Rules',
+              body: 'Prof. Okonkwo deducts full marks if you forget the assumptions: Steady, Incompressible, Inviscid flow along a streamline (no shaft work or heat addition).',
+            },
+            {
+              heading: 'Page 2 — Induced Drag Formula & Aspect Ratio',
+              body: 'CDi = CL² / (π · e · AR). Higher Aspect Ratio (long slim glider wings) = LESS wingtip vortex = LESS induced drag.',
+            },
+          ],
+          mnemonics: [
+            {
+              title: 'Bernoulli’s 3 Assumptions (S.I.I.)',
+              hook: '"Steady, Incompressible, Inviscid — SII like \'See\' the airflow!"',
+              explain: 'If the lecturer asks when Bernoulli fails, just flip any of the 3 SII words (unsteady, compressible/supersonic, viscous).',
+            },
+          ],
+        },
+        {
+          id: 'note-gst202',
+          code: 'GST 202',
+          weekLabel: 'Week 4 • Fri Update',
+          title: 'ADR Mechanisms, ECOMOG & Peacekeeping Dates',
+          scholar: 'Zainab Abdullahi (4.78 CGPA)',
+          rep: 'David "D-Money" Eze',
+          weekPrice: 100,
+          semesterPrice: 600,
+          unlockedWeek: false,
+          unlockedSemester: false,
+          pagesCount: 5,
+          summaryPages: [
+            {
+              heading: 'Page 1 — Binding vs Non-Binding ADR',
+              body: 'Negotiation & Mediation = non-binding (parties decide). Arbitration = neutral third party issues a legally BINDING award.',
+            },
+          ],
+          mnemonics: [
+            {
+              title: 'Arbitration = Binding Decision',
+              hook: '"Arbi-TRATOR is like a Judge — his decision is FINAL (Binding)!"',
+              explain: 'Mediation only mediates (talks); Arbitration decides and binds both sides legally.',
+            },
+          ],
+        },
+      ],
+
+      // Offline-cached Handout Collection log for Course Rep QR Scanner
+      collectedRefs: (() => {
+        try { return JSON.parse(localStorage.getItem('campusos-collected-refs') || '{}'); } catch (_) { return {}; }
+      })(),
+
       cbt: { activeCourse: null, currentIndex: 0, answers: {}, secondsLeft: 900, timerInterval: null, finished: false },
       pendingCheckout: null,
     };
@@ -1081,9 +1203,10 @@
             <summary class="text-xs font-bold">Course Rep tools (Asst. Rep • ${state.repCampaign.paidCount}/${state.repCampaign.totalStudents} paid • ${formatNaira(totalCollected)})</summary>
             <div class="mt-3 pt-3 border-t border-subtle space-y-2.5">
               <p class="text-xs text-muted"><strong>Active campaign:</strong> ${escapeHtml(state.repCampaign.title)} (${formatNaira(state.repCampaign.unitAmount)})</p>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-2 gap-2">
                 <button onclick="openMarkCashModal('${chat.id}')" class="gov-btn py-2 px-2 text-xs text-center">+ Mark Cash</button>
-                <button onclick="exportPaidCSV('${chat.id}')" class="gov-btn-secondary py-2 px-2 text-xs text-center">Export Excel</button>
+                <button onclick="openQrScannerModal('${chat.id}')" class="gov-btn py-2 px-2 text-xs text-center">Scan Handout QR</button>
+                <button onclick="exportPaidCSV('${chat.id}')" class="gov-btn-secondary py-2 px-2 text-xs text-center">Export Excel (.csv)</button>
                 <button onclick="copyWhatsAppNudge()" class="gov-btn-secondary py-2 px-2 text-xs text-center">Copy Nudge</button>
               </div>
             </div>
@@ -1184,10 +1307,15 @@
             `;
           }
         } else {
+          const collectedAt = msg.ref ? state.collectedRefs[msg.ref] : null;
           actionHtml = `
-            <button onclick="openReceiptModal('${chat.id}', '${msg.id}')" class="text-xs font-bold link-blue underline underline-offset-2">
-              View receipt (PNG)
-            </button>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <button onclick="openReceiptModal('${chat.id}', '${msg.id}')" class="text-xs font-bold link-blue underline underline-offset-2">
+                View receipt &amp; QR
+              </button>
+              ${collectedAt ? `<span class="text-[11px] font-extrabold text-green">Handed out ✓ (${escapeHtml(collectedAt)})</span>` : ''}
+              ${msg.printStatus === 'printing' ? `<button onclick="markPrintOrderReady('${chat.id}', '${msg.id}')" class="gov-btn-secondary px-2 py-1 text-[11px]">Simulate Shop Ready</button>` : ''}
+            </div>
           `;
         }
 
@@ -1244,8 +1372,11 @@
 
       // Contextual Bottom Action Bar (Never nonsensical)
       let bottomAction = '';
-      if (chat.isPrintShop) {
-        bottomAction = `<button onclick="openPrintFromBedModal()" class="gov-btn w-full py-3 text-sm">Send new PDF to print</button>`;
+      if (chat.isPrintShop && firstUnpaid) {
+        const dueTotal = firstUnpaid.amount + (firstUnpaid.fee || 0);
+        bottomAction = `<button onclick="openChatRequestCheckout('${chat.id}', '${firstUnpaid.id}')" class="gov-btn w-full py-3 text-sm">Pay ${escapeHtml(firstUnpaid.itemTitle)} (${formatNaira(dueTotal)})</button>`;
+      } else if (chat.isPrintShop) {
+        bottomAction = `<button onclick="state.activeTab='academics';state.activeChatId=null;state.activeAcademicApp='print';renderApp();resetScroll();" class="gov-btn w-full py-3 text-sm">Broadcast new PDF to Print Shops</button>`;
       } else if (chat.isErrandChat) {
         bottomAction = `<button onclick="state.activeTab='hustle';state.activeChatId=null;state.activeHustleApp='errands';renderApp();resetScroll();" class="gov-btn-secondary w-full py-3 text-sm">Open Hostel Micro-Errands board</button>`;
       } else if (firstUnpaid) {
@@ -1360,13 +1491,18 @@
      * TAB 2: ACADEMICS (4 MINI-APPS WITH HERO + COLLAPSIBLE GUIDES)
      *************************************************************************/
     function renderAcademicsTab() {
+      if (state.activeAcademicApp === 'notes') return renderNotesApp();
+      if (state.activeAcademicApp === 'print') return renderPrintApp();
       if (state.activeAcademicApp === 'pq') return renderPastQuestionsApp();
       if (state.activeAcademicApp === 'tutors') return renderTutorsApp();
       if (state.activeAcademicApp === 'siwes') return renderSiwesApp();
       if (state.activeAcademicApp === 'fyp') return renderFypApp();
 
       const doneClearance = state.siwes.clearance.filter((c) => c.done).length;
+      const openShopsCount = state.printShops.filter((s) => s.status === 'OPEN').length;
       const apps = [
+        { id: 'notes', icon: 'assets/icons/notes.png', title: 'Weekly Class Notes & Mnemonics', desc: 'Verified weekly lecture notes from top scholars + AI memory hacks for WhatsApp Status.', meta: '₦100/week or ₦600 semester pass' },
+        { id: 'print', icon: 'assets/icons/print.png', title: 'Print from Bed (Multi-Shop)', desc: 'Upload PDF, auto-count pages, ping open print shops — first to accept prints it.', meta: `${openShopsCount} campus print shops open now` },
         { id: 'pq', icon: 'assets/icons/pq.png', title: 'Past Questions & CBT Practice', desc: 'Practice timed past questions with instant explanations and WhatsApp scorecards.', meta: `${state.courses.filter(c => c.unlocked).length} of ${state.courses.length} courses unlocked` },
         { id: 'tutors', icon: 'assets/icons/tutors.png', title: 'Peer Tutoring Group Classes', desc: 'Join affordable 2-hour crash courses taught by top students in your department.', meta: `${state.tutors.length} upcoming classes` },
         { id: 'siwes', icon: 'assets/icons/siwes.png', title: 'SIWES Logbook & Clearance', desc: 'Turn short notes into formal daily logbook entries and track clearance offices.', meta: `${doneClearance} of ${state.siwes.clearance.length} offices cleared` },
@@ -1377,7 +1513,7 @@
         <div class="animate-in">
           <div class="surface-bg border-b-2 border-strong px-4 py-5">
             <h1 class="text-3xl font-extrabold text-main">Academics</h1>
-            <p class="text-base text-main mt-1">Choose a study or graduation tool below.</p>
+            <p class="text-base text-main mt-1">Weekly notes, printing, study &amp; graduation tools.</p>
           </div>
 
           <div class="divide-y-2 border-divider px-4">
@@ -1395,6 +1531,385 @@
           </div>
         </div>
       `;
+    }
+
+    /*************************************************************************
+     * #12 WEEKLY CLASS NOTES & AI MNEMONIC CARDS (10TH MINI-APP)
+     *************************************************************************/
+    function renderNotesApp() {
+      return `
+        <div class="animate-in">
+          ${renderMiniAppHero(
+            "openAcademicApp(null);",
+            'Academics',
+            'Weekly Class Notes',
+            'Neat, Course-Rep-verified weekly lecture notes from top scholars — plus unforgettable AI memory hacks.',
+            [
+              'Unlock just this week’s notes for ₦100, or grab the Full Semester Pass (₦600) so every Friday update unlocks automatically.',
+              'Every payment splits automatically via Paystack: 40% to the Class Scholar who wrote the notes, 20% to your Course Rep.',
+              'Read inside our watermarked viewer and save any AI Mnemonic Card as a WhatsApp Status PNG.'
+            ],
+            'assets/icons/notes.png'
+          )}
+          <div class="p-4 space-y-4">
+            ${state.classNotes.map((n) => {
+              const isUnlocked = n.unlockedWeek || n.unlockedSemester;
+              return `
+                <div class="border-2 border-strong p-4 card-bg space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold uppercase px-2 py-0.5" style="background-color: var(--chip-active-bg); color: var(--chip-active-text);">${escapeHtml(n.code)} • ${escapeHtml(n.weekLabel)}</span>
+                    <span class="text-xs font-bold ${isUnlocked ? 'text-green' : 'text-muted'}">${n.unlockedSemester ? 'Semester Pass ✓' : (n.unlockedWeek ? 'Week 4 Unlocked ✓' : 'Locked')}</span>
+                  </div>
+                  <div>
+                    <h2 class="text-lg font-extrabold text-main leading-snug">${escapeHtml(n.title)}</h2>
+                    <p class="text-xs text-muted mt-1 inline-flex items-center gap-1 flex-wrap">
+                      <span>Written by <strong>${escapeHtml(n.scholar)}</strong></span> ${blueTick()} <span>• Verified by ${escapeHtml(n.rep)}</span>
+                    </p>
+                    <p class="text-xs text-muted mt-0.5">${n.pagesCount} pages • ${n.mnemonics.length} AI Mnemonic Card(s) included</p>
+                  </div>
+
+                  ${isUnlocked
+                    ? `<button onclick="openNoteReader('${n.id}')" class="gov-btn w-full py-3 text-sm">Read Watermarked Notes &amp; Mnemonics</button>`
+                    : `<div class="grid grid-cols-2 gap-2">
+                         <button onclick="unlockNoteCheckout('${n.id}', 'week')" class="gov-btn py-2.5 px-2 text-xs text-center">This Week (${formatNaira(n.weekPrice)})</button>
+                         <button onclick="unlockNoteCheckout('${n.id}', 'semester')" class="gov-btn-secondary py-2.5 px-2 text-xs text-center">All Weeks (${formatNaira(n.semesterPrice)})</button>
+                       </div>
+                       <p class="text-[11px] text-muted text-center">40% supports ${escapeHtml(n.scholar.split(' ')[0])} • 20% supports ${escapeHtml(n.rep.split(' ')[0])}</p>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function unlockNoteCheckout(noteId, tier) {
+      const n = state.classNotes.find((x) => x.id === noteId);
+      if (!n) return;
+      const isSem = tier === 'semester';
+      const price = isSem ? n.semesterPrice : n.weekPrice;
+      openUnifiedCheckout({
+        title: `${n.code} Notes — ${isSem ? 'Full Semester Pass' : n.weekLabel}`,
+        subtitle: n.title,
+        amount: price,
+        fee: 0,
+        feeLabel: 'fee',
+        repCreditNote: `Auto-split: 40% (${formatNaira(Math.round(price * 0.4))}) → ${n.scholar.split(' ')[0]} • 20% (${formatNaira(Math.round(price * 0.2))}) → ${n.rep.split(' ')[0]}`,
+        onSuccess: (nowStr) => {
+          if (isSem) n.unlockedSemester = true;
+          n.unlockedWeek = true;
+          const repChat = state.chats.find((c) => c.id === 'chat-chidi') || state.chats[0];
+          repChat.messages.push({
+            id: 'm-note-' + Date.now(),
+            kind: 'receipt',
+            direction: 'out',
+            senderName: state.studentProfile.name,
+            senderMatric: state.studentProfile.matric,
+            itemTitle: `${n.code} Class Notes (${isSem ? 'Semester Pass' : n.weekLabel})`,
+            note: `Auto-split to ${n.scholar.split(' ')[0]} (40%) & ${n.rep.split(' ')[0]} (20%)`,
+            amount: price,
+            fee: 0,
+            feeLabel: 'fee',
+            dateGroup: 'Today',
+            time: nowStr,
+            method: 'Paystack',
+            ref: 'COS-NTE-' + Math.floor(1000 + Math.random() * 9000),
+            reaction: null,
+          });
+          repChat.lastActivityTs = Date.now();
+          renderApp();
+          showToast(`${n.code} notes unlocked! Opening reader...`);
+          setTimeout(() => openNoteReader(noteId), 250);
+        },
+      });
+    }
+
+    function openNoteReader(noteId) {
+      const n = state.classNotes.find((x) => x.id === noteId);
+      if (!n) return;
+      const ov = document.getElementById('cbt-overlay');
+      const wm = `${state.studentProfile.matric} • ${state.studentProfile.phone}`;
+      const wmLayer = `
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-10 flex flex-col justify-around opacity-[0.07]">
+          ${Array(6).fill(`<div class="whitespace-nowrap text-xs font-mono font-bold tracking-widest text-main -ml-16" style="transform: rotate(-24deg);">${escapeHtml(wm)} &nbsp;&nbsp;&nbsp; ${escapeHtml(wm)}</div>`).join('')}
+        </div>
+      `;
+      ov.innerHTML = `
+        <div class="px-4 py-3 flex items-center justify-between z-20" style="background-color: var(--bg-header); color: var(--text-header);">
+          <div class="min-w-0">
+            <span class="text-sm font-extrabold">${escapeHtml(n.code)} • ${escapeHtml(n.weekLabel)}</span>
+            <p class="text-[11px] truncate" style="color: var(--text-header-muted);">Watermarked for ${escapeHtml(state.studentProfile.matric)}</p>
+          </div>
+          <button onclick="exitCBT()" class="text-xs font-bold underline shrink-0">Close</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 relative app-bg space-y-5">
+          ${wmLayer}
+          <div class="relative z-20 space-y-4">
+            <div class="border-b-2 border-strong pb-3">
+              <h2 class="text-xl font-extrabold text-main">${escapeHtml(n.title)}</h2>
+              <p class="text-xs text-muted mt-1 inline-flex items-center gap-1">Scholar: <strong>${escapeHtml(n.scholar)}</strong> ${blueTick()}</p>
+            </div>
+
+            <!-- Scanned Note Pages -->
+            ${n.summaryPages.map((pg) => `
+              <div class="border-2 border-strong p-4 card-bg space-y-2">
+                <h3 class="text-sm font-extrabold text-green uppercase">${escapeHtml(pg.heading)}</h3>
+                <p class="text-sm text-main leading-relaxed">${escapeHtml(pg.body)}</p>
+              </div>
+            `).join('')}
+
+            <!-- Pre-Generated AI Memorable Mnemonic Cards -->
+            <div class="space-y-3 pt-2">
+              <h3 class="text-base font-extrabold text-main">AI Memory Hacks (Share on WhatsApp Status)</h3>
+              ${n.mnemonics.map((m, idx) => `
+                <div class="border-2 border-strong p-4 space-y-2" style="background-color: var(--bg-surface);">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-[#ffdd00] text-[#0b0c0c]">Memory Hack #${idx + 1}</span>
+                  <h4 class="text-sm font-extrabold text-main">${escapeHtml(m.title)}</h4>
+                  <p class="text-base font-extrabold text-green leading-snug">${escapeHtml(m.hook)}</p>
+                  <p class="text-xs text-muted leading-relaxed">${escapeHtml(m.explain)}</p>
+                  <button onclick="downloadMnemonicPNG('${n.id}', ${idx})" class="gov-btn-secondary w-full py-2 text-xs mt-1">
+                    Save Mnemonic Card (WhatsApp Status PNG)
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+    }
+
+    function downloadMnemonicPNG(noteId, idx) {
+      const n = state.classNotes.find((x) => x.id === noteId);
+      const m = n?.mnemonics[idx];
+      if (!m) return;
+      const canvas = document.getElementById('mnemonic-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.fillStyle = '#0b0c0c'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#2b4593'; ctx.fillRect(36, 36, W - 72, H - 72);
+      ctx.fillStyle = '#ffdd00'; ctx.font = '800 26px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`CAMPUSOS MEMORY HACK • ${n.code}`, W / 2, 130);
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 38px Inter, sans-serif';
+      ctx.fillText(m.title, W / 2, 220);
+
+      // Wrap the punchy hook cleanly
+      ctx.fillStyle = '#ffdd00'; ctx.font = '900 44px Inter, sans-serif';
+      const words = m.hook.split(' ');
+      let line = '', y = 360;
+      words.forEach((w) => {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > W - 160) {
+          ctx.fillText(line, W / 2, y);
+          line = w; y += 58;
+        } else { line = test; }
+      });
+      if (line) ctx.fillText(line, W / 2, y);
+
+      // Explanation
+      ctx.fillStyle = '#f3f2f1'; ctx.font = '600 25px Inter, sans-serif';
+      const expWords = m.explain.split(' ');
+      let eline = '', ey = y + 95;
+      expWords.forEach((w) => {
+        const test = eline ? eline + ' ' + w : w;
+        if (ctx.measureText(test).width > W - 160) {
+          ctx.fillText(eline, W / 2, ey);
+          eline = w; ey += 38;
+        } else { eline = test; }
+      });
+      if (eline) ctx.fillText(eline, W / 2, ey);
+
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 26px Inter, sans-serif';
+      ctx.fillText('Get Weekly Class Notes on CampusOS.ng', W / 2, H - 96);
+      const a = document.createElement('a');
+      a.download = `CampusOS_Mnemonic_${n.code.replace(/\s+/g, '')}.png`;
+      a.href = canvas.toDataURL('image/png'); a.click();
+      showToast('Mnemonic Card PNG saved for WhatsApp Status.');
+    }
+
+    /*************************************************************************
+     * #6 STANDALONE PRINT-FROM-BED (MULTI-SHOP BROADCAST -> PAY THE WINNER)
+     *************************************************************************/
+    function calcPrintDraftQuote() {
+      const d = state.printDraft;
+      const effectiveRate = d.duplex ? Math.round(d.rate * 0.75) : d.rate;
+      const printSub = d.pages * d.copies * effectiveRate;
+      const bindCost = d.spiral ? 300 * d.copies : 0;
+      const shopAmount = printSub + bindCost;
+      const queueFee = 100;
+      return { printSub, bindCost, shopAmount, queueFee, total: shopAmount + queueFee };
+    }
+
+    function renderPrintApp() {
+      const d = state.printDraft;
+      const q = calcPrintDraftQuote();
+
+      return `
+        <div class="animate-in">
+          ${renderMiniAppHero(
+            "openAcademicApp(null);",
+            'Academics',
+            'Print from Bed',
+            'Upload your PDF, auto-count pages, and ping multiple open campus print shops — whoever accepts first prints it.',
+            [
+              'Upload a .pdf file (in Word/WPS, export to PDF first so your layout stays intact). Pages are counted automatically.',
+              'Select which open campus print shops to ping — you pay ₦0 right now.',
+              'The first open shop to tap Accept sends a payment bubble into Chats & Pay so your money goes straight to their Paystack Subaccount.'
+            ],
+            'assets/icons/print.png'
+          )}
+          <div class="p-4 space-y-4">
+            <div class="border-2 border-strong p-4 card-bg space-y-4">
+              <!-- PDF Picker with Auto Page Count -->
+              <div>
+                <span class="block text-xs font-bold text-main mb-1">1. PDF document (pages auto-counted)</span>
+                <label for="sp-file-picker" class="block surface-bg border-2 border-dashed border-subtle p-3 cursor-pointer hover-surface">
+                  <span class="text-sm font-extrabold text-main block">${escapeHtml(d.fileName)}</span>
+                  <span class="text-xs font-bold text-green block mt-0.5">${d.pages} pages auto-detected (locked)</span>
+                  <span class="text-[11px] text-muted block mt-0.5">Tap to pick another .pdf from your device</span>
+                  <input id="sp-file-picker" type="file" accept=".pdf" class="hidden" onchange="handleStandalonePrintPdf(this)" />
+                </label>
+              </div>
+
+              <!-- Print Specs: Copies, B&W/Color, Duplex, Spiral -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="sp-copies" class="block text-xs font-bold text-main mb-1">Copies</label>
+                  <select id="sp-copies" onchange="state.printDraft.copies=parseInt(this.value,10);renderApp();" class="gov-input w-full px-2 py-2 text-sm font-bold">
+                    ${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${d.copies === n ? 'selected' : ''}>${n} ${n === 1 ? 'copy' : 'copies'}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label for="sp-color" class="block text-xs font-bold text-main mb-1">Print type</label>
+                  <select id="sp-color" onchange="state.printDraft.rate=parseInt(this.value,10);renderApp();" class="gov-input w-full px-2 py-2 text-sm font-bold">
+                    <option value="50" ${d.rate === 50 ? 'selected' : ''}>B&amp;W (₦50/pg)</option>
+                    <option value="150" ${d.rate === 150 ? 'selected' : ''}>Color (₦150/pg)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="state.printDraft.duplex=!state.printDraft.duplex;renderApp();"
+                  class="p-2.5 border-2 text-xs font-bold text-left"
+                  style="background-color: ${d.duplex ? 'var(--chip-active-bg)' : 'var(--bg-surface)'}; color: ${d.duplex ? 'var(--chip-active-text)' : 'var(--text-primary)'}; border-color: ${d.duplex ? 'var(--border-strong)' : 'var(--border-subtle)'};">
+                  ${d.duplex ? '✓ ' : ''}Front &amp; Back (25% off)
+                </button>
+                <button type="button" onclick="state.printDraft.spiral=!state.printDraft.spiral;renderApp();"
+                  class="p-2.5 border-2 text-xs font-bold text-left"
+                  style="background-color: ${d.spiral ? 'var(--chip-active-bg)' : 'var(--bg-surface)'}; color: ${d.spiral ? 'var(--chip-active-text)' : 'var(--text-primary)'}; border-color: ${d.spiral ? 'var(--border-strong)' : 'var(--border-subtle)'};">
+                  ${d.spiral ? '✓ ' : ''}Spiral Bind (+₦300)
+                </button>
+              </div>
+
+              <!-- Multi-Shop Broadcast Selector -->
+              <div class="space-y-2">
+                <span class="block text-xs font-bold text-main">2. Select open print shops to ping (first to accept wins)</span>
+                ${state.printShops.map((shop) => {
+                  const isOpen = shop.status === 'OPEN';
+                  const checked = d.selectedShops.includes(shop.id);
+                  return `
+                    <button type="button" ${!isOpen ? 'disabled' : ''} onclick="togglePrintShopSelection('${shop.id}')"
+                      class="w-full text-left p-3 border-2 flex items-center justify-between gap-2 ${!isOpen ? 'opacity-50 cursor-not-allowed' : ''}"
+                      style="background-color: ${checked && isOpen ? 'var(--bg-surface)' : 'var(--bg-card)'}; border-color: ${checked && isOpen ? 'var(--border-strong)' : 'var(--border-subtle)'};">
+                      <div>
+                        <p class="text-xs font-extrabold text-main">${checked && isOpen ? '☑ ' : '☐ '}${escapeHtml(shop.name)}</p>
+                        <p class="text-[11px] font-semibold ${isOpen ? 'text-green' : 'text-muted'}">${escapeHtml(shop.status)} • ${escapeHtml(shop.wait)}</p>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Quote Breakdown -->
+              <div class="surface-bg border-2 border-strong p-3 text-xs space-y-1">
+                <div class="flex justify-between text-muted"><span>Print (${d.pages} pgs × ${d.copies} • ${d.rate === 150 ? 'Color' : 'B&W'}${d.duplex ? ' • Duplex' : ''})</span><span>${formatNaira(q.printSub)}</span></div>
+                ${q.bindCost > 0 ? `<div class="flex justify-between text-muted"><span>Spiral Binding</span><span>${formatNaira(q.bindCost)}</span></div>` : ''}
+                <div class="flex justify-between text-muted"><span>Queue-skip fee</span><span>${formatNaira(q.queueFee)}</span></div>
+                <div class="flex justify-between border-t border-subtle pt-1.5 text-sm font-extrabold text-main"><span>Estimated Total (pay after shop accepts)</span><span class="text-green">${formatNaira(q.total)}</span></div>
+              </div>
+
+              <button onclick="broadcastPrintJob()" ${d.broadcasting || d.selectedShops.length === 0 ? 'disabled' : ''} class="gov-btn w-full py-3.5 text-sm">
+                ${d.broadcasting ? 'Pinging open print shops...' : `Ping ${d.selectedShops.length} Open Print Shop(s) — ₦0 now`}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleStandalonePrintPdf(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      state.printDraft.fileName = f.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        const matches = text.match(/\/Type\s*\/Page\b/g);
+        const counted = matches && matches.length > 0 ? matches.length : Math.max(2, Math.round(f.size / 18000) || 8);
+        state.printDraft.pages = Math.min(300, counted);
+        renderApp();
+        showToast(`Detected ${state.printDraft.pages} pages in ${f.name}.`);
+      };
+      reader.readAsText(f);
+    }
+
+    function togglePrintShopSelection(shopId) {
+      const idx = state.printDraft.selectedShops.indexOf(shopId);
+      if (idx >= 0) state.printDraft.selectedShops.splice(idx, 1);
+      else state.printDraft.selectedShops.push(shopId);
+      renderApp();
+    }
+
+    function broadcastPrintJob() {
+      const d = state.printDraft;
+      if (!d.selectedShops.length || d.broadcasting) return;
+      d.broadcasting = true;
+      renderApp();
+      showToast(`Pinging ${d.selectedShops.length} open print shops...`);
+
+      setTimeout(() => {
+        d.broadcasting = false;
+        const winner = state.printShops.find((s) => s.id === d.selectedShops[0]) || state.printShops[0];
+        const q = calcPrintDraftQuote();
+        const printChat = state.chats.find((c) => c.id === winner.chatId) || state.chats.find((c) => c.isPrintShop);
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const specStr = `${d.pages} pgs × ${d.copies} • ${d.rate === 150 ? 'Color' : 'B&W'}${d.duplex ? ' • Duplex' : ''}${d.spiral ? ' • Spiral' : ''}`;
+
+        printChat.messages.push({
+          id: 'm-prt-req-' + Date.now(),
+          kind: 'request',
+          isPrintRequest: true,
+          campaignId: null,
+          direction: 'in',
+          isMine: false,
+          paidByMe: false,
+          paidReceiptId: null,
+          senderName: winner.name,
+          senderMatric: 'Print Shop (Accepted First)',
+          itemTitle: `Print: ${d.fileName} (${specStr})`,
+          note: `Accepted your broadcast! Tap below to pay ${formatNaira(q.total)} directly to ${winner.name} and start printing.`,
+          amount: q.shopAmount,
+          fee: q.queueFee,
+          feeLabel: 'queue-skip',
+          dateGroup: 'Today',
+          time: nowStr,
+          reaction: null,
+        });
+        printChat.lastActivityTs = Date.now();
+        openChat(printChat.id);
+        showToast(`${winner.name} accepted first! Tap Pay to start printing.`);
+      }, 1000);
+    }
+
+    function markPrintOrderReady(chatId, msgId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      const msg = chat?.messages.find((m) => m.id === msgId);
+      if (!msg) return;
+      msg.printStatus = 'ready';
+      msg.note = `Ready for pickup • Show Code ${msg.pickupCode} at counter`;
+      renderApp();
+      showToast(`Print ${msg.pickupCode} is ready for pickup!`);
     }
 
     function renderPastQuestionsApp() {
@@ -2401,6 +2916,7 @@
           req.paidReceiptId = receiptId;
 
           // 2. Append new outgoing green receipt at bottom of thread
+          const printPickup = req.isPrintRequest ? '#' + Math.floor(500 + Math.random() * 499) : null;
           chat.messages.push({
             id: receiptId,
             kind: 'receipt',
@@ -2408,14 +2924,16 @@
             senderName: state.studentProfile.name,
             senderMatric: state.studentProfile.matric,
             itemTitle: req.itemTitle,
-            note: 'Paid via Paystack',
+            note: req.isPrintRequest ? `Sent to Shop • Printing... (Pickup Code ${printPickup})` : 'Paid via Paystack',
+            pickupCode: printPickup,
+            printStatus: req.isPrintRequest ? 'printing' : null,
             amount: req.amount,
             fee: req.fee || 0,
             feeLabel: req.feeLabel || 'fee',
             dateGroup: 'Today',
             time: nowStr,
             method: 'Paystack',
-            ref: 'COS-' + Math.floor(100000 + Math.random() * 900000),
+            ref: (req.isPrintRequest ? 'COS-PRT-' : 'COS-') + Math.floor(100000 + Math.random() * 900000),
             reaction: null,
           });
           chat.lastActivityTs = Date.now();
@@ -2437,26 +2955,84 @@
           const thread = document.getElementById('wa-messages-scroll');
           if (thread) thread.scrollTop = thread.scrollHeight;
           openReceiptModal(chatId, receiptId);
-          showToast('Payment confirmed and receipt posted to chat.');
+          showToast(req.isPrintRequest ? `Paid! Sent to print — Pickup Code ${printPickup}.` : 'Payment confirmed and receipt posted to chat.');
         },
       });
     }
 
     /*************************************************************************
-     * OTHER MODALS: RECEIPT, MARK CASH, PRINT FROM BED, CREATE LINK, HUSTLE, REP PICKER
+     * QR MATRIX HELPERS + RECEIPT + OFFLINE HANDOUT QR SCANNER
      *************************************************************************/
+    function buildQrGrid(payload) {
+      const size = 21;
+      const grid = Array.from({ length: size }, () => Array(size).fill(false));
+      const drawFinder = (r0, c0) => {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[r0 + r][c0 + c] = border || inner;
+          }
+        }
+      };
+      drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619) >>> 0;
+      }
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const inFinder = (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+          if (inFinder) continue;
+          hash = (Math.imul(hash ^ (r * 31 + c * 17), 1664525) + 1013904223) >>> 0;
+          grid[r][c] = (hash & 1) === 1;
+        }
+      }
+      return grid;
+    }
+
+    function renderQrSvg(payload, px = 112) {
+      const grid = buildQrGrid(payload);
+      const n = grid.length;
+      let rects = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (grid[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0b0c0c"/>`;
+        }
+      }
+      return `<svg width="${px}" height="${px}" viewBox="-1 -1 ${n + 2} ${n + 2}" class="bg-white border-2 border-[#0b0c0c] mx-auto block" role="img" aria-label="Receipt QR ${escapeHtml(payload)}"><rect x="-1" y="-1" width="${n + 2}" height="${n + 2}" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    function drawQrOnCanvas(ctx, payload, x, y, sizePx) {
+      const grid = buildQrGrid(payload);
+      const n = grid.length;
+      const cell = sizePx / (n + 2);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, sizePx, sizePx);
+      ctx.strokeStyle = '#0b0c0c'; ctx.lineWidth = 4; ctx.strokeRect(x, y, sizePx, sizePx);
+      ctx.fillStyle = '#0b0c0c';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (grid[r][c]) ctx.fillRect(x + (c + 1) * cell, y + (r + 1) * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+
     function openReceiptModal(chatId, msgId) {
       const chat = state.chats.find((c) => c.id === chatId);
       const msg = chat?.messages.find((m) => m.id === msgId);
       if (!msg) return;
       const fee = msg.fee || 0;
       const total = msg.amount + fee;
+      const refCode = msg.ref || 'COS-VER-9921';
+      const qrPayload = `${refCode}|${msg.senderMatric}`;
+      const collectedAt = state.collectedRefs[refCode];
       const root = document.getElementById('modal-root');
 
       root.innerHTML = `
         <div class="w-full max-w-[430px] app-bg border-t-4 p-5 max-h-[92vh] overflow-y-auto" style="border-top-color: var(--accent-green);">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-extrabold uppercase text-green">Verified Receipt</span>
+            <span class="text-xs font-extrabold uppercase text-green">Verified Receipt &amp; QR</span>
             <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
           </div>
           <div class="border-2 border-strong p-4 surface-bg space-y-3">
@@ -2465,12 +3041,17 @@
               <p class="text-xs text-muted mt-0.5">${fee > 0 ? `${formatNaira(msg.amount)} + ${formatNaira(fee)} ${escapeHtml(msg.feeLabel || 'fee')}` : 'No extra fee'}</p>
               <p class="text-sm font-bold text-green mt-1">${escapeHtml(msg.itemTitle)}</p>
               ${msg.pickupCode ? `<p class="mt-2 inline-block px-3 py-1 bg-[#0b0c0c] text-[#ffdd00] text-xs font-extrabold">Pickup Code: ${escapeHtml(msg.pickupCode)}</p>` : ''}
+              ${collectedAt ? `<p class="mt-2 inline-block px-2.5 py-0.5 bg-[#00703c] text-white text-[11px] font-extrabold">Handout Collected ✓ (${escapeHtml(collectedAt)})</p>` : ''}
+            </div>
+            <div class="text-center py-1 space-y-1">
+              ${renderQrSvg(qrPayload, 118)}
+              <p class="text-[10px] font-mono font-bold text-muted">Show QR to Course Rep • ${escapeHtml(refCode)}</p>
             </div>
             <div class="text-sm space-y-1.5">
               <div class="flex justify-between gap-2"><span class="text-muted">Name</span><strong class="text-right">${escapeHtml(msg.senderName)}</strong></div>
               <div class="flex justify-between gap-2"><span class="text-muted">Matric</span><strong class="font-mono">${escapeHtml(msg.senderMatric)}</strong></div>
               <div class="flex justify-between gap-2"><span class="text-muted">Method</span><strong>${escapeHtml(msg.method || 'Paystack')}</strong></div>
-              <div class="flex justify-between gap-2"><span class="text-muted">Reference</span><strong class="font-mono">${escapeHtml(msg.ref || 'COS-VER-9921')}</strong></div>
+              <div class="flex justify-between gap-2"><span class="text-muted">Reference</span><strong class="font-mono">${escapeHtml(refCode)}</strong></div>
               <div class="flex justify-between gap-2"><span class="text-muted">Date</span><strong>${escapeHtml(msg.dateGroup)} • ${escapeHtml(msg.time)}</strong></div>
             </div>
           </div>
@@ -2495,6 +3076,7 @@
       const chat = state.chats.find((c) => c.id === chatId);
       const msg = chat?.messages.find((m) => m.id === msgId);
       if (!msg) return;
+      const refCode = msg.ref || 'COS-VER-9921';
       const canvas = document.getElementById('receipt-canvas');
       const ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height;
@@ -2503,34 +3085,126 @@
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px Inter, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('CAMPUSOS VERIFIED RECEIPT', W / 2, 68);
       ctx.fillStyle = '#00703c'; ctx.fillRect(0, 110, W, 12);
-      ctx.fillStyle = '#0b0c0c'; ctx.font = '800 68px Inter, sans-serif';
-      ctx.fillText(formatNaira(msg.amount + (msg.fee || 0)), W / 2, 240);
-      ctx.fillStyle = '#00703c'; ctx.font = '700 28px Inter, sans-serif';
-      ctx.fillText(msg.itemTitle, W / 2, 295);
+      ctx.fillStyle = '#0b0c0c'; ctx.font = '800 66px Inter, sans-serif';
+      ctx.fillText(formatNaira(msg.amount + (msg.fee || 0)), W / 2, 228);
+      ctx.fillStyle = '#00703c'; ctx.font = '700 26px Inter, sans-serif';
+      ctx.fillText(msg.itemTitle, W / 2, 278);
+
+      // Draw Offline QR Verification Matrix
+      drawQrOnCanvas(ctx, `${refCode}|${msg.senderMatric}`, W / 2 - 96, 310, 192);
+      ctx.fillStyle = '#505a5f'; ctx.font = '700 18px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`SCAN AT LECTURE HALL • ${refCode}`, W / 2, 530);
+
       const rows = [
         ['Student', msg.senderName],
         ['Matric No.', msg.senderMatric],
         ['Method', msg.method || 'Paystack'],
-        ['Reference', msg.ref || 'COS-VER-9921'],
+        ['Reference', refCode],
         ['Date', `${msg.dateGroup} • ${msg.time}`],
       ];
       if (msg.pickupCode) rows.unshift(['Pickup Code', msg.pickupCode]);
-      let y = 400;
+      let y = 595;
       rows.forEach(([k, v]) => {
-        ctx.textAlign = 'left'; ctx.fillStyle = '#505a5f'; ctx.font = '600 26px Inter, sans-serif'; ctx.fillText(k, 70, y);
-        ctx.textAlign = 'right'; ctx.fillStyle = '#0b0c0c'; ctx.font = '700 26px Inter, sans-serif'; ctx.fillText(v, W - 70, y);
-        y += 74;
+        ctx.textAlign = 'left'; ctx.fillStyle = '#505a5f'; ctx.font = '600 25px Inter, sans-serif'; ctx.fillText(k, 70, y);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#0b0c0c'; ctx.font = '700 25px Inter, sans-serif'; ctx.fillText(v, W - 70, y);
+        y += 64;
       });
       // Receipt Lottery Billboard Footer
       ctx.fillStyle = '#f3f2f1'; ctx.fillRect(0, H - 110, W, 110);
       ctx.fillStyle = '#00703c'; ctx.font = '800 22px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(`Paid in 15s on CampusOS.ng • Ref ${msg.ref || 'COS-VER-9921'}`, W / 2, H - 62);
+      ctx.fillText(`Paid in 15s on CampusOS.ng • Ref ${refCode}`, W / 2, H - 62);
       ctx.fillStyle = '#0b0c0c'; ctx.font = '600 19px Inter, sans-serif';
       ctx.fillText('Automatically entered in Friday ₦5,000 Receipt Cashback', W / 2, H - 28);
       const a = document.createElement('a');
-      a.download = `CampusOS_Receipt_${msg.ref || 'Verified'}.png`;
+      a.download = `CampusOS_Receipt_${refCode}.png`;
       a.href = canvas.toDataURL('image/png'); a.click();
-      showToast('Offline PNG receipt saved.');
+      showToast('Offline PNG receipt with QR saved.');
+    }
+
+    function openQrScannerModal(chatId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      const receipts = (chat?.messages || []).filter((m) => m.kind === 'receipt' && m.ref);
+      const root = document.getElementById('modal-root');
+
+      root.innerHTML = `
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[92vh] overflow-y-auto space-y-3">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-xl font-extrabold text-main">Scan Handout QR</h2>
+              <p class="text-[11px] font-bold text-green">● Offline-ready (${receipts.length} paid receipts cached)</p>
+            </div>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
+          </div>
+
+          <div id="qr-scan-result" class="hidden p-3.5 border-2 text-sm font-bold"></div>
+
+          <!-- Manual Ref / Camera Fallback -->
+          <form onsubmit="event.preventDefault();verifyHandoutQr('${chatId}', document.getElementById('qr-manual-ref').value);" class="flex gap-2">
+            <label for="qr-manual-ref" class="sr-only">Enter Receipt Reference</label>
+            <input id="qr-manual-ref" type="text" required placeholder="Scan QR or type Ref (e.g. COS-MTH-8824)" class="gov-input flex-1 px-3 py-2 text-xs font-mono uppercase" />
+            <button type="submit" class="gov-btn px-3 py-2 text-xs">Verify</button>
+          </form>
+
+          <!-- 1-Tap Demo QR Scan Simulation for Paid Students in This Chat -->
+          <div class="space-y-2 pt-1">
+            <p class="text-xs font-bold text-muted">Tap a student below to simulate scanning their offline QR receipt (tap twice to test duplicate fraud alert):</p>
+            <div class="divide-y border-2 border-strong">
+              ${receipts.map((m) => {
+                const colAt = state.collectedRefs[m.ref];
+                return `
+                  <button onclick="verifyHandoutQr('${chatId}', '${m.ref}')" class="w-full text-left p-3 hover-surface flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-extrabold text-main truncate">${escapeHtml(m.senderName)} <span class="font-mono text-muted">(${escapeHtml(m.senderMatric)})</span></p>
+                      <p class="text-[11px] text-muted truncate">${escapeHtml(m.itemTitle)} • ${escapeHtml(m.ref)}</p>
+                    </div>
+                    <span class="text-[11px] font-extrabold shrink-0 ${colAt ? 'text-green' : 'link-blue underline'}">
+                      ${colAt ? `Collected (${escapeHtml(colAt)})` : 'Scan QR'}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function verifyHandoutQr(chatId, rawRef) {
+      const ref = String(rawRef || '').trim().toUpperCase().split('|')[0];
+      const chat = state.chats.find((c) => c.id === chatId);
+      const match = (chat?.messages || []).find((m) => m.kind === 'receipt' && (m.ref || '').toUpperCase() === ref);
+      const resEl = document.getElementById('qr-scan-result');
+      if (!resEl) return;
+
+      if (!match) {
+        resEl.className = 'p-3.5 border-2 text-xs font-bold';
+        resEl.style.backgroundColor = 'var(--accent-red-bg)';
+        resEl.style.borderColor = 'var(--accent-red)';
+        resEl.innerHTML = `<p class="text-sm font-extrabold" style="color: var(--accent-red);">INVALID RECEIPT ✕</p><p class="text-main mt-1">Ref "${escapeHtml(ref)}" was not found in the verified paid list.</p>`;
+        return;
+      }
+
+      if (state.collectedRefs[match.ref]) {
+        resEl.className = 'p-3.5 border-2 text-xs font-bold';
+        resEl.style.backgroundColor = 'var(--accent-red-bg)';
+        resEl.style.borderColor = 'var(--accent-red)';
+        resEl.innerHTML = `<p class="text-sm font-extrabold" style="color: var(--accent-red);">DUPLICATE ALERT — ALREADY COLLECTED!</p><p class="text-main mt-1">${escapeHtml(match.senderName)} (${escapeHtml(match.senderMatric)}) already collected "${escapeHtml(match.itemTitle)}" at <strong>${escapeHtml(state.collectedRefs[match.ref])}</strong>.</p>`;
+        return;
+      }
+
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.collectedRefs[match.ref] = nowStr;
+      try { localStorage.setItem('campusos-collected-refs', JSON.stringify(state.collectedRefs)); } catch (_) {}
+      renderApp();
+      openQrScannerModal(chatId);
+      const updatedRes = document.getElementById('qr-scan-result');
+      if (updatedRes) {
+        updatedRes.className = 'p-3.5 border-2 text-xs font-bold';
+        updatedRes.style.backgroundColor = 'var(--accent-green-soft)';
+        updatedRes.style.borderColor = 'var(--accent-green)';
+        updatedRes.innerHTML = `<p class="text-sm font-extrabold text-green">VALID ✓ — HAND OVER BOOKLET</p><p class="text-main mt-1">${escapeHtml(match.senderName)} (${escapeHtml(match.senderMatric)}) • ${escapeHtml(match.itemTitle)} marked collected at ${nowStr}.</p>`;
+      }
     }
 
     function openMarkCashModal(chatId) {
@@ -2591,8 +3265,8 @@
     function exportPaidCSV(chatId) {
       const chat = state.chats.find((c) => c.id === chatId);
       const rows = (chat?.messages || []).filter((m) => m.kind === 'receipt')
-        .map((m) => [`"${m.senderName}"`, `"${m.senderMatric}"`, `"${m.itemTitle}"`, `"${m.method || 'Paystack'}"`, m.amount + (m.fee || 0), `"${m.dateGroup} ${m.time}"`]);
-      const csv = ['Name,Matric,Item,Method,TotalPaid,Date', ...rows.map((r) => r.join(','))].join('\n');
+        .map((m) => [`"${m.senderName}"`, `"${m.senderMatric}"`, `"${m.itemTitle}"`, `"${m.method || 'Paystack'}"`, m.amount + (m.fee || 0), `"${m.dateGroup} ${m.time}"`, `"${state.collectedRefs[m.ref] ? 'Collected ' + state.collectedRefs[m.ref] : 'Pending (Sign)'}"`]);
+      const csv = ['Name,Matric,Item,Method,TotalPaid,Date,Collected', ...rows.map((r) => r.join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

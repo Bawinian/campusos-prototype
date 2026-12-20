@@ -80,6 +80,10 @@ Money-received graphics and payout slips stop thumbs instantly on Nigerian Whats
 * **FYP Formatter:** Clear Before/After formatting preview + 1 free re-format on the same Paystack reference.
 * **Hostel Errands Approvals in `Chats & Pay`:** Runner acceptances arrive in `Hostel Errands` with Name + X blue tick, Matric No., Level, and Phone for `Approve & WhatsApp` / `Decline (Re-open)` (expires in 10 mins if ignored).
 * **Visual Identity:** Bespoke Nano Banana square mini-app icons (`assets/icons/*.png`), X-style blue ticks (`#1d9bf0`) for verified students, and preapproved required + optional `#Hashtags` on Roommate Matcher.
+* **Iteration 8 Scope Override (10th Mini-App & Core Upgrades):**
+  * **#12 Weekly Class Notes (Standalone in Academics):** Rep-curated weekly scanned notes behind the watermarked reader, priced at **₦100 This Week** (instant Friday motivation for Reps/Scholars) or **₦600 Full Semester Pass**, with **40% Class Scholar / 20% Course Rep / 40% CampusOS** split and **pre-generated AI Memorable Mnemonic Cards** (1-tap WhatsApp Status PNGs, zero live chatbot token drain).
+  * **Standalone Print-from-Bed Broadcast:** Auto-counted PDF pages + `Copies / Duplex / Spiral Bind` + ping multiple open print shops (`Ping First, Pay the Winner` so funds go straight to the accepting shop's Paystack Subaccount with zero escrow).
+  * **Course Rep Handout QR Scanner:** Offline-cached QR verification on PNG receipts (`VALID ✓` vs `DUPLICATE ALERT — ALREADY COLLECTED`) + `Collected` column in Excel CSV export.
 
 ---
 
@@ -91,3 +95,11 @@ Whenever we discuss, design, or audit a feature in CampusOS:
 3. **Test against Nigerian campus realities:** Weak 3G/MTN data, NEPA/generator outages, cash-upfront friction, WhatsApp forwarding/piracy, fake alerts, agents/trolls, and zero-signup cache clears.
 4. **Separate real catches from nitpicks:** Explicitly flag whether a detail is a critical UX/semantic/trust flaw or a minor polish item.
 5. **Enforce the Active Scope Guard:** Always state what stays **IN v1** (lean, zero-escrow, WhatsApp-assisted) vs. what gets **PARKED in v2+** (heavy backend, real-time chat, legal arbitration, moderation queues).
+
+---
+
+## 8. v2 Financial Backbone Roadmap (Strictly Parked Out of v1)
+
+* **v1 (Launch Fast — Zero License Risk):** Stick to **Paystack Split Subaccounts** (1.5% only under ₦2,500 = ₦1.50 on ₦100, ₦7.50 on ₦500). Prove campus traction first.
+* **v2 Phase A (Lower Fees & Zero Checkout Friction):** Add/migrate to **Monnify (Moniepoint)** or **Squad (GTCO)** for lower bank-transfer costs and Dedicated Virtual Accounts (DVAs), plus optional non-withdrawable **CampusOS Coins** (10% bonus top-up + Friday Receipt Lottery rewards) for 1-tap digital unlocks (Notes, Past Questions, Roommates).
+* **v2 Phase B (Regulated Escrow):** Partner with a **CBN-licensed Nigerian BaaS provider** (Anchor / Monnify / Bloc) to legally power Naira wallets and Escrow for Errands, Declutter, and Print-from-Bed without needing an in-house CBN license.
