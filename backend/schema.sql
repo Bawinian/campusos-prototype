@@ -625,6 +625,7 @@ FOR EACH ROW EXECUTE FUNCTION prevent_principal_admin_removal();
 
 -- Course Rep accountability (vouched_by + session expiry) & Print Shop Soft vs Hard Pause
 ALTER TABLE users ADD COLUMN IF NOT EXISTS vouched_by UUID REFERENCES users(id);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS admission_year INT;
 ALTER TABLE chat_members ADD COLUMN IF NOT EXISTS rep_expires_at TIMESTAMPTZ;
 ALTER TABLE print_shops ADD COLUMN IF NOT EXISTS pause_type TEXT DEFAULT 'none' CHECK (pause_type IN ('none', 'soft', 'hard'));
 

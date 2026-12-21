@@ -5692,21 +5692,28 @@
 
             <div>
               <label id="prof-id-label" for="prof-matric" class="block text-xs font-bold text-main mb-1">${p.idType === 'jamb' ? '100L JAMB Reg No. (Upgrade later)' : 'Matric Number (Unique)'}</label>
-              <input id="prof-matric" type="text" required value="${escapeHtml(p.matric)}" class="gov-input w-full px-3 py-2 text-sm font-mono uppercase" />
+              <input id="prof-matric" type="text" required value="${escapeHtml(p.matric)}"
+                oninput="const m=this.value.match(/20\d{2}/);if(m&&document.getElementById('prof-admit-year'))document.getElementById('prof-admit-year').value=m[0];"
+                class="gov-input w-full px-3 py-2 text-sm font-mono uppercase" />
               <p class="text-[11px] text-muted mt-0.5">Double-check for typos — unique per student (1 free edit allowed before Blue Tick lock).</p>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label for="prof-level" class="block text-xs font-bold text-main mb-1">Level</label>
+                <label for="prof-level" class="block text-xs font-bold text-main mb-1">Current Level</label>
                 <select id="prof-level" class="gov-input w-full px-2.5 py-2 text-sm font-semibold">
-                  ${['100L', '200L', '300L', '400L', '500L'].map((lv) => `<option value="${lv}" ${p.level === lv ? 'selected' : ''}>${lv}</option>`).join('')}
+                  ${['100L', '200L', '300L', '400L', '500L', '600L', 'Spillover'].map((lv) => `<option value="${lv}" ${p.level === lv ? 'selected' : ''}>${lv === 'Spillover' ? 'Spillover / Extra Year' : lv}</option>`).join('')}
                 </select>
               </div>
               <div>
-                <label for="prof-phone" class="block text-xs font-bold text-main mb-1">WhatsApp Number</label>
-                <input id="prof-phone" type="tel" required value="${escapeHtml(p.phone)}" class="gov-input w-full px-2.5 py-2 text-sm font-mono" />
+                <label for="prof-admit-year" class="block text-xs font-bold text-main mb-1">Admission Year (Editable)</label>
+                <input id="prof-admit-year" type="number" min="2015" max="2030" required value="${escapeHtml(p.admissionYear || (p.matric.match(/20\d{2}/)?.[0] || '2023'))}" class="gov-input w-full px-2.5 py-2 text-sm font-mono" />
               </div>
+            </div>
+
+            <div>
+              <label for="prof-phone" class="block text-xs font-bold text-main mb-1">WhatsApp Number</label>
+              <input id="prof-phone" type="tel" required value="${escapeHtml(p.phone)}" class="gov-input w-full px-2.5 py-2 text-sm font-mono" />
             </div>
 
             <div>
@@ -5731,7 +5738,7 @@
                   'Microbiology',
                 ].map((d) => `<option value="${d}" ${p.dept === d ? 'selected' : ''}>${d}</option>`).join('')}
               </select>
-              <p class="text-[11px] text-muted mt-0.5">Matches you to your exact Course Rep so they can vouch your Blue Tick in 1 tap.</p>
+              <p class="text-[11px] text-muted mt-0.5">Matches you to your exact Course Rep. Moving down later (Spillover/typo) requires your new Course Rep's approval.</p>
             </div>
           </div>
 
@@ -5751,6 +5758,7 @@
       state.studentProfile.name = document.getElementById('prof-name').value.trim();
       state.studentProfile.matric = document.getElementById('prof-matric').value.trim().toUpperCase();
       state.studentProfile.level = document.getElementById('prof-level').value;
+      state.studentProfile.admissionYear = Number(document.getElementById('prof-admit-year').value) || 2023;
       state.studentProfile.phone = document.getElementById('prof-phone').value.trim();
       state.studentProfile.dept = document.getElementById('prof-dept').value.trim();
       renderApp();

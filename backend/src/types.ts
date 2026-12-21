@@ -20,7 +20,8 @@ export interface User {
   idType: 'matric' | 'jamb';
   matricNo: string;
   matricEditCount: number;
-  level: '100L' | '200L' | '300L' | '400L' | '500L';
+  level: '100L' | '200L' | '300L' | '400L' | '500L' | '600L' | 'Spillover' | 'Alumni';
+  admissionYear?: number;
   dept: string;
   whatsappPhone: string;
   verifiedTier2: boolean;

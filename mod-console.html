@@ -760,8 +760,25 @@
       `;
     }
 
+    function triggerSessionRollover() {
+      const actor = currentActor();
+      if (actor.role !== 'principal_admin') return;
+      if (!confirm('Start New Academic Session? All active students will move up +1 Level (e.g. 200L -> 300L). Any student who needs to stay back (Spillover) or fix a typo must get explicit approval from their target Course Rep.')) return;
+      logAudit('Triggered New Academic Session Rollover (+1 Level for all active students; downgrades locked to Course Rep approval).');
+      renderAll();
+      showToast('New Academic Session Rollover triggered! All students promoted +1 Level.');
+    }
+
     function renderRulesTab() {
       return `
+        <div class="border-2 border-strong border-l-[6px] card-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="border-left-color: var(--amber);">
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold text-main">Academic Session Rollover (Principal Admin Only)</h2>
+            <p class="text-xs text-muted mt-0.5">Promotes all active students up +1 Level once a new session starts. Students cannot self-downgrade — Spillover or typo corrections require explicit approval from the Course Rep of the class they join.</p>
+          </div>
+          <button onclick="triggerSessionRollover()" class="gov-btn px-4 py-2.5 text-xs shrink-0 min-h-[44px]">Start New Session (+1 Level)</button>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="border-2 border-strong card-bg p-4 space-y-3">
             <h2 class="text-base font-extrabold text-main">Active Automation Rules (Principal Admin Only)</h2>

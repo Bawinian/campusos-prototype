@@ -9,11 +9,16 @@ export const authRoutes = new Hono<{ Bindings: Bindings; Variables: AppVariables
 
 const otpSendSchema = z.object({ email: z.string().email() });
 const otpVerifySchema = z.object({ email: z.string().email(), code: z.string().length(6) });
+const LEVEL_ORDER: Record<string, number> = {
+  '100L': 1, '200L': 2, '300L': 3, '400L': 4, '500L': 5, '600L': 6, Spillover: 0, Alumni: 7,
+};
+
 const profilePatchSchema = z.object({
   fullName: z.string().min(2).max(100),
   idType: z.enum(['matric', 'jamb']),
   matricNo: z.string().min(5).max(32),
-  level: z.enum(['100L', '200L', '300L', '400L', '500L']),
+  level: z.enum(['100L', '200L', '300L', '400L', '500L', '600L', 'Spillover', 'Alumni']),
+  admissionYear: z.number().int().min(2015).max(2030).optional(),
   dept: z.string().min(2).max(80),
   whatsappPhone: z.string().min(10).max(20),
 });
@@ -97,9 +102,16 @@ authRoutes.patch('/me/profile', requireAuth, async (c) => {
     user.matricNo = nextMatric;
   }
 
+  if (user.verifiedTier2 && (LEVEL_ORDER[parsed.data.level] ?? 0) < (LEVEL_ORDER[user.level] ?? 0)) {
+    return c.json({
+      error: 'Moving down a level (Spillover or typo) requires explicit approval from the Course Rep of the class you are joining.',
+    }, 403);
+  }
+
   user.fullName = parsed.data.fullName.trim();
   user.idType = parsed.data.idType;
   user.level = parsed.data.level;
+  if (parsed.data.admissionYear) user.admissionYear = parsed.data.admissionYear;
   user.dept = parsed.data.dept.trim();
   user.whatsappPhone = parsed.data.whatsappPhone.trim();
 
