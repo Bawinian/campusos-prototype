@@ -572,3 +572,54 @@ CREATE POLICY tickets_self_read ON tickets FOR SELECT USING (
 );
 -- Users can only see their own roommate unlocks
 CREATE POLICY roommate_unlocks_self_read ON roommate_unlocks FOR SELECT USING (auth.uid() = seeker_user_id);
+
+-- ----------------------------------------------------------------------------
+-- 12. MODERATOR RBAC, IMMUTABLE PRINCIPAL ADMIN TRIGGER & AUTOMATION RULES
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS admin_roles (
+  user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('principal_admin', 'delegated_admin', 'app_moderator')),
+  assigned_apps TEXT[] NOT NULL DEFAULT '{}',
+  can_grant_access BOOLEAN NOT NULL DEFAULT FALSE,
+  granted_by UUID REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS admin_audit_log (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_user_id UUID NOT NULL REFERENCES users(id),
+  action TEXT NOT NULL,
+  target_id TEXT,
+  details JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS automation_rules (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  trigger_type TEXT NOT NULL,
+  action_type TEXT NOT NULL,
+  config JSONB NOT NULL DEFAULT '{}'::jsonb,
+  is_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by UUID NOT NULL REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- IMMUTABLE PRINCIPAL ADMIN GUARD: Nobody can delete or demote the Principal Admin!
+CREATE OR REPLACE FUNCTION prevent_principal_admin_removal()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF OLD.role = 'principal_admin' THEN
+    IF TG_OP = 'DELETE' OR NEW.role <> 'principal_admin' OR NEW.can_grant_access = FALSE THEN
+      RAISE EXCEPTION 'IMMUTABLE_PRINCIPAL_ADMIN: Principal Admin cannot be removed or demoted.';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_protect_principal_admin ON admin_roles;
+CREATE TRIGGER trg_protect_principal_admin
+BEFORE UPDATE OR DELETE ON admin_roles
+FOR EACH ROW EXECUTE FUNCTION prevent_principal_admin_removal();
+

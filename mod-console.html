@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" href="data:," />
+  <title>CampusOS — Moderator &amp; Principal Admin Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --bg-page: #f3f2f1;
+      --bg-card: #ffffff;
+      --bg-surface: #f8f8f8;
+      --text-main: #0b0c0c;
+      --text-muted: #505a5f;
+      --border-strong: #0b0c0c;
+      --border-subtle: #b1b4b6;
+      --green: #00703c;
+      --green-dark: #004d29;
+      --green-soft: #e6f4ea;
+      --blue: #1d70b8;
+      --blue-soft: #e8f1fa;
+      --amber: #b56500;
+      --amber-soft: #fff4e0;
+      --red: #d4351c;
+      --red-soft: #fce8e6;
+    }
+    [data-theme="dark"] {
+      --bg-page: #0f1215;
+      --bg-card: #181c21;
+      --bg-surface: #20262d;
+      --text-main: #f3f2f1;
+      --text-muted: #b1b4b6;
+      --border-strong: #f3f2f1;
+      --border-subtle: #3d444d;
+      --green: #00a65a;
+      --green-dark: #005c32;
+      --green-soft: #0f3322;
+      --blue: #6fb1ea;
+      --blue-soft: #12263a;
+      --amber: #f59e0b;
+      --amber-soft: #33240a;
+      --red: #f47738;
+      --red-soft: #3b1c1a;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+    .card-bg { background-color: var(--bg-card); color: var(--text-main); }
+    .surface-bg { background-color: var(--bg-surface); color: var(--text-main); }
+    .text-main { color: var(--text-main); }
+    .text-muted { color: var(--text-muted); }
+    .border-strong { border-color: var(--border-strong); }
+    .border-subtle { border-color: var(--border-subtle); }
+    .gov-btn {
+      background-color: var(--green);
+      color: #ffffff;
+      border-bottom: 3px solid var(--green-dark);
+      font-weight: 800;
+    }
+    .gov-btn:hover:not(:disabled) { filter: brightness(0.92); }
+    .gov-btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+      font-weight: 700;
+    }
+    .gov-btn-danger {
+      background-color: var(--red);
+      color: #ffffff;
+      border-bottom: 3px solid #8a1f0f;
+      font-weight: 800;
+    }
+    .gov-input {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+    }
+    .gov-input:focus { outline: 3px solid #ffdd00; outline-offset: 0; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Evidence Photo Lightbox (Tap-to-Zoom for IDs & Listings) -->
+  <div id="mod-lightbox" onclick="if(event.target===this) closeLightbox()" class="fixed inset-0 z-50 hidden bg-black/90 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-2xl flex items-center justify-between text-white mb-2">
+      <p id="mod-lightbox-caption" class="text-xs font-bold truncate pr-2"></p>
+      <button onclick="closeLightbox()" class="px-3 py-2 text-xs font-extrabold border-2 border-white text-white min-h-[44px] min-w-[44px]">Close ✕</button>
+    </div>
+    <img id="mod-lightbox-img" src="" alt="Evidence preview" class="max-h-[78vh] max-w-full object-contain border-2 border-white" />
+  </div>
+
+  <!-- Toast (supports 1-tap Undo button) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm border-l-8 px-4 py-3 shadow-2xl font-bold text-sm flex items-center justify-between gap-3"
+       style="background-color: #0b0c0c; color: #ffffff; border-left-color: #00a65a;"></div>
+
+  <!-- Top Bar (Jakob's Law: Familiar GOV.UK Header + Role Preview Switcher) -->
+  <header class="sticky top-0 z-30 border-b-4 px-4 py-3 bg-[#0b0c0c] text-white" style="border-bottom-color: #1d70b8;">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-lg font-extrabold tracking-tight">CampusOS Mod Console</h1>
+          <span id="role-badge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-[#ffdd00] text-[#0b0c0c]">PRINCIPAL ADMIN</span>
+        </div>
+        <p id="role-subtitle" class="text-xs text-[#d2d4d6] mt-0.5">Full access to all 11 apps • Immutable Principal Admin</p>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Demo Role Simulator (Test Gradual Complexity Exposure live!) -->
+        <label for="demo-actor" class="sr-only">Preview as moderator role</label>
+        <select id="demo-actor" onchange="switchActor(this.value)" class="px-2.5 py-1.5 text-xs font-extrabold bg-[#1c2026] text-white border border-white/50">
+          <option value="mod-principal">Preview: You (Principal Admin • 11 apps)</option>
+          <option value="mod-tobi">Preview: Tobi (Delegated Admin • 3 apps)</option>
+          <option value="mod-amina">Preview: Amina (App Mod • 2 apps only)</option>
+        </select>
+        <button onclick="toggleTheme()" class="px-2.5 py-1.5 text-xs font-bold border border-white/50 text-white" aria-label="Toggle dark mode">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <a href="index.html" class="px-2.5 py-1.5 text-xs font-bold border border-white/50 text-white hover:bg-white hover:text-[#0b0c0c]">← Student App</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 space-y-5">
+
+    <!-- Top Navigation Tabs (Gradual Complexity: App Mods only see Queue + More Tools!) -->
+    <div id="top-tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+
+    <!-- Dynamic Tab Content -->
+    <div id="tab-content" class="space-y-4"></div>
+  </main>
+
+  <script>
+    const ALL_11_APPS = [
+      { id: 'auth', name: 'Blue Tick & IDs', desc: 'Approve Student ID snaps & Course Reps' },
+      { id: 'chats', name: 'Chats & Pay', desc: 'Resolve dues & receipt disputes' },
+      { id: 'tickets', name: 'Campus Tickets', desc: 'Vet event organizers & door passes' },
+      { id: 'print', name: 'Print from Bed', desc: 'Onboard or pause campus print shops' },
+      { id: 'notes', name: 'Weekly Class Notes', desc: 'Approve class scholars & note uploads' },
+      { id: 'pq', name: 'Past Questions & CBT', desc: 'Verify exam question banks' },
+      { id: 'tutors', name: 'Peer Tutoring', desc: 'Verify 400L/500L peer tutors' },
+      { id: 'siwes', name: 'SIWES & Clearance', desc: 'Update faculty clearance checklists' },
+      { id: 'fyp', name: 'FYP Formatter', desc: 'Handle 1-free-reformat support flags' },
+      { id: 'errands', name: 'Hostel Errands', desc: 'Resolve runner/poster disputes' },
+      { id: 'roommates', name: 'Roommates & Declutter', desc: 'Freeze scam posts & grant ₦100 swaps' },
+    ];
+
+    const state = {
+      theme: localStorage.getItem('campusos-theme') || 'light',
+      actorId: 'mod-principal',
+      activeTab: 'queue', // 'queue' | 'team' | 'rules' | 'audit'
+      queueFilterApp: 'all',
+      queueQuery: '',
+      auditQuery: '',
+      moderators: [
+        {
+          id: 'mod-principal',
+          name: 'You (Founder)',
+          email: 'founder@campusos.ng',
+          role: 'principal_admin', // IMMUTABLE — nobody can remove or demote!
+          canGrantAccess: true,
+          grantedBy: 'System',
+          apps: ALL_11_APPS.map((a) => a.id),
+        },
+        {
+          id: 'mod-tobi',
+          name: 'Tobi Adeyemi',
+          email: 'tobi.eng@gmail.com',
+          role: 'delegated_admin',
+          canGrantAccess: true,
+          grantedBy: 'mod-principal',
+          apps: ['auth', 'tickets', 'roommates'],
+        },
+        {
+          id: 'mod-amina',
+          name: 'Amina Musa',
+          email: 'amina.chem@gmail.com',
+          role: 'app_moderator',
+          canGrantAccess: false,
+          grantedBy: 'mod-tobi',
+          apps: ['auth', 'roommates'],
+        },
+      ],
+      queueItems: [
+        {
+          id: 'q-1',
+          appId: 'auth',
+          appLabel: 'Blue Tick & IDs',
+          title: 'Verify Student ID: Zainab Abdullahi (AFIT/2023/0145)',
+          eli5: 'Student uploaded a clear photo of their 300L Aerospace ID card. Approving grants the Blue Tick and auto-deletes the ID photo immediately.',
+          meta: '2 mins ago • 300L Aerospace',
+          evidenceImg: 'assets/photos/student_portrait_1.jpg',
+          evidenceCaption: 'Student ID Verification Photo — Zainab Abdullahi (Auto-deleted on approval)',
+          status: 'pending',
+        },
+        {
+          id: 'q-2',
+          appId: 'tickets',
+          appLabel: 'Campus Tickets',
+          title: 'Vet Organizer: NUESA Social Director (Bonfire Night)',
+          eli5: 'Requesting permission to sell ₦1,500 Student Gate Passes via Paystack Split Subaccount. Verify Exco letter before approving.',
+          meta: '12 mins ago • Paystack Subaccount ready',
+          evidenceImg: 'assets/photos/event_bonfire.jpg',
+          evidenceCaption: 'Event Banner — NUESA Bonfire Night',
+          status: 'pending',
+        },
+        {
+          id: 'q-3',
+          appId: 'roommates',
+          appLabel: 'Roommates & Declutter',
+          title: 'Free ₦100 Swap Request: Musa Ibrahim Lodge',
+          eli5: 'Student paid ₦100 to unlock WhatsApp, but owner says the room is already taken. Approving marks lodge TAKEN and gives student 1 free unlock.',
+          meta: '25 mins ago • Behind Gate 2',
+          evidenceImg: 'assets/photos/room_lodge_1.jpg',
+          evidenceCaption: 'Reported Lodge Listing — Musa Ibrahim Lodge',
+          status: 'pending',
+        },
+        {
+          id: 'q-4',
+          appId: 'print',
+          appLabel: 'Print from Bed',
+          title: 'Auto-Alert: Apex Cyber & Print missed 3 pings',
+          eli5: 'Shop has not accepted 3 consecutive student pings (likely NEPA/gen off). Pause them so students do not waste time waiting.',
+          meta: '31 mins ago • Hostel C',
+          status: 'pending',
+        },
+        {
+          id: 'q-5',
+          appId: 'tutors',
+          appLabel: 'Peer Tutoring',
+          title: 'Verify Peer Tutor: Sadiq Bello (400L • 4.82 CGPA)',
+          eli5: 'Submitted semester result slip to teach MTH 301 crash courses. Approving adds Blue Tick & Tutor badge.',
+          meta: '1 hr ago • Mechanical Eng',
+          status: 'pending',
+        },
+      ],
+      automationRules: [
+        {
+          id: 'rule-1',
+          name: 'Evening Print Shop Auto-Close',
+          triggerLabel: 'Every day at 7:00 PM',
+          actionLabel: 'Auto-pause all Print Shops (Closing Time)',
+          enabled: true,
+        },
+        {
+          id: 'rule-2',
+          name: 'Morning Print Shop Auto-Open',
+          triggerLabel: 'Mon–Fri at 7:30 AM',
+          actionLabel: 'Auto-reopen verified Print Shops',
+          enabled: true,
+        },
+        {
+          id: 'rule-3',
+          name: 'Unresponsive Print Shop Guard',
+          triggerLabel: 'When a Print Shop ignores 3 pings in a row',
+          actionLabel: 'Auto-pause shop & alert Print Moderator',
+          enabled: true,
+        },
+        {
+          id: 'rule-4',
+          name: 'Stale Lodge Auto-Expiry',
+          triggerLabel: 'When a Roommate listing reaches 30 days',
+          actionLabel: 'Auto-hide listing so students never pay ₦100 for old rooms',
+          enabled: true,
+        },
+      ],
+      auditLog: [
+        { time: '11:20 AM', actor: 'You (Founder)', action: 'Granted Tobi Adeyemi Delegated Admin access to Blue Tick, Tickets & Roommates.' },
+        { time: '11:45 AM', actor: 'Tobi Adeyemi', action: 'Granted Amina Musa Moderator access to Blue Tick & Roommates.' },
+      ],
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, undoItemId = null) {
+      const el = document.getElementById('toast');
+      el.innerHTML = `
+        <span class="min-w-0 break-words">${escapeHtml(msg)}</span>
+        ${undoItemId ? `<button onclick="undoQueueItem('${undoItemId}')" class="px-2.5 py-1.5 text-xs font-extrabold bg-[#ffdd00] text-[#0b0c0c] shrink-0 min-h-[36px]">Undo</button>` : ''}
+      `;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), undoItemId ? 6000 : 3500);
+    }
+
+    function openLightbox(src, caption) {
+      document.getElementById('mod-lightbox-img').src = src;
+      document.getElementById('mod-lightbox-caption').textContent = caption || 'Evidence preview';
+      document.getElementById('mod-lightbox').classList.remove('hidden');
+    }
+    function openLightboxById(id) {
+      const q = state.queueItems.find((item) => item.id === id);
+      if (q && q.evidenceImg) openLightbox(q.evidenceImg, q.evidenceCaption || q.title);
+    }
+    function closeLightbox() {
+      document.getElementById('mod-lightbox').classList.add('hidden');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('theme-icon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('campusos-theme', state.theme);
+      applyTheme();
+    }
+
+    function currentActor() {
+      return state.moderators.find((m) => m.id === state.actorId) || state.moderators[0];
+    }
+
+    function canRevoke(actor, target) {
+      if (!target || target.role === 'principal_admin' || target.id === actor.id) return false;
+      return actor.role === 'principal_admin' || target.grantedBy === actor.id;
+    }
+
+    function switchActor(id) {
+      state.actorId = id;
+      state.activeTab = 'queue';
+      state.queueFilterApp = 'all';
+      state.queueQuery = '';
+      renderAll();
+      showToast(`Now previewing as ${currentActor().name}.`);
+    }
+
+    function logAudit(action) {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.auditLog.unshift({ time, actor: currentActor().name, action });
+    }
+
+    function resolveQueueItem(id, decision) {
+      const item = state.queueItems.find((q) => q.id === id);
+      if (!item) return;
+      item.status = decision;
+      logAudit(`${decision === 'approved' ? 'Approved' : 'Rejected'}: ${item.title}`);
+      renderAll();
+      showToast(`${decision === 'approved' ? 'Approved ✓' : 'Rejected ✕'} — ${item.appLabel}`, item.id);
+    }
+
+    function undoQueueItem(id) {
+      const item = state.queueItems.find((q) => q.id === id);
+      if (!item) return;
+      item.status = 'pending';
+      logAudit(`Undid decision on: ${item.title}`);
+      renderAll();
+      showToast('Moved back to Pending Queue.');
+    }
+
+    function toggleRule(id) {
+      const actor = currentActor();
+      if (actor.role !== 'principal_admin') {
+        showToast('Only the Principal Admin can change Automation Rules.');
+        return;
+      }
+      const r = state.automationRules.find((x) => x.id === id);
+      if (!r) return;
+      r.enabled = !r.enabled;
+      logAudit(`${r.enabled ? 'Enabled' : 'Paused'} automation rule: ${r.name}`);
+      renderAll();
+      showToast(`Rule "${r.name}" is now ${r.enabled ? 'ON' : 'OFF'}.`);
+    }
+
+    function deleteRule(id) {
+      const actor = currentActor();
+      if (actor.role !== 'principal_admin') return;
+      const r = state.automationRules.find((x) => x.id === id);
+      if (!r) return;
+      if (!confirm(`Delete automation rule "${r.name}"?`)) return;
+      state.automationRules = state.automationRules.filter((x) => x.id !== id);
+      logAudit(`Deleted automation rule: ${r.name}`);
+      renderAll();
+      showToast(`Deleted rule "${r.name}".`);
+    }
+
+    function addAutomationRule(e) {
+      e.preventDefault();
+      const actor = currentActor();
+      if (actor.role !== 'principal_admin') return;
+      const triggerLabel = document.getElementById('rule-trigger').value;
+      const actionLabel = document.getElementById('rule-action').value;
+      const name = document.getElementById('rule-name').value.trim() || 'Custom Rule';
+      if (state.automationRules.some((r) => r.triggerLabel === triggerLabel && r.actionLabel === actionLabel)) {
+        showToast('An identical automation rule already exists.');
+        return;
+      }
+      state.automationRules.unshift({
+        id: 'rule-' + Date.now(),
+        name,
+        triggerLabel,
+        actionLabel,
+        enabled: true,
+      });
+      logAudit(`Created automation rule: ${name} (${triggerLabel} -> ${actionLabel})`);
+      renderAll();
+      showToast(`Automation rule "${name}" saved & active!`);
+    }
+
+    function addModerator(e) {
+      e.preventDefault();
+      const actor = currentActor();
+      if (!actor.canGrantAccess) return;
+
+      const name = document.getElementById('new-mod-name').value.trim();
+      const email = document.getElementById('new-mod-email').value.trim().toLowerCase();
+      if (state.moderators.some((m) => m.email.toLowerCase() === email)) {
+        showToast('A team member with that email already exists.');
+        return;
+      }
+      const checked = Array.from(document.querySelectorAll('input[name="new-mod-app"]:checked')).map((el) => el.value);
+      // NO-ESCALATION GUARD: Delegated Admins can ONLY grant apps they themselves hold!
+      const safeApps = checked.filter((appId) => actor.apps.includes(appId));
+      if (!safeApps.length) { showToast('Pick at least 1 app to assign.'); return; }
+
+      const canGrant = actor.role === 'principal_admin' && Boolean(document.getElementById('new-mod-cangrant')?.checked);
+      const newMod = {
+        id: 'mod-' + Date.now(),
+        name,
+        email,
+        role: canGrant ? 'delegated_admin' : 'app_moderator',
+        canGrantAccess: canGrant,
+        grantedBy: actor.id,
+        apps: safeApps,
+      };
+      state.moderators.push(newMod);
+      logAudit(`Added ${name} (${newMod.role}) with access to ${safeApps.length} app(s).`);
+      renderAll();
+      showToast(`Added ${name} to the team!`);
+    }
+
+    function revokeModerator(modId) {
+      const actor = currentActor();
+      const target = state.moderators.find((m) => m.id === modId);
+      if (!target) return;
+      // IMMUTABLE PRINCIPAL ADMIN LOCK
+      if (target.role === 'principal_admin') {
+        showToast('BLOCKED: The Principal Admin can never be removed or demoted.');
+        return;
+      }
+      if (!canRevoke(actor, target)) {
+        showToast('You can only revoke moderators that you personally added.');
+        return;
+      }
+      const subMods = state.moderators.filter((m) => m.grantedBy === modId && m.role !== 'principal_admin');
+      const warnMsg = subMods.length
+        ? `Revoke ${target.name}? This will ALSO revoke ${subMods.length} sub-moderator(s) they added (${subMods.map((s) => s.name).join(', ')}).`
+        : `Revoke moderator access for ${target.name}?`;
+      if (!confirm(warnMsg)) return;
+
+      // Cascade-revoke any sub-moderators granted by a revoked Delegated Admin!
+      const removedNames = [target.name];
+      state.moderators = state.moderators.filter((m) => {
+        if (m.id === modId) return false;
+        if (m.grantedBy === modId && m.role !== 'principal_admin') {
+          removedNames.push(m.name);
+          return false;
+        }
+        return true;
+      });
+      logAudit(`Revoked access for: ${removedNames.join(', ')} (including sub-grants).`);
+      renderAll();
+      showToast(`Revoked access for ${removedNames.join(', ')}.`);
+    }
+
+    function updateQueueSearch(val) {
+      state.queueQuery = val;
+      const list = document.getElementById('queue-cards-container');
+      if (list) list.innerHTML = renderQueueCards(currentActor());
+    }
+    function updateAuditSearch(val) {
+      state.auditQuery = val;
+      const list = document.getElementById('audit-rows-container');
+      if (list) list.innerHTML = renderAuditRows();
+    }
+
+    function renderAll() {
+      const actor = currentActor();
+      // Keep Role Preview Switcher synced with live team (added/revoked moderators)
+      const actorSelect = document.getElementById('demo-actor');
+      if (actorSelect) {
+        actorSelect.innerHTML = state.moderators.map((m) => {
+          const roleLbl = m.role === 'principal_admin' ? 'Principal Admin' : m.role === 'delegated_admin' ? 'Delegated Admin' : 'App Mod';
+          return `<option value="${m.id}" ${m.id === actor.id ? 'selected' : ''}>Preview: ${escapeHtml(m.name)} (${roleLbl} • ${m.apps.length} apps)</option>`;
+        }).join('');
+      }
+      const badge = document.getElementById('role-badge');
+      const sub = document.getElementById('role-subtitle');
+      if (actor.role === 'principal_admin') {
+        badge.textContent = 'PRINCIPAL ADMIN (IMMUTABLE)';
+        badge.style.backgroundColor = '#ffdd00'; badge.style.color = '#0b0c0c';
+        sub.textContent = `Full access to all ${actor.apps.length} apps • Can grant/revoke anyone • Nobody can remove you`;
+      } else if (actor.role === 'delegated_admin') {
+        badge.textContent = 'DELEGATED ADMIN';
+        badge.style.backgroundColor = '#1d70b8'; badge.style.color = '#ffffff';
+        sub.textContent = `Scoped to ${actor.apps.length} apps • Can only delegate your own ${actor.apps.length} apps`;
+      } else {
+        badge.textContent = 'APP MODERATOR';
+        badge.style.backgroundColor = '#00703c'; badge.style.color = '#ffffff';
+        sub.textContent = `Simple view • Only showing your ${actor.apps.length} assigned app queues`;
+      }
+
+      const myPendingCount = state.queueItems.filter((q) => q.status === 'pending' && actor.apps.includes(q.appId)).length;
+
+      // Gradual Complexity Tabs: App Mods only see Action Queue; Delegated Admins also see Team; Principal Admin sees Automation Rules & Audit Log!
+      const tabs = [
+        { id: 'queue', label: `Action Queue (${myPendingCount})`, show: true },
+        { id: 'team', label: `Team & Access (${state.moderators.length})`, show: actor.canGrantAccess },
+        { id: 'rules', label: `Automation Rules (${state.automationRules.filter(r => r.enabled).length} ON)`, show: actor.role === 'principal_admin' },
+        { id: 'audit', label: `Audit Log (${state.auditLog.length})`, show: actor.canGrantAccess },
+      ].filter((t) => t.show);
+
+      if (!tabs.some((t) => t.id === state.activeTab)) state.activeTab = 'queue';
+
+      document.getElementById('top-tabs').innerHTML = tabs.map((t) => {
+        const active = state.activeTab === t.id;
+        return `
+          <button onclick="state.activeTab='${t.id}';renderAll();"
+            class="px-3.5 py-2.5 text-xs font-extrabold border-2 shrink-0 min-h-[44px]"
+            style="background-color: ${active ? '#0b0c0c' : 'var(--bg-card)'}; color: ${active ? '#ffffff' : 'var(--text-main)'}; border-color: var(--border-strong);">
+            ${escapeHtml(t.label)}
+          </button>
+        `;
+      }).join('');
+
+      const container = document.getElementById('tab-content');
+      if (state.activeTab === 'queue') container.innerHTML = renderQueueTab(actor);
+      else if (state.activeTab === 'team') container.innerHTML = renderTeamTab(actor);
+      else if (state.activeTab === 'rules') container.innerHTML = renderRulesTab();
+      else container.innerHTML = renderAuditTab();
+    }
+
+    function renderQueueCards(actor) {
+      const qLower = state.queueQuery.trim().toLowerCase();
+      const pending = state.queueItems.filter((q) => {
+        if (q.status !== 'pending' || !actor.apps.includes(q.appId)) return false;
+        if (state.queueFilterApp !== 'all' && q.appId !== state.queueFilterApp) return false;
+        if (qLower && !`${q.title} ${q.eli5} ${q.meta} ${q.appLabel}`.toLowerCase().includes(qLower)) return false;
+        return true;
+      });
+      if (pending.length === 0) {
+        return `<div class="border-2 border-strong card-bg p-8 text-center space-y-1">
+          <p class="text-base font-extrabold text-main">${qLower ? 'No matching tasks found' : 'All caught up ✓'}</p>
+          <p class="text-xs text-muted">${qLower ? 'Try a different student name, matric number, or app.' : 'No pending tasks in your assigned apps right now.'}</p>
+        </div>`;
+      }
+      return pending.map((q) => `
+        <div class="border-2 border-strong border-l-[6px] card-bg p-4 space-y-2.5" style="border-left-color: var(--blue);">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-extrabold uppercase px-2 py-0.5 text-white" style="background-color: var(--blue);">${escapeHtml(q.appLabel)}</span>
+            <span class="text-xs text-muted">${escapeHtml(q.meta)}</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 items-start">
+            ${q.evidenceImg ? `
+              <button type="button" onclick="openLightboxById('${q.id}')"
+                class="relative shrink-0 border-2 border-strong overflow-hidden w-24 h-24 sm:w-20 sm:h-20 group focus:outline-none" aria-label="Zoom evidence photo">
+                <img src="${escapeHtml(q.evidenceImg)}" alt="${escapeHtml(q.evidenceCaption || q.title)}" class="w-full h-full object-cover object-top" />
+                <span class="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[9px] font-extrabold py-0.5 text-center">Tap to zoom</span>
+              </button>
+            ` : ''}
+            <div class="min-w-0 flex-1 space-y-2">
+              <h2 class="text-base font-extrabold text-main leading-snug break-words">${escapeHtml(q.title)}</h2>
+              <p class="text-xs text-main surface-bg border border-subtle p-2.5 leading-relaxed break-words">
+                <strong>Plain English:</strong> ${escapeHtml(q.eli5)}
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="resolveQueueItem('${q.id}', 'approved')" class="gov-btn flex-1 sm:flex-none sm:px-6 py-2.5 text-xs min-h-[44px]">Approve ✓</button>
+            <button onclick="resolveQueueItem('${q.id}', 'rejected')" class="gov-btn-danger flex-1 sm:flex-none sm:px-6 py-2.5 text-xs min-h-[44px]">Reject ✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderQueueTab(actor) {
+      const myApps = ALL_11_APPS.filter((a) => actor.apps.includes(a.id));
+      const resolved = state.queueItems.filter((q) => q.status !== 'pending' && actor.apps.includes(q.appId));
+
+      return `
+        <!-- Layer 1: Search + Clean App Filter Pills (Jakob's Law) -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <label for="queue-search" class="sr-only">Search pending tasks</label>
+            <input id="queue-search" type="search" value="${escapeHtml(state.queueQuery)}" oninput="updateQueueSearch(this.value)"
+              placeholder="Search student name, matric (e.g. AFIT/2023), or lodge..."
+              class="gov-input w-full px-3 py-2.5 text-xs min-h-[44px]" />
+          </div>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto pb-1">
+          <button onclick="state.queueFilterApp='all';renderAll();"
+            class="px-3 py-2 text-xs font-bold border-2 shrink-0 min-h-[40px]"
+            style="background-color: ${state.queueFilterApp === 'all' ? '#0b0c0c' : 'var(--bg-card)'}; color: ${state.queueFilterApp === 'all' ? '#ffffff' : 'var(--text-main)'}; border-color: var(--border-strong);">
+            All My Apps (${state.queueItems.filter(q => q.status === 'pending' && actor.apps.includes(q.appId)).length})
+          </button>
+          ${myApps.map((a) => {
+            const cnt = state.queueItems.filter((q) => q.status === 'pending' && q.appId === a.id).length;
+            const active = state.queueFilterApp === a.id;
+            return `
+              <button onclick="state.queueFilterApp='${a.id}';renderAll();"
+                class="px-3 py-2 text-xs font-bold border-2 shrink-0 min-h-[40px]"
+                style="background-color: ${active ? '#0b0c0c' : 'var(--bg-card)'}; color: ${active ? '#ffffff' : 'var(--text-main)'}; border-color: var(--border-subtle);">
+                ${escapeHtml(a.name)}${cnt ? ` (${cnt})` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Pending Action Cards -->
+        <div id="queue-cards-container" class="space-y-3">
+          ${renderQueueCards(actor)}
+        </div>
+
+        <!-- Layer 2: Collapsible "More Tools" (Gradual Complexity — Hidden until needed) -->
+        <details class="border-2 border-strong card-bg p-4">
+          <summary class="text-sm font-extrabold cursor-pointer text-main">More Tools (Recent Decisions &amp; Undo)</summary>
+          <div class="mt-3 pt-3 border-t border-subtle space-y-2 text-xs">
+            ${resolved.length === 0
+              ? `<p class="text-muted">No recent decisions yet.</p>`
+              : resolved.map((r) => `
+                <div class="flex items-center justify-between gap-2 py-1.5 border-b border-subtle">
+                  <div class="min-w-0">
+                    <span class="font-extrabold ${r.status === 'approved' ? 'text-[#00703c]' : 'text-[#d4351c]'}">${r.status.toUpperCase()}</span>
+                    <span class="font-bold text-main ml-1.5 break-words">${escapeHtml(r.title)}</span>
+                  </div>
+                  <button onclick="undoQueueItem('${r.id}')" class="underline font-extrabold text-[#1d70b8] shrink-0 px-2 py-1 min-h-[36px]">Undo</button>
+                </div>
+              `).join('')
+            }
+          </div>
+        </details>
+      `;
+    }
+
+    function renderTeamTab(actor) {
+      const grantableApps = ALL_11_APPS.filter((a) => actor.apps.includes(a.id));
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Existing Moderators -->
+          <div class="border-2 border-strong card-bg p-4 space-y-3">
+            <h2 class="text-base font-extrabold text-main">Active Team (${state.moderators.length})</h2>
+            <p class="text-xs text-muted">The Principal Admin is permanently locked in Postgres and can never be removed or demoted by anyone.</p>
+            <div class="space-y-2.5">
+              ${state.moderators.map((m) => `
+                <div class="border-2 border-strong p-3 surface-bg space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-sm font-extrabold text-main break-words">
+                        ${escapeHtml(m.name)}
+                        ${m.id === actor.id ? `<span class="ml-1 text-[10px] font-extrabold px-1.5 py-0.5 bg-[#0b0c0c] text-white">YOU</span>` : ''}
+                      </p>
+                      <p class="text-[11px] text-muted truncate">${escapeHtml(m.email)}</p>
+                    </div>
+                    ${m.role === 'principal_admin'
+                      ? `<span class="text-[10px] font-extrabold px-2 py-1 bg-[#ffdd00] text-[#0b0c0c] border border-[#0b0c0c] shrink-0">🔒 PRINCIPAL</span>`
+                      : canRevoke(actor, m)
+                        ? `<button onclick="revokeModerator('${m.id}')" class="gov-btn-danger px-2.5 py-2 text-[11px] shrink-0 min-h-[40px]">Revoke Access</button>`
+                        : `<span class="text-[10px] font-bold text-muted shrink-0">Managed by ${m.grantedBy === 'mod-principal' ? 'Principal' : 'Admin'}</span>`
+                    }
+                  </div>
+                  <p class="text-[11px] font-bold text-main break-words">
+                    Apps (${m.apps.length}): <span class="font-normal text-muted">${m.apps.map((id) => ALL_11_APPS.find((a) => a.id === id)?.name || id).join(', ')}</span>
+                  </p>
+                  <p class="text-[11px] text-muted">Can add other mods: <strong>${m.canGrantAccess ? 'Yes (own apps only)' : 'No'}</strong></p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Grant Access Form (No-Escalation Enforced!) -->
+          <form onsubmit="addModerator(event)" class="border-2 border-strong card-bg p-4 space-y-3">
+            <h2 class="text-base font-extrabold text-main">+ Grant Moderator Access</h2>
+            <p class="text-xs text-muted">You can only grant access to apps you personally hold (No-Escalation Rule).</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="new-mod-name" class="block text-xs font-bold text-main mb-1">Full Name</label>
+                <input id="new-mod-name" type="text" required placeholder="e.g. Ibrahim Danjuma" class="gov-input w-full px-2.5 py-2.5 text-xs min-h-[44px]" />
+              </div>
+              <div>
+                <label for="new-mod-email" class="block text-xs font-bold text-main mb-1">Email</label>
+                <input id="new-mod-email" type="email" required placeholder="ibk@gmail.com" class="gov-input w-full px-2.5 py-2.5 text-xs min-h-[44px]" />
+              </div>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-main mb-1.5">Select which apps they can moderate:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto p-2 surface-bg border border-subtle">
+                ${grantableApps.map((a) => `
+                  <label class="flex items-start gap-2 text-xs cursor-pointer p-1.5">
+                    <input type="checkbox" name="new-mod-app" value="${a.id}" class="mt-0.5 w-4 h-4" />
+                    <span class="min-w-0"><strong class="block text-main">${escapeHtml(a.name)}</strong><span class="text-[10px] text-muted">${escapeHtml(a.desc)}</span></span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            ${actor.role === 'principal_admin' ? `
+              <label class="flex items-center gap-2 text-xs font-bold text-main surface-bg border border-subtle p-2.5 cursor-pointer">
+                <input id="new-mod-cangrant" type="checkbox" class="w-4 h-4 shrink-0" />
+                <span>Allow this person to grant access to other mods (limited to their assigned apps)</span>
+              </label>
+            ` : ''}
+            <button type="submit" class="gov-btn w-full py-3 text-xs min-h-[44px]">Grant Access ✓</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderRulesTab() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="border-2 border-strong card-bg p-4 space-y-3">
+            <h2 class="text-base font-extrabold text-main">Active Automation Rules (Principal Admin Only)</h2>
+            <p class="text-xs text-muted">Safe, zero-code rules executed automatically by your Cloudflare Worker Cron — no risky raw scripts.</p>
+            <div class="space-y-2.5">
+              ${state.automationRules.map((r) => `
+                <div class="border-2 border-strong p-3 surface-bg flex items-start justify-between gap-3 ${r.enabled ? '' : 'opacity-60'}">
+                  <div class="space-y-1 min-w-0">
+                    <p class="text-sm font-extrabold text-main break-words">${escapeHtml(r.name)}</p>
+                    <p class="text-xs text-main"><strong>WHEN:</strong> ${escapeHtml(r.triggerLabel)}</p>
+                    <p class="text-xs text-main"><strong>DO:</strong> ${escapeHtml(r.actionLabel)}</p>
+                  </div>
+                  <div class="flex flex-col gap-1.5 shrink-0">
+                    <button onclick="toggleRule('${r.id}')" class="px-3 py-2 text-xs font-extrabold border-2 border-strong min-h-[40px]"
+                      style="background-color: ${r.enabled ? '#00703c' : 'var(--bg-card)'}; color: ${r.enabled ? '#ffffff' : 'var(--text-main)'};">
+                      ${r.enabled ? 'ON' : 'OFF'}
+                    </button>
+                    <button onclick="deleteRule('${r.id}')" class="text-[11px] font-bold underline text-[#d4351c] py-1">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <form onsubmit="addAutomationRule(event)" class="border-2 border-strong card-bg p-4 space-y-3">
+            <h2 class="text-base font-extrabold text-main">+ Create Simple Automation Rule</h2>
+            <div>
+              <label for="rule-name" class="block text-xs font-bold text-main mb-1">Rule Name</label>
+              <input id="rule-name" type="text" required placeholder="e.g. Weekend Print Pause" class="gov-input w-full px-3 py-2.5 text-xs min-h-[44px]" />
+            </div>
+            <div>
+              <label for="rule-trigger" class="block text-xs font-bold text-main mb-1">WHEN (Trigger)</label>
+              <select id="rule-trigger" class="gov-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]">
+                <option value="Every day at 7:00 PM">Every day at 7:00 PM</option>
+                <option value="Every Sunday all day">Every Sunday all day</option>
+                <option value="When a Print Shop ignores 3 pings in a row">When a Print Shop ignores 3 pings in a row</option>
+                <option value="When Ticket seats left <= 5">When Ticket seats left &lt;= 5</option>
+                <option value="When a Roommate listing reaches 30 days">When a Roommate listing reaches 30 days</option>
+              </select>
+            </div>
+            <div>
+              <label for="rule-action" class="block text-xs font-bold text-main mb-1">DO (Safe Action)</label>
+              <select id="rule-action" class="gov-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]">
+                <option value="Auto-pause all Print Shops">Auto-pause all Print Shops</option>
+                <option value="Auto-reopen verified Print Shops">Auto-reopen verified Print Shops</option>
+                <option value="Send alert to assigned Moderator">Send alert to assigned Moderator</option>
+                <option value="Auto-hide expired listing">Auto-hide expired listing</option>
+                <option value="Flash 'Almost Sold Out!' badge on event">Flash 'Almost Sold Out!' badge on event</option>
+              </select>
+            </div>
+            <button type="submit" class="gov-btn w-full py-3 text-xs min-h-[44px]">Save &amp; Enable Rule ✓</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderAuditRows() {
+      const q = state.auditQuery.trim().toLowerCase();
+      const rows = q
+        ? state.auditLog.filter((a) => `${a.actor} ${a.action} ${a.time}`.toLowerCase().includes(q))
+        : state.auditLog;
+      if (!rows.length) return `<p class="py-4 text-muted text-center">No matching audit entries.</p>`;
+      return rows.map((a) => `
+        <div class="py-2.5 flex items-start justify-between gap-3">
+          <p class="text-main min-w-0 break-words"><strong>${escapeHtml(a.actor)}</strong> — ${escapeHtml(a.action)}</p>
+          <span class="text-muted shrink-0 font-mono">${escapeHtml(a.time)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAuditTab() {
+      return `
+        <div class="border-2 border-strong card-bg p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-main">Immutable Admin Audit Log</h2>
+              <p class="text-xs text-muted">Every approval, rejection, permission grant, and automation change is recorded permanently.</p>
+            </div>
+            <input id="audit-search" type="search" value="${escapeHtml(state.auditQuery)}" oninput="updateAuditSearch(this.value)"
+              placeholder="Search audit log..." class="gov-input px-3 py-2 text-xs min-h-[40px] sm:w-64" />
+          </div>
+          <div id="audit-rows-container" class="divide-y border-t border-subtle text-xs">
+            ${renderAuditRows()}
+          </div>
+        </div>
+      `;
+    }
+
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
