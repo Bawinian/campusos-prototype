@@ -153,3 +153,22 @@ Only **one** role genuinely needs a separate screen in v1; the other three live 
 * **Never Bury an Unpaid Bill:** Sticky top `📌 N unpaid payment request(s) • Jump to bill ↓` strip + floating WhatsApp-style yellow `₦ N ↓` jump button that smoothly scrolls to the next unpaid request and highlights it.
 * **Focus-Preserving Search Bars:** Added to all list-driven screens (`Chats & Pay`, `Weekly Class Notes`, `Past Questions`, `Peer Tutoring`, `Campus Tickets`, `Hostel Errands`, `Declutter Market`, `Roommate Matcher`) updating only inner list containers so mobile keyboards never lose focus; intentionally omitted on single-form flows (`Print from Bed`, `SIWES`, `FYP Formatter`).
 
+---
+
+## 12. Backend Stack, Auth, Email Notifications & Custom Domain Roadmap
+
+* **Architecture:** **Modular Monolith** (1 repo, 1 API, 1 Postgres DB, 1 R2 bucket, 11 clean module folders — zero microservice overhead).
+* **Locked-In ₦0/Month Stack:**
+  1. **Cloudflare (Free — Card already active):** **Pages** (`*.pages.dev` frontend) + **R2** (10 GB free, ₦0 egress for lodge/declutter/event photos & PDFs) + **Workers** (100k req/day free API & Paystack webhooks, 0ms cold start).
+  2. **Supabase (Free):** **PostgreSQL** (ACID ledger, tickets, campaigns, print jobs) + **Realtime WebSockets** (`Chats & Pay` + `Print Shop Queue`) + **Auth** (Google Sign-In + Email OTP) + Row-Level Security.
+  3. **Paystack (Free):** Split Subaccounts + HMAC-SHA512 verified Webhooks (`charge.success` is sole source of truth, idempotent on `paystack_reference`).
+  4. **Email Notifications & OTPs (Zero Features Cut, Zero Domain Required Now):**
+     * **Brevo (formerly Sendinblue) — 300 emails/day free** (works with a plain Gmail sender address, no custom domain needed, plugs straight into Supabase Custom SMTP + Worker notification emails for receipts, tickets, and print-ready alerts).
+     * *Fallback:* **EmailJS** (200/mo free) or **Gmail App Password SMTP** (500/day free).
+* **2-Tier Progressive Auth (No School Portal Iframe/Passwords):**
+  * **Tier 1 (15s):** Google Sign-In or Email 6-Digit OTP + Unique Matric No. (or 100L JAMB Reg No.) + Level/Dept + WhatsApp. Unlocks paying dues, tickets, print, notes, and PQ immediately.
+  * **Tier 2 (Blue Tick):** Course Rep 1-Tap Vouch, strictly validated `.edu.ng` email, or Student ID / Course Form photo (auto-deleted immediately after match). Required to post lodges, errands, declutter, or tutor.
+* **Future Custom Domain Upgrade (Parked Until Post-Launch Revenue):**
+  * Buy `campusos.ng` (or `.com.ng`) later → connect to **Cloudflare Pages** (frontend) + **Resend / Brevo** (upgrade sender to `noreply@campusos.ng` for higher inbox deliverability and branded receipts).
+
+
