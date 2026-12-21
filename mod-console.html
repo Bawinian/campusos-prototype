@@ -138,10 +138,10 @@
 
   <script>
     const ALL_11_APPS = [
-      { id: 'auth', name: 'Blue Tick & IDs', desc: 'Approve Student ID snaps & Course Reps' },
+      { id: 'auth', name: 'Blue Tick & IDs', desc: 'Edge-case IDs only (Course Reps handle normal class vouches)' },
       { id: 'chats', name: 'Chats & Pay', desc: 'Resolve dues & receipt disputes' },
       { id: 'tickets', name: 'Campus Tickets', desc: 'Vet event organizers & door passes' },
-      { id: 'print', name: 'Print from Bed', desc: 'Onboard or pause campus print shops' },
+      { id: 'print', name: 'Print from Bed', desc: 'Soft-pause or hard-suspend print shops' },
       { id: 'notes', name: 'Weekly Class Notes', desc: 'Approve class scholars & note uploads' },
       { id: 'pq', name: 'Past Questions & CBT', desc: 'Verify exam question banks' },
       { id: 'tutors', name: 'Peer Tutoring', desc: 'Verify 400L/500L peer tutors' },
@@ -158,6 +158,7 @@
       queueFilterApp: 'all',
       queueQuery: '',
       auditQuery: '',
+      rejectingItemId: null,
       moderators: [
         {
           id: 'mod-principal',
@@ -191,12 +192,13 @@
         {
           id: 'q-1',
           appId: 'auth',
-          appLabel: 'Blue Tick & IDs',
-          title: 'Verify Student ID: Zainab Abdullahi (AFIT/2023/0145)',
-          eli5: 'Student uploaded a clear photo of their 300L Aerospace ID card. Approving grants the Blue Tick and auto-deletes the ID photo immediately.',
-          meta: '2 mins ago • 300L Aerospace',
+          appLabel: 'Blue Tick & IDs (Edge Case)',
+          title: 'Edge-Case ID: Zainab Abdullahi (100L JAMB • No Course Rep Yet)',
+          eli5: 'Normal class Blue Ticks are vouched by Course Reps inside Chats & Pay. This 100L fresher has no rep yet — approving grants Blue Tick and auto-deletes the ID photo.',
+          meta: '2 mins ago • 100L Aerospace Engineering',
           evidenceImg: 'assets/photos/student_portrait_1.jpg',
-          evidenceCaption: 'Student ID Verification Photo — Zainab Abdullahi (Auto-deleted on approval)',
+          evidenceCaption: 'Edge-Case Student ID Photo — Zainab Abdullahi (Auto-deleted on approval)',
+          rejectReasons: ['Blurry ID / Unreadable Matric', 'Name Does Not Match', 'Fake / Edited Card'],
           status: 'pending',
         },
         {
@@ -208,6 +210,7 @@
           meta: '12 mins ago • Paystack Subaccount ready',
           evidenceImg: 'assets/photos/event_bonfire.jpg',
           evidenceCaption: 'Event Banner — NUESA Bonfire Night',
+          rejectReasons: ['Missing Exco Approval Letter', 'Unverified Venue / Date', 'Duplicate Event'],
           status: 'pending',
         },
         {
@@ -215,10 +218,11 @@
           appId: 'roommates',
           appLabel: 'Roommates & Declutter',
           title: 'Free ₦100 Swap Request: Musa Ibrahim Lodge',
-          eli5: 'Student paid ₦100 to unlock WhatsApp, but owner says the room is already taken. Approving marks lodge TAKEN and gives student 1 free unlock.',
+          eli5: 'Student paid ₦100 to unlock WhatsApp, but owner says the room is already taken. Approving marks lodge TAKEN and gives student 1 free unlock credit (non-cash).',
           meta: '25 mins ago • Behind Gate 2',
           evidenceImg: 'assets/photos/room_lodge_1.jpg',
           evidenceCaption: 'Reported Lodge Listing — Musa Ibrahim Lodge',
+          rejectReasons: ['Room Still Available', 'Insufficient Proof', 'Abuse of Swap Policy'],
           status: 'pending',
         },
         {
@@ -226,8 +230,10 @@
           appId: 'print',
           appLabel: 'Print from Bed',
           title: 'Auto-Alert: Apex Cyber & Print missed 3 pings',
-          eli5: 'Shop has not accepted 3 consecutive student pings (likely NEPA/gen off). Pause them so students do not waste time waiting.',
+          eli5: 'Shop missed 3 consecutive pings (likely NEPA/gen off). Soft Pause lets the shop reopen themselves once power returns; Hard Suspend locks them out for fraud/bad prints.',
           meta: '31 mins ago • Hostel C',
+          isPrintAlert: true,
+          rejectReasons: ['Fraud / Overcharging Students', 'Repeatedly Ruining Printouts', 'Closed Permanently'],
           status: 'pending',
         },
         {
@@ -236,7 +242,8 @@
           appLabel: 'Peer Tutoring',
           title: 'Verify Peer Tutor: Sadiq Bello (400L • 4.82 CGPA)',
           eli5: 'Submitted semester result slip to teach MTH 301 crash courses. Approving adds Blue Tick & Tutor badge.',
-          meta: '1 hr ago • Mechanical Eng',
+          meta: '1 hr ago • Mechanical Engineering',
+          rejectReasons: ['Unreadable Result Slip', 'CGPA Below Threshold', 'Wrong Department'],
           status: 'pending',
         },
       ],
@@ -339,13 +346,31 @@
       state.auditLog.unshift({ time, actor: currentActor().name, action });
     }
 
-    function resolveQueueItem(id, decision) {
+    function startRejectItem(id) {
+      state.rejectingItemId = state.rejectingItemId === id ? null : id;
+      renderAll();
+    }
+
+    function resolveQueueItem(id, decision, reason = '') {
       const item = state.queueItems.find((q) => q.id === id);
       if (!item) return;
+      if (decision === 'rejected' && !reason) {
+        startRejectItem(id);
+        return;
+      }
       item.status = decision;
-      logAudit(`${decision === 'approved' ? 'Approved' : 'Rejected'}: ${item.title}`);
+      item.decisionReason = reason;
+      state.rejectingItemId = null;
+      const actionLabel = decision === 'soft_paused'
+        ? 'Soft-Paused (Shop can reopen)'
+        : decision === 'hard_suspended'
+          ? `Hard-Suspended (${reason})`
+          : decision === 'approved'
+            ? 'Approved'
+            : `Rejected (${reason})`;
+      logAudit(`${actionLabel}: ${item.title}`);
       renderAll();
-      showToast(`${decision === 'approved' ? 'Approved ✓' : 'Rejected ✕'} — ${item.appLabel}`, item.id);
+      showToast(`${actionLabel} — ${item.appLabel}`, item.id);
     }
 
     function undoQueueItem(id) {
@@ -574,10 +599,28 @@
               </p>
             </div>
           </div>
-          <div class="flex gap-2 pt-1">
-            <button onclick="resolveQueueItem('${q.id}', 'approved')" class="gov-btn flex-1 sm:flex-none sm:px-6 py-2.5 text-xs min-h-[44px]">Approve ✓</button>
-            <button onclick="resolveQueueItem('${q.id}', 'rejected')" class="gov-btn-danger flex-1 sm:flex-none sm:px-6 py-2.5 text-xs min-h-[44px]">Reject ✕</button>
+          <div class="flex gap-2 pt-1 flex-wrap">
+            ${q.isPrintAlert
+              ? `<button onclick="resolveQueueItem('${q.id}', 'soft_paused')" class="gov-btn flex-1 sm:flex-none sm:px-5 py-2.5 text-xs min-h-[44px]">Soft Pause (Shop can reopen)</button>
+                 <button onclick="startRejectItem('${q.id}')" class="gov-btn-danger flex-1 sm:flex-none sm:px-5 py-2.5 text-xs min-h-[44px]">Hard Suspend ✕</button>`
+              : `<button onclick="resolveQueueItem('${q.id}', 'approved')" class="gov-btn flex-1 sm:flex-none sm:px-6 py-2.5 text-xs min-h-[44px]">Approve ✓</button>
+                 <button onclick="startRejectItem('${q.id}')" class="gov-btn-danger flex-1 sm:flex-none sm:px-6 py-2.5 text-xs min-h-[44px]">Reject ✕</button>`
+            }
           </div>
+          ${state.rejectingItemId === q.id ? `
+            <div class="border-2 border-strong p-3 space-y-2" style="background-color: var(--red-soft);">
+              <p class="text-xs font-extrabold text-main">Pick a 1-tap reason (sent to the user &amp; logged in Audit Log):</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${(q.rejectReasons || ['Invalid Submission', 'Duplicate / Spam']).map((reason) => `
+                  <button onclick="resolveQueueItem('${q.id}', '${q.isPrintAlert ? 'hard_suspended' : 'rejected'}', '${escapeHtml(reason)}')"
+                    class="px-3 py-2 text-xs font-extrabold border-2 border-strong card-bg text-main min-h-[40px]">
+                    ${escapeHtml(reason)}
+                  </button>
+                `).join('')}
+                <button onclick="startRejectItem('${q.id}')" class="px-3 py-2 text-xs font-bold underline text-muted min-h-[40px]">Cancel</button>
+              </div>
+            </div>
+          ` : ''}
         </div>
       `).join('');
     }
@@ -650,6 +693,9 @@
           <div class="border-2 border-strong card-bg p-4 space-y-3">
             <h2 class="text-base font-extrabold text-main">Active Team (${state.moderators.length})</h2>
             <p class="text-xs text-muted">The Principal Admin is permanently locked in Postgres and can never be removed or demoted by anyone.</p>
+            <div class="p-2.5 border-l-4 surface-bg text-[11px] text-main" style="border-left-color: var(--amber);">
+              <strong>No-Cash-Refund Lock:</strong> Moderators can only trigger non-cash actions (Approve/Reject, Hide Listing, Free ₦100 Unlock Credit, Soft/Hard Pause). Real Naira refunds &amp; Paystack subaccount changes are <strong>Principal Admin Only</strong>.
+            </div>
             <div class="space-y-2.5">
               ${state.moderators.map((m) => `
                 <div class="border-2 border-strong p-3 surface-bg space-y-1.5">

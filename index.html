@@ -5710,8 +5710,28 @@
             </div>
 
             <div>
-              <label for="prof-dept" class="block text-xs font-bold text-main mb-1">Department</label>
-              <input id="prof-dept" type="text" required value="${escapeHtml(p.dept)}" class="gov-input w-full px-3 py-2 text-sm" />
+              <label for="prof-dept" class="block text-xs font-bold text-main mb-1">Department / Course</label>
+              <select id="prof-dept" required class="gov-input w-full px-3 py-2 text-sm font-semibold">
+                ${[
+                  'Aerospace Engineering',
+                  'Mechanical Engineering',
+                  'Electrical & Electronics Engineering',
+                  'Civil Engineering',
+                  'Computer Science',
+                  'Cyber Security',
+                  'Software Engineering',
+                  'Architecture',
+                  'Accounting',
+                  'Economics',
+                  'Mass Communication',
+                  'Law',
+                  'Medicine & Surgery',
+                  'Pharmacy',
+                  'Biochemistry',
+                  'Microbiology',
+                ].map((d) => `<option value="${d}" ${p.dept === d ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+              <p class="text-[11px] text-muted mt-0.5">Matches you to your exact Course Rep so they can vouch your Blue Tick in 1 tap.</p>
             </div>
           </div>
 

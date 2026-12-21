@@ -118,6 +118,9 @@ authRoutes.post('/me/verify/rep-vouch', requireAuth, async (c) => {
   if (!rep || !rep.verifiedTier2 || !isActualRep) {
     return c.json({ error: 'Target must be a verified Course Rep or Asst. Rep.' }, 404);
   }
+  if (rep.dept.toLowerCase() !== user.dept.toLowerCase() || rep.level !== user.level) {
+    return c.json({ error: 'Course Reps can only vouch for students in their exact Level & Department.' }, 403);
+  }
 
   const req = {
     id: 'vr-' + crypto.randomUUID().slice(0, 8),
@@ -139,12 +142,16 @@ authRoutes.post('/rep/vouch/:requestId/approve', requireAuth, (c) => {
 
   const student = store.users.get(req.userId);
   if (!student) return c.json({ error: 'Student not found.' }, 404);
+  if (rep.dept.toLowerCase() !== student.dept.toLowerCase() || rep.level !== student.level) {
+    return c.json({ error: 'Course Reps can only vouch for students in their exact Level & Department.' }, 403);
+  }
 
   req.status = 'approved';
   req.resolvedBy = rep.id;
   req.resolvedAt = new Date().toISOString();
   student.verifiedTier2 = true;
   student.verifiedVia = `Course Rep Vouch (${rep.fullName})`;
+  student.vouchedBy = rep.id;
 
   return c.json({ ok: true, student });
 });

@@ -25,6 +25,7 @@ export interface User {
   whatsappPhone: string;
   verifiedTier2: boolean;
   verifiedVia: string | null;
+  vouchedBy?: string | null;
   paystackSubaccountCode?: string | null;
 }
 
