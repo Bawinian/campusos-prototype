@@ -251,21 +251,28 @@
       </div>
     </div>
 
-    <!-- GOV.UK Style Top Header (Clean Student Info + Real Light/Dark Toggle) -->
-    <header id="global-header" class="shrink-0 z-30 border-b-4 px-4 py-3 flex items-center justify-between gap-3"
+    <!-- GOV.UK Style Top Header (Clean Student Info + Account/Auth + Real Light/Dark Toggle) -->
+    <header id="global-header" class="shrink-0 z-30 border-b-4 px-4 py-3 flex items-center justify-between gap-2"
             style="background-color: var(--bg-header); color: var(--text-header); border-bottom-color: var(--accent-green);">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="text-lg font-extrabold tracking-tight">CampusOS</span>
           <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 bg-[#1d70b8] text-white">BETA</span>
         </div>
-        <p class="text-xs truncate" style="color: var(--text-header-muted);">Tunde Balogun • 300L Asst. Rep</p>
+        <button onclick="openAccountModal()" class="text-left text-xs truncate max-w-full flex items-center gap-1 hover:underline" style="color: var(--text-header-muted);">
+          <span id="header-student-label" class="truncate">Tunde Balogun • 300L Asst. Rep</span>
+          <span id="header-verified-badge" class="inline-flex items-center shrink-0"></span>
+        </button>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="header-auth-btn" onclick="openAccountModal()"
+          class="px-2 py-1.5 text-[11px] font-extrabold border-2 border-white/80 text-white hover:bg-white hover:text-[#0b0c0c] transition-colors">
+          Account
+        </button>
         <button id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle dark mode"
-          class="px-2.5 py-1.5 text-xs font-extrabold border-2 border-white/80 text-white hover:bg-white hover:text-[#0b0c0c] transition-colors flex items-center gap-1.5">
+          class="px-2 py-1.5 text-xs font-extrabold border-2 border-white/80 text-white hover:bg-white hover:text-[#0b0c0c] transition-colors flex items-center gap-1">
           <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
-          <span id="theme-toggle-label">Dark</span>
+          <span id="theme-toggle-label" class="hidden sm:inline">Dark</span>
         </button>
       </div>
     </header>
@@ -335,6 +342,11 @@
       activeHustleApp: null,       // null | 'tickets' | 'errands' | 'declutter' | 'roommates'
 
       studentProfile: {
+        loggedIn: true,
+        verified: true,             // Tier 2 Blue Tick (true = Verified, false = Tier 1 Basic)
+        verifiedVia: 'Course Rep Vouch (Chidi "Prof")',
+        email: 'tunde.balogun@gmail.com',
+        idType: 'matric',           // 'matric' | 'jamb' (for 100L freshers)
         name: 'Tunde Balogun',
         role: '300L Asst. Rep',
         matric: 'AFIT/2023/0419',
@@ -1365,6 +1377,7 @@
       const inThread = state.activeTab === 'chats' && state.activeChatId !== null;
       document.getElementById('global-header').classList.toggle('hidden', inThread);
       document.getElementById('bottom-nav').classList.toggle('hidden', inThread);
+      syncHeaderAuth();
 
       // Update bottom nav active state using CSS variables
       ['chats', 'academics', 'hustle'].forEach((t) => {
@@ -4969,6 +4982,9 @@
     }
 
     function openPostErrandModal() {
+      if (!state.studentProfile.loggedIn || !state.studentProfile.verified) {
+        return requireBlueTick('post a hostel errand', openPostErrandModal);
+      }
       const root = document.getElementById('modal-root');
       root.innerHTML = `
         <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto">
@@ -5024,6 +5040,9 @@
     }
 
     function openSellItemModal() {
+      if (!state.studentProfile.loggedIn || !state.studentProfile.verified) {
+        return requireBlueTick('list an item to sell', openSellItemModal);
+      }
       const root = document.getElementById('modal-root');
       root.innerHTML = `
         <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5">
@@ -5069,6 +5088,9 @@
     }
 
     function openPostRoommateModal() {
+      if (!state.studentProfile.loggedIn || !state.studentProfile.verified) {
+        return requireBlueTick('post your lodge', openPostRoommateModal);
+      }
       state.pendingRoommatePhotos = [];
       state.pendingOptionalTags = ['#Neat', '#Quiet'];
       const cat = state.roommateTagCatalog;
@@ -5459,14 +5481,342 @@
       ov.classList.add('hidden'); ov.classList.remove('flex');
     }
 
-    function closeModal() {
+    function closeModal(preservePending = false) {
       const root = document.getElementById('modal-root');
       root.classList.add('hidden'); root.classList.remove('flex'); root.innerHTML = '';
+      if (!preservePending) pendingAuthCallback = null;
     }
 
     document.getElementById('modal-root').addEventListener('click', (e) => {
       if (e.target.id === 'modal-root') closeModal();
     });
+
+    /*************************************************************************
+     * 2-TIER PROGRESSIVE AUTH + 3-WAY BLUE TICK VERIFICATION (ZERO PORTAL PASSWORDS)
+     *************************************************************************/
+    let pendingAuthCallback = null;
+    let demoOtpExpected = null;
+
+    function syncHeaderAuth() {
+      const p = state.studentProfile;
+      const lbl = document.getElementById('header-student-label');
+      const badge = document.getElementById('header-verified-badge');
+      const btn = document.getElementById('header-auth-btn');
+      if (!lbl || !badge || !btn) return;
+      if (!p.loggedIn) {
+        lbl.textContent = 'Guest Mode • Tap to Sign In';
+        badge.innerHTML = '';
+        btn.textContent = 'Sign In';
+        btn.style.backgroundColor = '#00703c';
+        btn.style.color = '#ffffff';
+        btn.onclick = () => openAuthModal('login');
+      } else {
+        lbl.textContent = `${p.name} • ${p.role || p.level}`;
+        badge.innerHTML = p.verified ? blueTick() : '';
+        if (p.verified) {
+          btn.textContent = 'Account';
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = '#ffffff';
+          btn.onclick = () => openAccountModal();
+        } else {
+          btn.textContent = 'Get Blue Tick';
+          btn.style.backgroundColor = '#ffdd00';
+          btn.style.color = '#0b0c0c';
+          btn.onclick = () => openVerifyBlueTickModal(null);
+        }
+      }
+    }
+
+    function requireBlueTick(actionLabel, onAllowed) {
+      if (!state.studentProfile.loggedIn) {
+        pendingAuthCallback = onAllowed;
+        openAuthModal('login', `Sign in (15s) to ${actionLabel}.`);
+        return false;
+      }
+      if (!state.studentProfile.verified) {
+        pendingAuthCallback = onAllowed;
+        openVerifyBlueTickModal(`Quick 10-second Blue Tick required to ${actionLabel} so classmates know you're a real student.`);
+        return false;
+      }
+      onAllowed();
+      return true;
+    }
+
+    function openAccountModal() {
+      const p = state.studentProfile;
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto space-y-3.5">
+          <div class="flex justify-between items-center">
+            <h2 class="text-xl font-extrabold text-main">Your Student Account</h2>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
+          </div>
+
+          <div class="border-2 border-strong p-3.5 surface-bg space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-base font-extrabold text-main inline-flex items-center gap-1">${escapeHtml(p.name)} ${p.verified ? blueTick() : ''}</p>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 ${p.verified ? 'bg-[#00703c] text-white' : 'bg-[#ffdd00] text-[#0b0c0c]'}">
+                ${p.verified ? 'Tier 2 • Verified ✓' : 'Tier 1 • Basic'}
+              </span>
+            </div>
+            <p class="text-xs text-muted">${escapeHtml(p.level)} • ${escapeHtml(p.dept)}</p>
+            <p class="text-xs font-mono font-bold text-main">${p.idType === 'jamb' ? 'JAMB Reg:' : 'Matric:'} ${escapeHtml(p.matric)}</p>
+            <p class="text-xs text-muted">Email: ${escapeHtml(p.email)} • WhatsApp: ${escapeHtml(p.phone)}</p>
+            ${p.verified ? `<p class="text-[11px] font-bold text-green pt-1">Verified via: ${escapeHtml(p.verifiedVia)}</p>` : ''}
+          </div>
+
+          ${!p.verified ? `
+            <button onclick="openVerifyBlueTickModal(null)" class="gov-btn w-full py-3 text-sm">Get Blue Tick (10 seconds) →</button>
+          ` : ''}
+
+          <div class="border-t border-subtle pt-3 space-y-2">
+            <p class="text-[11px] font-extrabold uppercase text-muted">Demo Auth Controls (Test Both Tiers)</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="state.studentProfile.verified=!state.studentProfile.verified;closeModal();renderApp();showToast(state.studentProfile.verified ? 'Switched to Tier 2 (Blue Tick Verified).' : 'Switched to Tier 1 (Unverified) — try posting a lodge or errand!');"
+                class="gov-btn-secondary py-2 px-2 text-xs text-center">
+                ${p.verified ? 'Test Tier 1 (Unverified)' : 'Restore Blue Tick'}
+              </button>
+              <button onclick="state.studentProfile.loggedIn=false;state.studentProfile.verified=false;closeModal();renderApp();openAuthModal('login');"
+                class="gov-btn-danger py-2 px-2 text-xs text-center">
+                Sign Out (Test Login)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function openAuthModal(step = 'login', reasonBanner = '') {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="w-full max-w-[430px] app-bg border-t-4 border-strong p-5 max-h-[88dvh] drawer-scroll overflow-y-auto space-y-3.5">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-extrabold uppercase text-green">Tier 1 • 15-Second Login</span>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-main leading-tight">Sign in to CampusOS</h2>
+            <p class="text-xs text-muted mt-1">Pay dues, buy tickets &amp; print immediately. No waiting for approval.</p>
+          </div>
+          ${reasonBanner ? `<div class="p-2.5 border-2 border-strong text-xs font-bold text-main" style="background-color: var(--accent-green-soft);">${escapeHtml(reasonBanner)}</div>` : ''}
+
+          <div class="surface-bg border-l-4 p-2.5 text-[11px] text-main leading-snug" style="border-left-color: var(--accent-blue);">
+            <strong>Security Promise:</strong> We will <strong>NEVER</strong> ask for your university portal password or BVN.
+          </div>
+
+          <button onclick="demoGoogleSignIn()" class="gov-btn w-full py-3.5 text-sm flex items-center justify-center gap-2">
+            <span>Continue with Google (1-Tap • Free)</span>
+          </button>
+
+          <div class="flex items-center gap-2 text-[11px] text-muted">
+            <span class="flex-1 h-px bg-black/15"></span>
+            <span>OR USE EMAIL CODE (₦0 • NO SMS WAIT)</span>
+            <span class="flex-1 h-px bg-black/15"></span>
+          </div>
+
+          <form onsubmit="sendDemoEmailOtp(event)" class="space-y-2.5">
+            <div>
+              <label for="auth-email" class="block text-xs font-bold text-main mb-1">Your email address (Gmail, Yahoo or .edu.ng)</label>
+              <input id="auth-email" type="email" required value="${escapeHtml(state.studentProfile.email || '')}" placeholder="e.g. tunde.balogun@gmail.com" class="gov-input w-full px-3 py-2.5 text-sm" />
+            </div>
+            <button type="submit" class="gov-btn-secondary w-full py-2.5 text-xs">Send 6-Digit Email Code</button>
+          </form>
+
+          <div id="auth-otp-box" class="hidden border-2 border-strong p-3 surface-bg space-y-2.5">
+            <p class="text-xs font-bold text-main">Enter the 6-digit code sent to your email <span class="text-muted">(check Spam if not in Inbox)</span>:</p>
+            <form onsubmit="verifyDemoEmailOtp(event)" class="flex gap-2">
+              <input id="auth-otp-input" type="text" inputmode="numeric" maxlength="6" required placeholder="482910" class="gov-input flex-1 px-3 py-2 text-sm font-mono tracking-widest" />
+              <button type="submit" class="gov-btn px-4 py-2 text-xs">Verify</button>
+            </form>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function demoGoogleSignIn() {
+      state.studentProfile.email = state.studentProfile.email || 'tunde.balogun@gmail.com';
+      showToast('Signed in with Google! Confirm your student details.');
+      openProfileSetupModal();
+    }
+
+    function sendDemoEmailOtp(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      state.studentProfile.email = email;
+      demoOtpExpected = '482910';
+      document.getElementById('auth-otp-box').classList.remove('hidden');
+      document.getElementById('auth-otp-input').value = demoOtpExpected;
+      showToast(`Demo 6-digit code sent to ${email}: 482910 (pre-filled for testing).`);
+    }
+
+    function verifyDemoEmailOtp(e) {
+      e.preventDefault();
+      const code = (document.getElementById('auth-otp-input').value || '').trim();
+      if (code.length !== 6) { showToast('Enter the 6-digit code.'); return; }
+      showToast('Email verified ✓ — Complete your 10-second student profile.');
+      openProfileSetupModal();
+    }
+
+    function openProfileSetupModal() {
+      const p = state.studentProfile;
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <form onsubmit="submitProfileSetup(event)" class="w-full max-w-[430px] app-bg border-t-4 border-strong flex flex-col max-h-[88dvh] overflow-hidden">
+          <div class="shrink-0 px-4 py-3 border-b border-subtle flex justify-between items-center">
+            <span class="text-xs font-extrabold uppercase text-green">Step 2 of 2 • Student Profile</span>
+            <button type="button" onclick="closeModal()" class="text-sm font-bold underline text-main">Close</button>
+          </div>
+
+          <div class="flex-1 min-h-0 overflow-y-auto drawer-scroll p-4 space-y-3">
+            <div>
+              <label for="prof-name" class="block text-xs font-bold text-main mb-1">Full Name (as on school list)</label>
+              <input id="prof-name" type="text" required value="${escapeHtml(p.name)}" class="gov-input w-full px-3 py-2 text-sm" />
+            </div>
+
+            <!-- Red-Team Loop 1 Fix: 100L Freshers have JAMB Reg No., not Matric No. yet! -->
+            <div>
+              <label class="block text-xs font-bold text-main mb-1">Student ID Type</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="surface-bg border-2 border-strong p-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="prof-idtype" value="matric" ${p.idType !== 'jamb' ? 'checked' : ''} onchange="document.getElementById('prof-id-label').textContent='Matric Number (Unique)';document.getElementById('prof-matric').placeholder='e.g. AFIT/2023/0419';" />
+                  <span>Matric No.</span>
+                </label>
+                <label class="surface-bg border-2 border-strong p-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="prof-idtype" value="jamb" ${p.idType === 'jamb' ? 'checked' : ''} onchange="document.getElementById('prof-id-label').textContent='100L JAMB Reg No. (Upgrade later)';document.getElementById('prof-matric').placeholder='e.g. 202640192831AF';" />
+                  <span>100L JAMB Reg</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label id="prof-id-label" for="prof-matric" class="block text-xs font-bold text-main mb-1">${p.idType === 'jamb' ? '100L JAMB Reg No. (Upgrade later)' : 'Matric Number (Unique)'}</label>
+              <input id="prof-matric" type="text" required value="${escapeHtml(p.matric)}" class="gov-input w-full px-3 py-2 text-sm font-mono uppercase" />
+              <p class="text-[11px] text-muted mt-0.5">Double-check for typos — unique per student (1 free edit allowed before Blue Tick lock).</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="prof-level" class="block text-xs font-bold text-main mb-1">Level</label>
+                <select id="prof-level" class="gov-input w-full px-2.5 py-2 text-sm font-semibold">
+                  ${['100L', '200L', '300L', '400L', '500L'].map((lv) => `<option value="${lv}" ${p.level === lv ? 'selected' : ''}>${lv}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label for="prof-phone" class="block text-xs font-bold text-main mb-1">WhatsApp Number</label>
+                <input id="prof-phone" type="tel" required value="${escapeHtml(p.phone)}" class="gov-input w-full px-2.5 py-2 text-sm font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <label for="prof-dept" class="block text-xs font-bold text-main mb-1">Department</label>
+              <input id="prof-dept" type="text" required value="${escapeHtml(p.dept)}" class="gov-input w-full px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="shrink-0 p-3 border-t-2 border-strong app-bg safe-pb space-y-2">
+            <button type="submit" class="gov-btn w-full py-3 text-sm">Save &amp; Enter CampusOS ✓</button>
+          </div>
+        </form>
+      `;
+      root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function submitProfileSetup(e) {
+      e.preventDefault();
+      const idType = document.querySelector('input[name="prof-idtype"]:checked')?.value || 'matric';
+      state.studentProfile.loggedIn = true;
+      state.studentProfile.idType = idType;
+      state.studentProfile.name = document.getElementById('prof-name').value.trim();
+      state.studentProfile.matric = document.getElementById('prof-matric').value.trim().toUpperCase();
+      state.studentProfile.level = document.getElementById('prof-level').value;
+      state.studentProfile.phone = document.getElementById('prof-phone').value.trim();
+      state.studentProfile.dept = document.getElementById('prof-dept').value.trim();
+      renderApp();
+      openVerifyBlueTickModal('You are in! You can pay dues & buy tickets right now — or grab your Blue Tick below in 10 seconds.');
+    }
+
+    function verifyEduEmailDemo(e) {
+      e.preventDefault();
+      const val = (document.getElementById('edu-email-input')?.value || '').trim().toLowerCase();
+      if (!val.endsWith('.edu.ng')) {
+        showToast('Not a .edu.ng school email! Use Course Rep Vouch or ID Card instead.');
+        return;
+      }
+      completeBlueTick(`School Email (${val})`);
+    }
+
+    function openVerifyBlueTickModal(bannerText = '') {
+      const p = state.studentProfile;
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="w-full max-w-[430px] app-bg border-t-4 p-5 max-h-[88dvh] drawer-scroll overflow-y-auto space-y-3.5" style="border-top-color: #1d9bf0;">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-extrabold uppercase inline-flex items-center gap-1" style="color: #1d9bf0;">Tier 2 • Get Blue Tick ${blueTick()}</span>
+            <button onclick="closeModal()" class="text-sm font-bold underline text-main">Skip for now</button>
+          </div>
+
+          ${bannerText ? `<div class="p-2.5 border-2 border-strong text-xs font-bold text-main" style="background-color: var(--accent-green-soft);">${escapeHtml(bannerText)}</div>` : ''}
+
+          <!-- Loop 1 Fix: Show exact Name + Matric being verified with 1-tap Edit -->
+          <div class="flex items-center justify-between gap-2 px-3 py-2 surface-bg border border-subtle text-xs">
+            <span class="truncate text-main">Verifying: <strong>${escapeHtml(p.name)}</strong> (<span class="font-mono">${escapeHtml(p.matric)}</span>)</span>
+            <button onclick="openProfileSetupModal()" class="link-blue underline font-extrabold shrink-0">Edit</button>
+          </div>
+
+          <p class="text-xs text-muted leading-relaxed">Choose <strong>any 1</strong> of these 3 password-free ways to prove you're a real student (unlocks posting lodges, errands, declutter &amp; tutoring):</p>
+
+          <!-- Method 1: Course Rep 1-Tap Vouch -->
+          <div class="border-2 border-strong p-3 surface-bg space-y-2">
+            <p class="text-sm font-extrabold text-main">1. Course Rep 1-Tap Vouch (Fastest)</p>
+            <p class="text-xs text-muted">Ask your verified Course Rep (Chidi "Prof" Okafor) to tap Approve on your name.</p>
+            <div class="flex gap-2">
+              <button onclick="requestRepVouch()" class="gov-btn flex-1 py-2 text-xs">Request Rep Vouch</button>
+              <button onclick="completeBlueTick('Course Rep Vouch (Chidi &quot;Prof&quot;)')" class="gov-btn-secondary px-2.5 py-2 text-xs">Simulate Approved ✓</button>
+            </div>
+          </div>
+
+          <!-- Method 2: School .edu.ng Email (Strictly validated) -->
+          <div class="border-2 border-strong p-3 surface-bg space-y-2">
+            <p class="text-sm font-extrabold text-main">2. School .edu.ng Email (Instant)</p>
+            <form onsubmit="verifyEduEmailDemo(event)" class="flex gap-2">
+              <input id="edu-email-input" type="email" required placeholder="e.g. tunde@afit.edu.ng" class="gov-input flex-1 px-2.5 py-2 text-xs" />
+              <button type="submit" class="gov-btn px-3 py-2 text-xs">Verify</button>
+            </form>
+          </div>
+
+          <!-- Method 3: School ID Card or Portal Screenshot -->
+          <div class="border-2 border-strong p-3 surface-bg space-y-2">
+            <p class="text-sm font-extrabold text-main">3. Snap School ID or Course Form</p>
+            <p class="text-[11px] text-muted">No portal password! Upload a photo of your Student ID or portal profile screenshot. <strong>Auto-deleted immediately after verification.</strong></p>
+            <label class="gov-btn-secondary block w-full py-2 text-xs text-center cursor-pointer">
+              📷 Pick ID Card / Course Form Photo
+              <input type="file" accept="image/*" class="hidden" onchange="if(this.files && this.files[0]) completeBlueTick('Student ID / Course Form Match (Auto-deleted)');" />
+            </label>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden'); root.classList.add('flex');
+    }
+
+    function requestRepVouch() {
+      showToast('Vouch request sent to Chidi "Prof" Okafor (300L Rep)! Tap "Simulate Approved ✓" to test.');
+    }
+
+    function completeBlueTick(method) {
+      state.studentProfile.loggedIn = true;
+      state.studentProfile.verified = true;
+      state.studentProfile.verifiedVia = method;
+      closeModal(true);
+      renderApp();
+      showToast(`Blue Tick unlocked via ${method}!`);
+      if (pendingAuthCallback) {
+        const cb = pendingAuthCallback;
+        pendingAuthCallback = null;
+        setTimeout(() => cb(), 250);
+      }
+    }
 
     window.onload = () => {
       applyTheme();
