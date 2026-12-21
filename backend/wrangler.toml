@@ -1,0 +1,13 @@
+name = "campusos-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Uncomment once you create your Cloudflare R2 bucket (`campusos-media`)
+# [[r2_buckets]]
+# binding = "MEDIA_BUCKET"
+# bucket_name = "campusos-media"
+
+# Cron trigger to expire 5-min unpaid print locks & 10-min errand offers
+[triggers]
+crons = ["*/5 * * * *"]
